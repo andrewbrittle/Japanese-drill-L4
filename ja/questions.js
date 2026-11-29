@@ -228,6 +228,8 @@ registerJaType({
       seenAs: item.seenAs,
       source: item.source,
       speakAs: item.speakAs,
+      note: item.note,
+      opp: item.opp,
       adjKind: jaAdjKind(item),
     };
   },
@@ -239,7 +241,8 @@ registerJaType({
       ? `<div class="say-answer jp-font">${markSmallKana(q.char)}</div>`
       : `<div class="say-answer">${escapeHtmlText(q.answerEn)}</div>`;
     const alt = q.altForm ? `<div class="feedback-standard-note">${q.altIsStandard ? 'Normally written' : 'Also seen as'}: ${markSmallKana(q.altForm)}</div>` : '';
-    return main + `<div class="card-reading">${escapeHtmlText(q.answerRomaji)}</div>` + alt + jaAdjNoteHtml(q);
+    const opp = q.opp ? `<div class="feedback-standard-note">${escapeHtmlText(oppositeNote(q))}</div>` : '';
+    return main + `<div class="card-reading">${escapeHtmlText(q.answerRomaji)}</div>` + alt + jaAdjNoteHtml(q) + opp;
   },
   // Some words are ambiguous to a voice (骨: hone or kotsu), so they carry
   // the kana to say (speakAs).
