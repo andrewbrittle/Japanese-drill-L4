@@ -516,6 +516,12 @@ try {
     const migratingTourist = !('showTourist' in savedSettings) || savedSettings.showTourist === null;
     if (migratingTourist) savedSettings.showTourist = !!savedSettings.showUntaught;
 
+    // 30 Nov 2026 (the Settings tidy-up): the app is just for Andrew, so the
+    // Kanji section, Tourist and Untaught words are always on - their
+    // switches were for anyone a crowded app might put off. The settings
+    // stay (other code reads them), fixed on.
+    savedSettings.showKanji = true; savedSettings.showTourist = true; savedSettings.showUntaught = true;
+
     Object.assign(appSettings, savedSettings);
     if (migratingFromCustomContent || migratingToUntaught || migratingGenkiToUntaught || migratingTourist) saveSettings();
   }
@@ -1034,8 +1040,8 @@ function jaLevelList(container, level) {
   // A line at the top saying this page can be switched off (2026-10-15) -
   // mainly so Untaught users know Tourist has its own switch.
   const offNote = text => { const d = document.createElement('div'); d.className = 'tier-off-note'; d.textContent = text; container.appendChild(d); };
-  if (level === 'untaught') offNote('You can turn this page off in Settings (Untaught vocabulary).');
-  if (level === 'tourist') offNote('You can turn this page off in Settings (Tourist words).');
+  // (The "turn this page off" lines went with the switches, 30 Nov 2026.)
+  void offNote;
   if (level === 'untaught') {
     // Private word lists (Genki) first, on a device where the file has been
     // loaded; then one alphabetical set of the Untaught Groups (show:

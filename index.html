@@ -1333,8 +1333,16 @@
   #vocab-level-filter-row.showing-theme-colours #level-pill-4:not(.active) { color: #a888f0; border-color: rgba(168,136,240,0.45); }
   /* Tourist / Untaught (second row, 2026-10-15) take the colours their words'
      card edges already use: curated (tourist) purple, encountered green. */
-  #vocab-optional-filter-row.showing-theme-colours #level-pill-tourist:not(.active) { color: #a5865f; border: 1px dashed rgba(165,134,95,0.7); }
-  #vocab-optional-filter-row.showing-theme-colours #level-pill-untaught:not(.active) { color: #6b7a88; border: 1px dashed rgba(107,122,136,0.75); }
+  #vocab-level-filter-row.showing-theme-colours #level-pill-tourist:not(.active) { color: #a5865f; border: 1px dashed rgba(165,134,95,0.7); }
+  #vocab-level-filter-row.showing-theme-colours #level-pill-untaught:not(.active) { color: #6b7a88; border: 1px dashed rgba(107,122,136,0.75); }
+  /* The two extra-word pills sit at the far right of the row (30 Nov 2026). */
+  #vocab-level-filter-row #level-pill-tourist { margin-left: auto; }
+  /* Seven pills on one row (30 Nov 2026): a little tighter so they fit a
+     phone (375-412 px wide) without the row scrolling. */
+  #vocab-level-filter-row { gap: 4px; }
+  #vocab-level-filter-row .level-pill { padding: 6px 10px; }
+  #vocab-level-filter-row .level-pill.level-pill-icon { padding: 5px 7px; }
+  .pill-letter { font-weight: 700; font-size: 14px; line-height: 17px; width: 17px; text-align: center; }
   #vocab-level-filter-row.showing-theme-colours #level-pill-random:not(.active) { color: var(--green); border-color: rgba(111,207,151,0.4); }
   .latest-range-row { justify-content: center; gap: 6px; flex-wrap: nowrap; }
   .latest-range-row .level-pill { padding-left: 12px; padding-right: 12px; white-space: nowrap; }
@@ -1585,6 +1593,11 @@
   .voice-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; margin-top: 10px; }
   .voice-row label { grid-column: 1 / -1; font-size: 13px; color: var(--text-muted); }
   .voice-row select { min-width: 0; width: 100%; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; font-size: 15px; font-family: inherit; }
+  /* Settings rows that open a page (30 Nov 2026). */
+  .settings-link { cursor: pointer; }
+  .settings-link-arrow { color: var(--text-muted); font-size: 18px; font-weight: 700; padding-left: 8px; }
+  .restore-choice-card { display: flex; flex-direction: column; gap: 0.5rem; }
+  .restore-choice-card .group-count { margin-bottom: 0.25rem; }
   /* Progress (2026-11-29, a trial) - core/progress.js. */
   .pg-wrap { overflow-x: auto; margin: 0.5rem 0 0.75rem; }
   .pg-table { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -1703,6 +1716,10 @@
 <main>
 
   <!-- Settings screen -->
+  <!-- Settings (30 Nov 2026, the tidy-up): the main page holds what's
+       changed now and then; the rest is a tap away on its own page -
+       Backups and files, Voices, More. The Kanji section, Tourist and
+       Untaught words are always on (their switches went). -->
   <div class="screen" id="screen-settings">
     <div class="settings-title">Settings</div>
     <div class="settings-sub">Everything is stored on this device only.</div>
@@ -1731,72 +1748,54 @@
       <div class="toggle" id="theme-toggle"></div>
     </div>
 
-    <div class="group-card" id="show-kanji-toggle-card" onclick="toggleShowKanji()" style="cursor:pointer;">
+    <div class="group-card settings-link" onclick="showScreen('progress')">
       <div class="group-info">
-        <div class="group-name">Show Kanji content</div>
-        <div class="group-count">The Kanji section isn't part of the course — on by default</div>
+        <div class="group-name">Progress (trial)</div>
+        <div class="group-count">How solid each area is, noted once a day since 29 Nov</div>
       </div>
-      <div class="toggle" id="show-kanji-toggle"></div>
+      <div class="settings-link-arrow">→</div>
+    </div>
+    <div class="group-card settings-link" onclick="showScreen('settings-files')">
+      <div class="group-info">
+        <div class="group-name">Backups and files</div>
+        <div class="group-count">Back up and restore your scores; study guides and private word lists</div>
+      </div>
+      <div class="settings-link-arrow">→</div>
+    </div>
+    <div class="group-card settings-link" onclick="showScreen('settings-voices')">
+      <div class="group-info">
+        <div class="group-name">Voices</div>
+        <div class="group-count">The Japanese and English voices on this device</div>
+      </div>
+      <div class="settings-link-arrow">→</div>
+    </div>
+    <div class="group-card settings-link" onclick="showScreen('settings-more')">
+      <div class="group-info">
+        <div class="group-name">More</div>
+        <div class="group-count">Scoring, installing and sharing the app, the kanji apps</div>
+      </div>
+      <div class="settings-link-arrow">→</div>
     </div>
 
-    <div class="group-card" id="hint-penalty-toggle-card" onclick="toggleHintPenalty()" style="cursor:pointer;">
-      <div class="group-info">
-        <div class="group-name">Half credit for hinted answers</div>
-        <div class="group-count">Using a hint before answering halves the confidence boost for a correct answer</div>
-      </div>
-      <div class="toggle" id="hint-penalty-toggle"></div>
-    </div>
+    <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;">Any problems: <a href="mailto:abrittle1012@gmail.com" style="color:inherit;">abrittle1012@gmail.com</a></div>
+    <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;">Kana stroke order from <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener" style="color:inherit;">KanjiVG</a> © Ulrich Apel, CC BY-SA 3.0.</div>
+    <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;">© 2026 Andrew Brittle. All rights reserved.</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261129.006</div>
+  </div>
 
-    <div class="group-card" id="decay-colours-toggle-card" onclick="toggleDecayAffectsColours()" style="cursor:pointer;">
-      <div class="group-info">
-        <div class="group-name">Fade confidence colours over time</div>
-        <div class="group-count">Also fades the colours themselves over time, not just drill odds — off by default</div>
-      </div>
-      <div class="toggle" id="decay-colours-toggle"></div>
-    </div>
-
-    <!-- "Work offline" toggle removed 2026-10-06 - offline is now always on
-         (see syncServiceWorkerRegistration). -->
-
-    <div class="group-card" id="show-tourist-toggle-card" onclick="toggleShowTourist()" style="cursor:pointer;">
-      <div class="group-info">
-        <div class="group-name">Tourist words</div>
-        <div class="group-count">About 250 words and phrases for a trip to Japan, in sections (food, getting around, the hotel, shops, health…) — adds a Tourist pill, off by default</div>
-      </div>
-      <div class="toggle" id="show-tourist-toggle"></div>
-    </div>
-
-    <div class="group-card" id="show-untaught-toggle-card" onclick="toggleShowUntaught()" style="cursor:pointer;">
-      <div class="group-info">
-        <div class="group-name">Untaught vocabulary</div>
-        <div class="group-count">Real Japanese from photos (menus, stations, hotels, signs…) and any private word lists — outside the taught course, adds an Untaught pill, off by default</div>
-      </div>
-      <div class="toggle" id="show-untaught-toggle"></div>
-    </div>
-
+  <div class="screen" id="screen-settings-files">
+    <div class="settings-title">Backups and files</div>
+    <div class="settings-sub">Kept on this device only.</div>
     <div class="group-card" id="backup-scores-card" style="cursor:default;">
       <div class="group-info">
         <div class="group-name">Back up my progress</div>
-        <div class="group-count">Saves your Japanese scores to a file you can restore later, here or on another device - this app's, Kanji Cards' and Kanji Strokes'. Share sends it straight to Drive, email or another device. Restoring merges: for each word the newer score is kept, so nothing done on this device is lost. Replace overwrites everything here with the backup.</div>
+        <div class="group-count">Saves your Japanese scores to a file you can restore later, here or on another device - this app's, Kanji Cards' and Kanji Strokes'. Share sends it straight to Drive, email or another device. Restoring asks whether to merge (for each word the newer score is kept, so nothing done on this device is lost) or replace everything here with the backup.</div>
       </div>
       <button class="start-btn" onclick="downloadScoresBackup()">Download backup</button>
       <button class="start-btn" onclick="shareScoresBackup()">Share backup</button>
       <button class="start-btn" onclick="triggerRestoreFilePicker()">Restore from backup</button>
-      <button class="start-btn" onclick="triggerRestoreFilePicker('replace')">Replace from backup</button>
       <input type="file" id="restore-file-input" accept="application/json,.json,text/plain,.txt" style="display:none;" onchange="handleRestoreFileSelected(event)">
       <div class="backup-status-msg" id="backup-status-msg"></div>
-    </div>
-
-    <!-- Private vocab (2026-10-02) - see PRIVATE VOCAB PACKS in the script. -->
-    <div class="group-card" id="private-vocab-card" style="cursor:default;">
-      <div class="group-info">
-        <div class="group-name">Private vocab</div>
-        <div class="group-count" id="private-vocab-status">Add extra word lists from a file, kept on this device only (e.g. textbook vocab that isn't part of the shared app).</div>
-      </div>
-      <button class="start-btn" onclick="triggerPrivateVocabPicker()">Load file</button>
-      <button class="start-btn" id="private-vocab-remove-btn" onclick="removePrivateVocab()" style="display:none;">Remove</button>
-      <input type="file" id="private-vocab-input" accept="application/json,.json" style="display:none;" onchange="handlePrivateVocabSelected(event)">
-      <div class="backup-status-msg" id="private-vocab-msg"></div>
     </div>
 
     <!-- Study guides (2026-11-08) - see ja/guides.js. -->
@@ -1811,15 +1810,22 @@
       <div class="backup-status-msg" id="study-guides-msg"></div>
     </div>
 
-    <!-- Progress (2026-11-29, a trial) - see core/progress.js. -->
-    <div class="group-card" id="progress-card" style="cursor:default;">
+    <!-- Private vocab (2026-10-02) - see PRIVATE VOCAB PACKS in the script. -->
+    <div class="group-card" id="private-vocab-card" style="cursor:default;">
       <div class="group-info">
-        <div class="group-name">Progress (trial)</div>
-        <div class="group-count">How solid each area is, noted once a day since 29 Nov. After a month, decide whether to keep it.</div>
+        <div class="group-name">Private vocab</div>
+        <div class="group-count" id="private-vocab-status">Add extra word lists from a file, kept on this device only (e.g. textbook vocab that isn't part of the shared app).</div>
       </div>
-      <button type="button" class="start-btn" onclick="showScreen('progress')">See</button>
+      <button class="start-btn" onclick="triggerPrivateVocabPicker()">Load file</button>
+      <button class="start-btn" id="private-vocab-remove-btn" onclick="removePrivateVocab()" style="display:none;">Remove</button>
+      <input type="file" id="private-vocab-input" accept="application/json,.json" style="display:none;" onchange="handlePrivateVocabSelected(event)">
+      <div class="backup-status-msg" id="private-vocab-msg"></div>
     </div>
+    <button class="btn-secondary" onclick="navBack()">← Back</button>
+  </div>
 
+  <div class="screen" id="screen-settings-voices">
+    <div class="settings-title">Voices</div>
     <!-- Voices (2026-11-26) - see ja/guides.js. -->
     <div class="group-card" id="voices-card" style="cursor:default; flex-wrap:wrap;">
       <div class="group-info">
@@ -1829,6 +1835,26 @@
         <div class="voice-row"><label for="voice-en">English (reading guides)</label><select id="voice-en" onchange="voiceSet('en')"></select><button type="button" class="start-btn" onclick="voiceTry('en')">Try</button></div>
         <div class="backup-status-msg" id="voices-msg"></div>
       </div>
+    </div>
+    <button class="btn-secondary" onclick="navBack()">← Back</button>
+  </div>
+
+  <div class="screen" id="screen-settings-more">
+    <div class="settings-title">More</div>
+    <div class="group-card" id="hint-penalty-toggle-card" onclick="toggleHintPenalty()" style="cursor:pointer;">
+      <div class="group-info">
+        <div class="group-name">Half credit for hinted answers</div>
+        <div class="group-count">Using a hint before answering halves the confidence boost for a correct answer</div>
+      </div>
+      <div class="toggle" id="hint-penalty-toggle"></div>
+    </div>
+
+    <div class="group-card" id="decay-colours-toggle-card" onclick="toggleDecayAffectsColours()" style="cursor:pointer;">
+      <div class="group-info">
+        <div class="group-name">Fade confidence colours over time</div>
+        <div class="group-count">Also fades the colours themselves over time, not just drill odds — off by default</div>
+      </div>
+      <div class="toggle" id="decay-colours-toggle"></div>
     </div>
 
     <!-- Share card (2026-10-06): QR for this app + links to the sister apps.
@@ -1852,11 +1878,7 @@
         <div class="group-count">Practise writing hiragana, katakana and kanji stroke by stroke</div>
       </a>
     </div>
-
-    <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;">Any problems: Andrew 07973 835165</div>
-    <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;">Kana stroke order from <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener" style="color:inherit;">KanjiVG</a> © Ulrich Apel, CC BY-SA 3.0.</div>
-    <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;">© 2026 Andrew Brittle. All rights reserved.</div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261129.005</div>
+    <button class="btn-secondary" onclick="navBack()">← Back</button>
   </div>
 
   <!-- Katakana settings screen -->
@@ -1992,7 +2014,6 @@
       <div class="cat-tile-top"><div class="group-name">Verbs</div></div>
       <div class="cat-bar" id="kanji-index-swatch-verbs"></div>
     </div>
-    <div class="tier-off-note">You can turn this page off in Settings (Show Kanji content).</div>
   </div>
 
   <!-- One way through the 500 kanji: its sets, each with its score bar. -->
@@ -2418,6 +2439,11 @@
       <button class="level-pill" id="level-pill-3" onclick="setMatchLevel(3)">L3</button>
       <!-- Level 4 (2026-11-04): the L4 app. Same pattern as L3. -->
       <button class="level-pill" id="level-pill-4" onclick="setMatchLevel(4)">L4</button>
+      <!-- Tourist and Untaught (30 Nov 2026): always on now, as small icon
+           pills at the far right of the row, set apart from the course
+           levels - they replaced a second row of word pills. -->
+      <button class="level-pill level-pill-icon level-pill-extra" id="level-pill-tourist" onclick="setMatchLevel('tourist')" title="Tourist words" aria-label="Tourist words"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></button>
+      <button class="level-pill level-pill-icon level-pill-extra" id="level-pill-untaught" onclick="setMatchLevel('untaught')" title="Untaught words" aria-label="Untaught words"><span class="pill-letter">U</span></button>
       <!-- Untaught vocabulary - everything not covered in the taught course
            (Trip vocabulary and Andrew's old "Materials" content merged into
            this single tier 2026-08-31 - see applyShowUntaughtVisibility).
@@ -2430,15 +2456,6 @@
            (see PRIVATE VOCAB PACKS and buildMatchCategoryList). -->
     </div>
 
-    <!-- Second pill row (2026-10-15): the optional tiers, each shown only when
-         its Settings toggle is on, and the whole row hidden when neither is
-         (applyOptionalPillRow). Untaught moved down here from the main row,
-         where it kept scrolling off the edge; Tourist is new - the tourist
-         words split out of Untaught so they can be switched on by themselves. -->
-    <div class="level-filter-row optional-row" id="vocab-optional-filter-row" style="display:none;">
-      <button class="level-pill" id="level-pill-tourist" onclick="setMatchLevel('tourist')" style="display:none;">Tourist</button>
-      <button class="level-pill" id="level-pill-untaught" onclick="setMatchLevel('untaught')" style="display:none;">Untaught</button>
-    </div>
 
     <!-- Search + Andrew's personal staging tier, sharing one row. Search is
          available to everyone regardless of which level tab is open (see
@@ -2721,35 +2738,35 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=261129.005"></script>
-<script src="ja/grammar.js?v=261129.005"></script>
-<script src="ja/kana-strokes.js?v=261129.005"></script>
+<script src="ja/vocab.js?v=261129.006"></script>
+<script src="ja/grammar.js?v=261129.006"></script>
+<script src="ja/kana-strokes.js?v=261129.006"></script>
 <script type="module">
-import ja from './lang/ja.js?v=261129.005';
+import ja from './lang/ja.js?v=261129.006';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=261129.005"></script>
-<script defer src="core/text.js?v=261129.005"></script>
-<script defer src="ja/app.js?v=261129.005"></script>
-<script defer src="core/core.js?v=261129.005"></script>
-<script defer src="core/playthrough.js?v=261129.005"></script>
-<script defer src="core/progress.js?v=261129.005"></script>
-<script defer src="core/picker.js?v=261129.005"></script>
-<script defer src="core/questions.js?v=261129.005"></script>
-<script defer src="ja/numbers.js?v=261129.005"></script>
-<script defer src="ja/forms.js?v=261129.005"></script>
-<script defer src="ja/notes.js?v=261129.005"></script>
-<script defer src="ja/reading.js?v=261129.005"></script>
-<script defer src="ja/sentences.js?v=261129.005"></script>
-<script defer src="core/builder.js?v=261129.005"></script>
-<script defer src="ja/builder.js?v=261129.005"></script>
-<script defer src="ja/daily.js?v=261129.005"></script>
-<script defer src="ja/guides.js?v=261129.005"></script>
-<script defer src="ja/kana.js?v=261129.005"></script>
-<script defer src="ja/kanji-500.js?v=261129.005"></script>
-<script defer src="ja/kanji-seen.js?v=261129.005"></script>
-<script defer src="ja/kanji.js?v=261129.005"></script>
-<script defer src="ja/legacy.js?v=261129.005"></script>
-<script defer src="ja/questions.js?v=261129.005"></script>
+<script defer src="ui/en.js?v=261129.006"></script>
+<script defer src="core/text.js?v=261129.006"></script>
+<script defer src="ja/app.js?v=261129.006"></script>
+<script defer src="core/core.js?v=261129.006"></script>
+<script defer src="core/playthrough.js?v=261129.006"></script>
+<script defer src="core/progress.js?v=261129.006"></script>
+<script defer src="core/picker.js?v=261129.006"></script>
+<script defer src="core/questions.js?v=261129.006"></script>
+<script defer src="ja/numbers.js?v=261129.006"></script>
+<script defer src="ja/forms.js?v=261129.006"></script>
+<script defer src="ja/notes.js?v=261129.006"></script>
+<script defer src="ja/reading.js?v=261129.006"></script>
+<script defer src="ja/sentences.js?v=261129.006"></script>
+<script defer src="core/builder.js?v=261129.006"></script>
+<script defer src="ja/builder.js?v=261129.006"></script>
+<script defer src="ja/daily.js?v=261129.006"></script>
+<script defer src="ja/guides.js?v=261129.006"></script>
+<script defer src="ja/kana.js?v=261129.006"></script>
+<script defer src="ja/kanji-500.js?v=261129.006"></script>
+<script defer src="ja/kanji-seen.js?v=261129.006"></script>
+<script defer src="ja/kanji.js?v=261129.006"></script>
+<script defer src="ja/legacy.js?v=261129.006"></script>
+<script defer src="ja/questions.js?v=261129.006"></script>
 </body>
 </html>

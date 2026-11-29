@@ -8,13 +8,13 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-11-29c-L4',
+  latestChangelog: '2026-11-29d-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
 
   // The app's own settings, with their defaults, beside the core's.
-  settings: { showKanji: true, showExtra: true, showUntaught: null, showTourist: null, gbpJpyRate: 215, tileShowRomaji: false },
+  settings: { showKanji: true, showExtra: true, showUntaught: true, showTourist: true, gbpJpyRate: 215, tileShowRomaji: false },
   // Drill by meaning, beside the core's reversed / type / listen.
   randomModes: { meaning: false },
   // Filled in by ja/legacy.js once its reference pages exist.
@@ -40,7 +40,11 @@ window.APP = {
     'desk-sheets': { home: 'build' },
     'read-sentence': { home: 'build' },
     'study-guide': { home: 'grammar' },
-    progress: { home: 'kana-selection', onShow: () => renderProgress() },
+    progress: { home: 'settings', onShow: () => renderProgress() },
+    // Settings' own pages (30 Nov 2026).
+    'settings-files': { home: 'settings' },
+    'settings-voices': { home: 'settings', onShow: () => voicesFill() },
+    'settings-more': { home: 'settings' },
     'sentence-builder': { home: 'build' },
   },
   // Random's own drills beside All / Weakest / Untested: each level, Untaught
@@ -131,7 +135,7 @@ window.APP = {
   },
   onTileDrill: (key, cat) => { drillByMeaning = cat.noMeaningMode ? false : !!vocabTileDrillMode[key]; },
   // Screens: what happens on leaving one, which tab is lit, the すうじ tab.
-  beforeShowScreen: id => { if (typeof sgReaderClose === 'function') sgReaderClose(); if (id === 'settings' && typeof voicesFill === 'function') voicesFill(); jaBeforeShowScreen(id); },
+  beforeShowScreen: id => { if (typeof sgReaderClose === 'function') sgReaderClose(); jaBeforeShowScreen(id); },
   pillFor: id => jaPillFor(id),
   onShowScreen: id => jaOnShowScreen(id),
   // A drill started with no deck is kana, from the kana settings; Drill
