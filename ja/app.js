@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-11-26c-L4',
+  latestChangelog: '2026-11-29b-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -40,6 +40,7 @@ window.APP = {
     'desk-sheets': { home: 'build' },
     'read-sentence': { home: 'build' },
     'study-guide': { home: 'grammar' },
+    progress: { home: 'kana-selection', onShow: () => renderProgress() },
     'sentence-builder': { home: 'build' },
   },
   // Random's own drills beside All / Weakest / Untested: each level, Untaught
@@ -153,6 +154,37 @@ window.APP = {
   peekFill: (b, item) => item.guideWord ? studyGuidePeekFill(b, item) : jaPeekFill(b, item),
   peekSlide: item => item.guideWord ? () => showStudyGuideWord(item.guideWord) : isVerbItem(item) ? () => showVerbFormsPopup(item) : null,
   latestWordsDefault: '1w',
+  // Kanji Strokes' data rides in this app's backup (29 Nov 2026: one
+  // definitive backup per language). Same site, same browser storage, so
+  // this app can read and write it; core.js merges it on a restore.
+  backupExtra: [
+    { key: 'kanjiStrokes.confidence.v1', merge: 'lastSeen' },
+    { key: 'kanjiStrokes.scores.v1', merge: 'log' },
+    { key: 'kanjiStrokes.v2.settings', merge: 'keep' },
+  ],
+  // Progress over time (core/progress.js) - a trial from 29 Nov 2026. Kana,
+  // the kanji seen in class (and all 500 cards), each level's words, the
+  // verb and adjective forms and particles tested so far, and the sentence
+  // builder's parts, building and reading.
+  progressAreas: () => {
+    const kana = keys => keys.flatMap(k => DATA[k].map(i => i.char));
+    const S = window.JP_KANJI_SEEN || {};
+    const seen = [...(S.pointed || []), ...(S.passing || [])].map(c => KANJI_CARD_BY_CHAR[c]).filter(Boolean).map(c => 'card:' + c.n);
+    const level = n => Object.keys(window.JP_DRILL_VOCAB).filter(k => window.JP_DRILL_VOCAB[k].level === n)
+      .flatMap(k => resolveVocabCategory(k).items.map(i => i.jp + '|' + i.en));
+    return [
+      { id: 'hira', label: 'Hiragana', keys: kana(HIRAGANA_KEYS) },
+      { id: 'kata', label: 'Katakana', keys: kana(KATAKANA_KEYS) },
+      { id: 'kanjiSeen', label: 'Kanji seen in class', keys: seen },
+      { id: 'kanji', label: 'Kanji (all 500)', keys: KANJI_500.map(c => 'card:' + c.n) },
+      ...[1, 2, 3, 4].map(n => ({ id: 'L' + n, label: 'Level ' + n + ' words', keys: level(n) })),
+      { id: 'verbforms', label: 'Verb forms', prefix: 'verbform:' },
+      { id: 'adjforms', label: 'Adjective forms', prefix: 'adjform:' },
+      { id: 'particles', label: 'Particles', prefix: 'particle|' },
+      { id: 'build', label: 'Sentences: building', builder: 'build' },
+      { id: 'read', label: 'Sentences: reading', builder: 'read' },
+    ];
+  },
   // Play through (core/playthrough.js): more time per kana, for the drawing.
   playThrough: { perLetter: 120 },
   // Private word lists (the Genki file): its format, and what a word must have.

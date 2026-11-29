@@ -336,6 +336,8 @@ const VERB_FORM_LABELS = {
   nonPastAff: 'Non-past', nonPastNeg: 'Non-past negative',
   pastAff: 'Past', pastNeg: 'Past negative',
   invite: 'Invitation', lets: "Let's",
+  taiAff: 'Want to', taiNeg: "Don't want to", taiPast: 'Wanted to', taiPastNeg: "Didn't want to",
+  dict: 'Dictionary form', nai: 'ない form', te: 'て form', ta: 'た form',
 };
 
 // English for each form, built from the verb's own gloss ("to eat" ->
@@ -394,7 +396,89 @@ function verbForms(item) {
     // Inviting (L3 Lesson 3, 2026-10-13): ませんか invites, ましょう = let's.
     invite: [st + 'ませんか', rs + 'masen ka', en.invite],
     lets: [st + 'ましょう', rs + 'mashou', en.lets],
+    // Plain forms (not shown or drilled until taught: VERB_FORM_SECTIONS).
+    ...plainFormsWithEnglish(item, en),
   };
+}
+function plainFormsWithEnglish(item, en) {
+  const p = verbPlainForms(item);
+  if (!p) return {};
+  return {
+    dict: [...p.dict, en.nonPastAff], nai: [...p.nai, en.nonPastNeg],
+    te: [...p.te, en.nonPastAff + ' (and…)'], ta: [...p.ta, en.pastAff],
+  };
+}
+
+// The forms popup (ja/forms.js showVerbFormsPopup), as data: each section a
+// heading, its forms (four make the 2 x 2 grid, two a pair, one a single
+// cell) and a note. To bring in a newly taught form: set its section's
+// taught: true, add its key(s) to VERB_FORM_KEYS (to drill it - the drill
+// shows six choices at most, so any number of forms fits) and, if it has
+// one, a line in the L3 conjugation reference. Plain forms - dictionary,
+// ない, て, た - are worked out for every verb already (verbPlainForms).
+const VERB_FORM_SECTIONS = [
+  { title: 'ます form', keys: ['nonPastAff', 'nonPastNeg', 'pastAff', 'pastNeg'], taught: true,
+    note: 'Non-past covers "now", "usually" and "will" — the time word tells you which.' },
+  { title: 'たい — want to', keys: ['taiAff', 'taiNeg', 'taiPast', 'taiPastNeg'], taught: true,
+    note: 'たい ends like an い-adjective: たい → たくない, たかった, たくなかった.' },
+  { title: 'Inviting — ませんか / ましょう', keys: ['invite', 'lets'], labels: ['Invitation', "Let's"], taught: true,
+    note: 'Answer an invitation with ええ、いいですね or ええ、〜ましょう — or 〜は ちょっと… to say no politely.' },
+  { title: 'Plain forms', keys: ['dict', 'nai', 'te', 'ta'], labels: ['Dictionary', 'ない', 'て', 'た'], taught: false,
+    note: 'The plain forms change with the verb\'s group: のみます → のむ, のまない, のんで, のんだ.' },
+];
+
+// ---- Plain forms (29 Nov 2026: ready before they're taught) ----------------
+// The forms that don't come from the ます stem alone - dictionary form, ない
+// form, て form, た form - need the verb's group. Worked out here from the ます
+// form, with the exceptions listed; a vocab item can also say { vgroup: 1|2|3 }.
+// Nothing shows these yet: see VERB_FORM_SECTIONS below for switching them on.
+//   Group 3: します (and noun + します: べんきょうします), きます "to come".
+//   Group 2: stem ends in an e-sound (たべ, ね), plus the i-sound ones listed.
+//   Group 1: the rest (のみ, いき, かえり...), including the short -します
+//   verbs that are really す verbs: かします, けします, だします.
+const VERB_GROUP2_I = ['みます', 'おきます', 'います', 'できます', 'あびます', 'おります', 'たります', 'おちます', 'にます', 'かります|to borrow', 'きます|to wear'];
+const VERB_GROUP1_SHIMASU = ['かえします', 'はなします', 'さがします', 'なおします', 'わたします', 'まわします', 'おとします'];
+function verbGroup(item) {
+  if (item.vgroup) return item.vgroup;
+  const jp = item.jp, en = String(item.en || '').split(' / ')[0];
+  if (jp === 'きます' && /^to come/.test(en)) return 3;
+  if (/します$/.test(jp)) {
+    if (jp === 'します') return 3;
+    if (VERB_GROUP1_SHIMASU.includes(jp)) return 1;
+    return jp.length - 3 >= 3 ? 3 : 1;
+  }
+  if (VERB_GROUP2_I.includes(jp) || VERB_GROUP2_I.includes(jp + '|' + en)) return 2;
+  const last = jp.slice(-3, -2);
+  return 'えけげせぜてでねへべぺめれ'.includes(last) ? 2 : 1;
+}
+// Group 1: the stem's last sound -> [dictionary, ない, て, た] endings, kana and romaji.
+const VERB_G1 = {
+  い: ['う', 'わ', 'って', 'った', 'i', 'u', 'wa', 'tte', 'tta'], き: ['く', 'か', 'いて', 'いた', 'ki', 'ku', 'ka', 'ite', 'ita'],
+  ぎ: ['ぐ', 'が', 'いで', 'いだ', 'gi', 'gu', 'ga', 'ide', 'ida'], し: ['す', 'さ', 'して', 'した', 'shi', 'su', 'sa', 'shite', 'shita'],
+  ち: ['つ', 'た', 'って', 'った', 'chi', 'tsu', 'ta', 'tte', 'tta'], に: ['ぬ', 'な', 'んで', 'んだ', 'ni', 'nu', 'na', 'nde', 'nda'],
+  び: ['ぶ', 'ば', 'んで', 'んだ', 'bi', 'bu', 'ba', 'nde', 'nda'], み: ['む', 'ま', 'んで', 'んだ', 'mi', 'mu', 'ma', 'nde', 'nda'],
+  り: ['る', 'ら', 'って', 'った', 'ri', 'ru', 'ra', 'tte', 'tta'],
+};
+// { dict, nai, te, ta }: each [kana, romaji]; null where it can't be worked out.
+function verbPlainForms(item) {
+  const jp = item.jp, ro = item.romaji || '';
+  const st = jp.replace(/ます$/, ''), rs = ro.replace(/masu$/, '');
+  const g = verbGroup(item);
+  const four = (a, b, c, d) => ({ dict: a, nai: b, te: c, ta: d });
+  if (g === 3) {
+    if (jp === 'きます') return four(['くる', 'kuru'], ['こない', 'konai'], ['きて', 'kite'], ['きた', 'kita']);
+    const p = st.slice(0, -1), pr = rs.replace(/shi$/, '');
+    return four([p + 'する', pr + 'suru'], [p + 'しない', pr + 'shinai'], [p + 'して', pr + 'shite'], [p + 'した', pr + 'shita']);
+  }
+  if (g === 2) return four([st + 'る', rs + 'ru'], [st + 'ない', rs + 'nai'], [st + 'て', rs + 'te'], [st + 'た', rs + 'ta']);
+  const e = VERB_G1[st.slice(-1)];
+  if (!e || !rs.endsWith(e[4])) return null;
+  const s0 = st.slice(0, -1), r0 = rs.slice(0, -e[4].length);
+  // いきます is the one く verb with って / った.
+  const te = jp === 'いきます' ? [['って', 'tte'], ['った', 'tta']] : [[e[2], e[7]], [e[3], e[8]]];
+  // あります has no あらない: its negative is just ない.
+  const nai = jp === 'あります' ? ['ない', 'nai'] : [s0 + e[1] + 'ない', r0 + e[6] + 'nai'];
+  return four([s0 + e[0], r0 + e[5]], nai, [s0 + te[0][0], r0 + te[0][1]], [s0 + te[1][0], r0 + te[1][1]]);
 }
 
 // The い-adjective stem the endings join: おもしろ(い), よ(い) for いい / かっこいい.
@@ -438,6 +522,6 @@ export default {
   compareTyped,
   pickVoice,
   rankVoices,
-  forms: { VERB_FORM_KEYS, VERB_FORM_LABELS, ENGLISH_IRREGULAR_PAST, ENGLISH_DOUBLED_PAST, englishPastWord, verbEnglishForms, verbForms, adjIStem, ADJ_FORM_KEYS, ADJ_FORM_LABELS, adjEnWord, PARTICLE_SET, PARTICLE_ROMAJI },
+  forms: { VERB_FORM_KEYS, VERB_FORM_LABELS, VERB_FORM_SECTIONS, verbGroup, verbPlainForms, ENGLISH_IRREGULAR_PAST, ENGLISH_DOUBLED_PAST, englishPastWord, verbEnglishForms, verbForms, adjIStem, ADJ_FORM_KEYS, ADJ_FORM_LABELS, adjEnWord, PARTICLE_SET, PARTICLE_ROMAJI },
   numbers: { HIRA_TO_ROMA, numReadingToRomaji, numToJapanese, HOUR_KANA, HOUR_ROMAJI, MINUTE_ONES_KANA, MINUTE_ONES_SUFFIX_KANA, MINUTE_ONES_ROMAJI, MINUTE_ONES_SUFFIX_ROMAJI, MINUTE_TENS_KANA, MINUTE_TENS_ROMAJI, MINUTE_TENS_KANA_CONTRACTED, MINUTE_TENS_ROMAJI_CONTRACTED, minuteToKana, minuteToRomaji, timeToKana, timeToRomaji, COUNTER_ITEM_UNITS, COUNTER_TENS_JP, COUNTER_TENS_ROMAJI, COUNTER_TENS_MULT_JP, COUNTER_TENS_MULT_ROMAJI, COUNTER_COMPOUND_ONES_OVERRIDE, counterReading },
 };

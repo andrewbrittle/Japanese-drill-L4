@@ -3,7 +3,7 @@
 // language's (lang/ja.js, LANG.forms); here they get their own names, as
 // Japanese's code has always called them, beside the drills, the forms
 // popup and the conjugation references. Loaded before ja/kana.js.
-const { VERB_FORM_KEYS, VERB_FORM_LABELS, ENGLISH_IRREGULAR_PAST, ENGLISH_DOUBLED_PAST, englishPastWord, verbEnglishForms, verbForms, adjIStem, ADJ_FORM_KEYS, ADJ_FORM_LABELS, adjEnWord, PARTICLE_SET, PARTICLE_ROMAJI } = LANG.forms;
+const { VERB_FORM_KEYS, VERB_FORM_LABELS, VERB_FORM_SECTIONS, ENGLISH_IRREGULAR_PAST, ENGLISH_DOUBLED_PAST, englishPastWord, verbEnglishForms, verbForms, adjIStem, ADJ_FORM_KEYS, ADJ_FORM_LABELS, adjEnWord, PARTICLE_SET, PARTICLE_ROMAJI } = LANG.forms;
 
 // Shared Japanese speech (tap-to-hear and hold-to-peek) - same voice
 // settings as the drill's speakCurrent().
@@ -407,13 +407,28 @@ function verbFormsGridHtml(f, keys) {
     </div>`;
 }
 
-// One row of two forms with their own headings (the inviting pair).
-function verbFormsPairHtml(f, a, b, la, lb) {
+// Forms with their own headings, two to a row (the inviting pair; the
+// plain forms when they're taught). Any number of them.
+function verbFormsPairHtml(f, keys, labels) {
   const cell = k => `<div class="vf-cell" data-say="${f[k][0]}"><div class="vf-jp">${markSmallKana(f[k][0])}</div><div class="vf-ro">${f[k][1]}</div><div class="vf-en">${f[k][2]}</div></div>`;
-  return `<div class="vf-grid">
-      <div class="vf-head"></div><div class="vf-head">${la}</div><div class="vf-head">${lb}</div>
-      <div class="vf-rowlabel"></div>${cell(a)}${cell(b)}
-    </div>`;
+  let html = '';
+  for (let i = 0; i < keys.length; i += 2) {
+    const two = keys.slice(i, i + 2), ls = labels.slice(i, i + 2);
+    html += `<div class="vf-head"></div>${ls.map(l => `<div class="vf-head">${l}</div>`).join('')}${two.length < 2 ? '<div class="vf-head"></div>' : ''}
+      <div class="vf-rowlabel"></div>${two.map(cell).join('')}${two.length < 2 ? '<div></div>' : ''}`;
+  }
+  return `<div class="vf-grid">${html}</div>`;
+}
+
+// The popup's sections, from LANG.forms.VERB_FORM_SECTIONS (29 Nov 2026:
+// data, so a newly taught form is a line there, not a change here): the
+// taught ones, each a 2 x 2 tense grid (four forms, no labels) or labelled
+// forms two to a row.
+function verbFormSectionsHtml(f) {
+  return VERB_FORM_SECTIONS.filter(sec => sec.taught && sec.keys.every(k => f[k])).map(sec =>
+    `<div class="vf-section">${sec.title}</div>` +
+    (sec.labels ? verbFormsPairHtml(f, sec.keys, sec.labels) : verbFormsGridHtml(f, sec.keys)) +
+    (sec.note ? `<div class="vf-note">${sec.note}</div>` : '')).join('');
 }
 
 function showVerbFormsPopup(item) {
@@ -424,15 +439,7 @@ function showVerbFormsPopup(item) {
   body.innerHTML = `
     <div class="vf-title" data-say="${item.jp}">${markSmallKana(item.jp)}</div>
     <div class="vf-title-sub">${item.romaji} · ${item.en}${item.altForm ? ' · ' + markSmallKana(item.altForm) : ''}</div>
-    <div class="vf-section">ます form</div>
-    ${verbFormsGridHtml(f, ['nonPastAff', 'nonPastNeg', 'pastAff', 'pastNeg'])}
-    <div class="vf-note">Non-past covers "now", "usually" and "will" — the time word tells you which.</div>
-    <div class="vf-section">たい — want to</div>
-    ${verbFormsGridHtml(f, ['taiAff', 'taiNeg', 'taiPast', 'taiPastNeg'])}
-    <div class="vf-note">たい ends like an い-adjective: たい → たくない, たかった, たくなかった.</div>
-    <div class="vf-section">Inviting — ませんか / ましょう</div>
-    ${verbFormsPairHtml(f, 'invite', 'lets', 'Invitation', "Let's")}
-    <div class="vf-note">Answer an invitation with ええ、いいですね or ええ、〜ましょう — or 〜は ちょっと… to say no politely.</div>`;
+    ${verbFormSectionsHtml(f)}`;
   body.querySelectorAll('[data-say]').forEach(el => { el.onclick = () => speakJapanese(el.dataset.say); });
   overlay._openedAt = Date.now(); // the lifting finger mustn't count as a tap outside
   body.parentElement.scrollTop = 0;
@@ -485,6 +492,27 @@ function verbFormScoreItems() {
   return out;
 }
 
+// The forms offered as choices: all of them while there are six or fewer;
+// past that, the answer and five others picked at random, in grid order.
+function verbFormChoices(form) {
+  if (VERB_FORM_KEYS.length <= 6) return VERB_FORM_KEYS;
+  const others = shuffle(VERB_FORM_KEYS.filter(k => k !== form)).slice(0, 5);
+  return VERB_FORM_KEYS.filter(k => k === form || others.includes(k));
+}
+
+// A form spelt with the verb's kanji (飲みます -> 飲んで): the kanji
+// spelling and the kana share an ending (みます); what's before it in the
+// kana (の) is what the kanji stands for, and the form keeps it. Skipped
+// when the form changes that part (きます -> こない).
+function verbFormKanji(verb, formJp) {
+  return verbKanjiSpellings(verb).map(k => {
+    let n = 0;
+    while (n < k.length && n < verb.jp.length && k[k.length - 1 - n] === verb.jp[verb.jp.length - 1 - n]) n++;
+    const kanjiPart = k.slice(0, k.length - n), kanaPart = verb.jp.slice(0, verb.jp.length - n);
+    return formJp.startsWith(kanaPart) ? kanjiPart + formJp.slice(kanaPart.length) : null;
+  }).filter(Boolean);
+}
+
 function buildVerbFormDeck(reverse, typed) {
   const picks = weightedSampleWithoutReplacement(verbFormScoreItems(), 20,
     it => selectionWeight(decayedScore(kanaScores[it.jp + '|' + it.en])));
@@ -496,21 +524,22 @@ function buildVerbFormDeck(reverse, typed) {
       verbJp: verb.jp, verbRomaji: verb.romaji, verbEn: verb.en, formJp: f[form][0], formRomaji: f[form][1],
       // Kanji spelling of the form (食べませんでした), so a keyboard that
       // converts by itself is still marked right when typing.
-      formKanji: verbKanjiSpellings(verb).map(k => k.replace(/ます$/, '') + f[form][0].slice(verb.jp.length - 2)),
+      formKanji: verbFormKanji(verb, f[form][0]),
       typed: !!(reverse && typed),
       hint: f[form][1] + ' — ' + f[form][2],
     };
     if (!reverse) {
       return Object.assign(base, {
         char: f[form][0], answer: VERB_FORM_LABELS[form],
-        // Always in grid order (the same six labels every time), so the
-        // answer's position is learnt as part of the pattern, not hunted for.
-        options: VERB_FORM_KEYS.map(k => ({ value: VERB_FORM_LABELS[k], top: VERB_FORM_LABELS[k] })),
+        // Always in grid order, so the answer's position is learnt as part of
+        // the pattern, not hunted for. Six at most (29 Nov 2026: ready for
+        // more forms than fit): the answer and five others, kept in order.
+        options: verbFormChoices(form).map(k => ({ value: VERB_FORM_LABELS[k], top: VERB_FORM_LABELS[k] })),
       });
     }
     return Object.assign(base, {
       char: VERB_FORM_LABELS[form] + ' · ' + verb.jp, answer: f[form][0],
-      options: shuffle(VERB_FORM_KEYS.map(k => ({ value: f[k][0], top: f[k][0], sub: f[k][1], jp: true }))),
+      options: shuffle(verbFormChoices(form).filter(k => f[k]).map(k => ({ value: f[k][0], top: f[k][0], sub: f[k][1], jp: true }))),
     });
   });
 }
