@@ -32,6 +32,7 @@ window.UI_TEXT = {
   "progress.testedOf": "{t}/{n} tested",
   "progress.tested": "{t} tested",
   "progress.weak": "{w} weak",
+  "progress.faded": "{f} faded",
   "progress.since": "Noted once a day since {d} ({n} days so far). A trial: after a month, see whether it tells you anything.",
   "drill.opposite": "Opposite: {w}",
   "play.through": "Play through",
