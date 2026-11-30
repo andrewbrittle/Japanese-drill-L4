@@ -1678,7 +1678,7 @@
     <div class="proverb-card">
       <div class="proverb-greeting" id="proverb-greeting"></div>
       <div class="proverb-sentence" id="proverb-sentence"></div>
-      <button class="start-btn" onclick="dismissProverbOverlay()">Continue</button>
+      <button class="start-btn" onclick="dismissProverbOverlay()" data-t="page.continue"></button>
     </div>
   </div>
 
@@ -1687,7 +1687,7 @@
   <div class="proverb-overlay" id="verb-forms-overlay" onclick="if (event.target === this && Date.now() - (this._openedAt || 0) > 400) dismissVerbFormsPopup();">
     <div class="proverb-card vf-card">
       <div id="verb-forms-body"></div>
-      <button class="start-btn" onclick="dismissVerbFormsPopup()">Close</button>
+      <button class="start-btn" onclick="dismissVerbFormsPopup()" data-t="page.close"></button>
     </div>
   </div>
 
@@ -1695,12 +1695,12 @@
   <!-- Heading line (2026-10-16): the sound and settings buttons moved up here
        from the tab row, to make room for the Grammar tab. -->
   <div class="app-heading-row">
-    <div class="app-heading"><span class="app-heading-tap" onclick="triggerSpontaneousProverbs()">日本語</span> <span>drill</span></div>
+    <div class="app-heading"><span class="app-heading-tap" onclick="triggerSpontaneousProverbs()">日本語</span> <span data-t="page.app-heading-drill"></span></div>
     <div class="head-btns">
       <!-- Global sound switch (2026-10-02) - off = the app makes no sound at
            all (see soundAllowed), so it never cuts into music. -->
-      <button class="settings-btn" id="sound-btn" onclick="toggleSoundOn()" title="Sound on" aria-label="Sound on"></button>
-      <button class="settings-btn" id="settings-btn" onclick="toggleSettings()" title="Settings" aria-label="Settings">⚙</button>
+      <button class="settings-btn" id="sound-btn" onclick="toggleSoundOn()" data-t-attr="title:page.sound-on,aria-label:page.sound-on"></button>
+      <button class="settings-btn" id="settings-btn" onclick="toggleSettings()" data-t-attr="title:page.settings,aria-label:page.settings">⚙</button>
     </div>
   </div>
   <div class="nav-row">
@@ -1725,79 +1725,79 @@
        Backups and files, Voices, More. The Kanji section, Tourist and
        Untaught words are always on (their switches went). -->
   <div class="screen" id="screen-settings">
-    <div class="settings-title">Settings</div>
-    <div class="settings-sub">Everything is stored on this device only.</div>
+    <div class="settings-title" data-t="page.settings"></div>
+    <div class="settings-sub" data-t="page.everything-is-stored-on-this-device"></div>
 
     <div style="text-align:center; margin-top:0.9rem; margin-bottom:0.4rem; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-      <a href="./instructions.html" target="_blank" style="display:inline-block; font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); border-radius:99px; padding:8px 18px;">How this app works →</a>
-      <a href="./changelog.html" target="_blank" id="whats-new-link" style="display:inline-block; font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); border-radius:99px; padding:8px 18px; background:transparent;">What's new →</a>
+      <a href="./instructions.html" target="_blank" style="display:inline-block; font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); border-radius:99px; padding:8px 18px;" data-t="page.how-this-app-works"></a>
+      <a href="./changelog.html" target="_blank" id="whats-new-link" style="display:inline-block; font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); border-radius:99px; padding:8px 18px; background:transparent;" data-t="page.whats-new"></a>
     </div>
 
     <!-- Install card (2026-10-13): only shown when the app is open as a web
          page rather than installed - see refreshInstallCard(). -->
     <div class="group-card install-card" id="install-card" style="display:none;">
       <div class="group-info">
-        <div class="group-name">Install the app</div>
+        <div class="group-name" data-t="page.install-the-app"></div>
         <div class="group-count" id="install-card-steps"></div>
-        <div class="group-count install-why">Installed, it opens full screen from its own icon and works offline.</div>
+        <div class="group-count install-why" data-t="page.installed-it-opens-full-screen-from"></div>
       </div>
-      <button type="button" class="install-btn" id="install-btn" onclick="runInstallPrompt()" style="display:none;">Install</button>
+      <button type="button" class="install-btn" id="install-btn" onclick="runInstallPrompt()" style="display:none;" data-t="page.install"></button>
     </div>
 
     <div class="group-card" id="theme-toggle-card" onclick="toggleTheme()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Light theme</div>
-        <div class="group-count">Switches from the default dark look to a light one</div>
+        <div class="group-name" data-t="page.light-theme"></div>
+        <div class="group-count" data-t="page.switches-from-the-default-dark-look"></div>
       </div>
       <div class="toggle" id="theme-toggle"></div>
     </div>
 
     <div class="group-card settings-link" onclick="showScreen('progress')">
       <div class="group-info">
-        <div class="group-name">Progress (trial)</div>
-        <div class="group-count">How solid each area is, noted once a day since 29 Nov</div>
+        <div class="group-name" data-t="page.progress-trial"></div>
+        <div class="group-count" data-t="page.progress-trial-desc"></div>
       </div>
       <div class="settings-link-arrow">→</div>
     </div>
     <div class="group-card settings-link" onclick="showScreen('settings-files')">
       <div class="group-info">
-        <div class="group-name">Backups and files</div>
-        <div class="group-count">Back up and restore your scores; study guides and private word lists</div>
+        <div class="group-name" data-t="page.settings-files"></div>
+        <div class="group-count" data-t="page.settings-files-desc-ja"></div>
       </div>
       <div class="settings-link-arrow">→</div>
     </div>
     <div class="group-card settings-link" onclick="showScreen('settings-voices')">
       <div class="group-info">
-        <div class="group-name">Voices</div>
-        <div class="group-count">The Japanese and English voices on this device</div>
+        <div class="group-name" data-t="page.settings-voices"></div>
+        <div class="group-count" data-t="page.settings-voices-desc"></div>
       </div>
       <div class="settings-link-arrow">→</div>
     </div>
     <div class="group-card settings-link" onclick="showScreen('settings-more')">
       <div class="group-info">
-        <div class="group-name">More</div>
-        <div class="group-count">Scoring, installing and sharing the app, the kanji apps</div>
+        <div class="group-name" data-t="page.settings-more"></div>
+        <div class="group-count" data-t="page.settings-more-desc-ja"></div>
       </div>
       <div class="settings-link-arrow">→</div>
     </div>
 
-    <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;">Any problems: <a href="mailto:abrittle1012@gmail.com" style="color:inherit;">abrittle1012@gmail.com</a></div>
-    <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;">Kana stroke order from <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener" style="color:inherit;">KanjiVG</a> © Ulrich Apel, CC BY-SA 3.0.</div>
-    <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;">© 2026 Andrew Brittle. All rights reserved.</div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261130.001</div>
+    <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
+    <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
+    <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261130.004</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
-    <div class="settings-title">Backups and files</div>
-    <div class="settings-sub">Kept on this device only.</div>
+    <div class="settings-title" data-t="page.settings-files"></div>
+    <div class="settings-sub" data-t="page.kept-on-this-device"></div>
     <div class="group-card" id="backup-scores-card" style="cursor:default;">
       <div class="group-info">
-        <div class="group-name">Back up my progress</div>
-        <div class="group-count">Saves your Japanese scores to a file you can restore later, here or on another device - this app's, Kanji Cards' and Kanji Strokes'. Share sends it straight to Drive, email or another device. Restoring asks whether to merge (for each word the newer score is kept, so nothing done on this device is lost) or replace everything here with the backup.</div>
+        <div class="group-name" data-t="page.back-up-my-progress"></div>
+        <div class="group-count" data-t="page.saves-your-japanese-scores-to-a-file"></div>
       </div>
-      <button class="start-btn" onclick="downloadScoresBackup()">Download backup</button>
-      <button class="start-btn" onclick="shareScoresBackup()">Share backup</button>
-      <button class="start-btn" onclick="triggerRestoreFilePicker()">Restore from backup</button>
+      <button class="start-btn" onclick="downloadScoresBackup()" data-t="page.download-backup"></button>
+      <button class="start-btn" onclick="shareScoresBackup()" data-t="page.share-backup"></button>
+      <button class="start-btn" onclick="triggerRestoreFilePicker()" data-t="page.restore-from-backup"></button>
       <input type="file" id="restore-file-input" accept="application/json,.json,text/plain,.txt" style="display:none;" onchange="handleRestoreFileSelected(event)">
       <div class="backup-status-msg" id="backup-status-msg"></div>
     </div>
@@ -1805,11 +1805,11 @@
     <!-- Study guides (2026-11-08) - see ja/guides.js. -->
     <div class="group-card" id="study-guides-card" style="cursor:default;">
       <div class="group-info">
-        <div class="group-name">Study guides</div>
-        <div class="group-count" id="study-guides-status">Load the study guides file to read the class guides here, with help on every Japanese word. Kept on this device only.</div>
+        <div class="group-name" data-t="page.study-guides"></div>
+        <div class="group-count" id="study-guides-status" data-t="page.load-the-study-guides-file"></div>
       </div>
-      <button class="start-btn" onclick="triggerStudyGuidesPicker()">Load file</button>
-      <button class="start-btn" id="study-guides-remove-btn" onclick="removeStudyGuides()" style="display:none;">Remove</button>
+      <button class="start-btn" onclick="triggerStudyGuidesPicker()" data-t="page.load-file"></button>
+      <button class="start-btn" id="study-guides-remove-btn" onclick="removeStudyGuides()" style="display:none;" data-t="page.remove"></button>
       <input type="file" id="study-guides-input" accept="application/json,.json" style="display:none;" onchange="handleStudyGuidesSelected(event)">
       <div class="backup-status-msg" id="study-guides-msg"></div>
     </div>
@@ -1817,46 +1817,46 @@
     <!-- Private vocab (2026-10-02) - see PRIVATE VOCAB PACKS in the script. -->
     <div class="group-card" id="private-vocab-card" style="cursor:default;">
       <div class="group-info">
-        <div class="group-name">Private vocab</div>
-        <div class="group-count" id="private-vocab-status">Add extra word lists from a file, kept on this device only (e.g. textbook vocab that isn't part of the shared app).</div>
+        <div class="group-name" data-t="page.private-vocab"></div>
+        <div class="group-count" id="private-vocab-status" data-t="page.add-extra-word-lists-from-a-ja"></div>
       </div>
-      <button class="start-btn" onclick="triggerPrivateVocabPicker()">Load file</button>
-      <button class="start-btn" id="private-vocab-remove-btn" onclick="removePrivateVocab()" style="display:none;">Remove</button>
+      <button class="start-btn" onclick="triggerPrivateVocabPicker()" data-t="page.load-file"></button>
+      <button class="start-btn" id="private-vocab-remove-btn" onclick="removePrivateVocab()" style="display:none;" data-t="page.remove"></button>
       <input type="file" id="private-vocab-input" accept="application/json,.json" style="display:none;" onchange="handlePrivateVocabSelected(event)">
       <div class="backup-status-msg" id="private-vocab-msg"></div>
     </div>
-    <button class="btn-secondary" onclick="navBack()">← Back</button>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
   <div class="screen" id="screen-settings-voices">
-    <div class="settings-title">Voices</div>
+    <div class="settings-title" data-t="page.settings-voices"></div>
     <!-- Voices (2026-11-26) - see ja/guides.js. -->
     <div class="group-card" id="voices-card" style="cursor:default; flex-wrap:wrap;">
       <div class="group-info">
-        <div class="group-name">Voices</div>
-        <div class="group-count">Browsers don't use the computer's own voice settings, so choose here. Kept on this device only.</div>
-        <div class="voice-row"><label for="voice-ja">Japanese</label><select id="voice-ja" onchange="voiceSet('ja')"></select><button type="button" class="start-btn" onclick="voiceTry('ja')">Try</button></div>
-        <div class="voice-row"><label for="voice-en">English (reading guides)</label><select id="voice-en" onchange="voiceSet('en')"></select><button type="button" class="start-btn" onclick="voiceTry('en')">Try</button></div>
+        <div class="group-name" data-t="page.settings-voices"></div>
+        <div class="group-count" data-t="page.browsers-dont-use-the-computers-own"></div>
+        <div class="voice-row"><label for="voice-ja" data-t="page.voice-japanese"></label><select id="voice-ja" onchange="voiceSet('ja')"></select><button type="button" class="start-btn" onclick="voiceTry('ja')" data-t="page.try"></button></div>
+        <div class="voice-row"><label for="voice-en" data-t="page.voice-english-guides"></label><select id="voice-en" onchange="voiceSet('en')"></select><button type="button" class="start-btn" onclick="voiceTry('en')" data-t="page.try"></button></div>
         <div class="backup-status-msg" id="voices-msg"></div>
       </div>
     </div>
-    <button class="btn-secondary" onclick="navBack()">← Back</button>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
   <div class="screen" id="screen-settings-more">
-    <div class="settings-title">More</div>
+    <div class="settings-title" data-t="page.settings-more"></div>
     <div class="group-card" id="hint-penalty-toggle-card" onclick="toggleHintPenalty()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Half credit for hinted answers</div>
-        <div class="group-count">Using a hint before answering halves the confidence boost for a correct answer</div>
+        <div class="group-name" data-t="page.half-credit-for-hinted-answers"></div>
+        <div class="group-count" data-t="page.using-a-hint-before-answering-halves"></div>
       </div>
       <div class="toggle" id="hint-penalty-toggle"></div>
     </div>
 
     <div class="group-card" id="decay-colours-toggle-card" onclick="toggleDecayAffectsColours()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Fade confidence colours over time</div>
-        <div class="group-count">Also fades the colours themselves over time, not just drill odds — off by default</div>
+        <div class="group-name" data-t="page.fade-confidence-colours-over-time"></div>
+        <div class="group-count" data-t="page.also-fades-the-colours-themselves-over"></div>
       </div>
       <div class="toggle" id="decay-colours-toggle"></div>
     </div>
@@ -1866,30 +1866,30 @@
          behind that app's own password). -->
     <div class="group-card" id="share-app-card">
       <div class="group-info">
-        <div class="group-name">Share this app</div>
-        <div class="group-count">Let a friend scan this to open the app on their phone</div>
+        <div class="group-name" data-t="page.share-this-app"></div>
+        <div class="group-count" data-t="page.let-a-friend-scan-this"></div>
       </div>
-      <svg class="share-qr" viewBox="-2 -2 37 37" role="img" aria-label="QR code for the app" shape-rendering="crispEdges"><rect x="-2" y="-2" width="37" height="37" fill="#fff"/><path fill="#000" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM22 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM18 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM32 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM32 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM26 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM32 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM0 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM0 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM0 21h1v1h-1zM1 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM26 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM3 23h1v1h-1zM11 23h1v1h-1zM15 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM13 28h1v1h-1zM18 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM19 29h1v1h-1zM22 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM10 31h1v1h-1zM11 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM13 32h1v1h-1zM17 32h1v1h-1zM20 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg>
+      <svg class="share-qr" viewBox="-2 -2 37 37" role="img" data-t-attr="aria-label:page.qr-code-for-the-app" shape-rendering="crispEdges"><rect x="-2" y="-2" width="37" height="37" fill="#fff"/><path fill="#000" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM22 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM18 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM32 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM32 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM26 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM32 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM0 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM0 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM0 21h1v1h-1zM1 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM26 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM3 23h1v1h-1zM11 23h1v1h-1zM15 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM13 28h1v1h-1zM18 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM19 29h1v1h-1zM22 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM10 31h1v1h-1zM11 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM13 32h1v1h-1zM17 32h1v1h-1zM20 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg>
       <div class="share-url">andrewbrittle.github.io/Japanese-drill-L4</div>
       <div class="share-divider"></div>
       <a class="share-link" href="https://andrewbrittle.github.io/ab-kcdrill/" target="_blank" rel="noopener">
-        <div class="group-name">Kanji cards →</div>
-        <div class="group-count">Drill a set of the 500 most common kanji</div>
+        <div class="group-name" data-t="page.kanji-cards-link"></div>
+        <div class="group-count" data-t="page.drill-a-set-of-the-500"></div>
       </a>
       <div class="share-divider"></div>
       <a class="share-link" href="https://andrewbrittle.github.io/ab-kcdraw/" target="_blank" rel="noopener">
-        <div class="group-name">Kanji strokes →</div>
-        <div class="group-count">Practise writing hiragana, katakana and kanji stroke by stroke</div>
+        <div class="group-name" data-t="page.kanji-strokes-link"></div>
+        <div class="group-count" data-t="page.practise-writing-hiragana-katakana-and-kanji"></div>
       </a>
     </div>
-    <button class="btn-secondary" onclick="navBack()">← Back</button>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
   <!-- Katakana settings screen -->
   <!-- Hiragana reference screen -->
   <div class="screen" id="screen-kana-selection">
-    <div class="settings-title">Kana</div>
-    <div class="settings-sub">Tap a script to choose what to drill.<br>Inside, touch and hold any character to see its strokes.</div>
+    <div class="settings-title" data-t="page.kana"></div>
+    <div class="settings-sub" data-t-html="page.tap-a-script-to-choose-what"></div>
     <!-- Hiragana/Katakana merged into one index page here (2026-09-22,
          Andrew) - one nav pill instead of two, six rows instead of two
          in-screen pill-switchers. showHiraganaSelection/showKatakanaSelection
@@ -1898,11 +1898,11 @@
          those functions) - the two screens below are otherwise unchanged,
          just entered with a fixed section instead of a switchable one. -->
     <div class="group-card cat-tile" id="kana-hiragana-card" onclick="showKanaPicker('hiragana')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">Hiragana</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="page.hiragana"></div></div>
       <div class="cat-bar" id="kana-hiragana-swatch"></div>
     </div>
     <div class="group-card cat-tile" id="kana-katakana-card" onclick="showKanaPicker('katakana')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">Katakana</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="page.katakana"></div></div>
       <div class="cat-bar" id="kana-katakana-swatch"></div>
     </div>
   </div>
@@ -1910,24 +1910,24 @@
   <!-- THE KANA PICKERS (2026-11-09): each script on one page, in the core's
        character picker (core/picker.js; ja/kana.js, THE KANA PICKERS). -->
   <div class="screen" id="screen-hiragana-selection">
-    <div class="settings-title" id="hiragana-selection-title">Hiragana</div>
-    <div class="settings-sub" id="hiragana-selection-sub">Tap characters, a row label for the whole row, or a section's Pick all. Hold one to see its strokes.</div>
+    <div class="settings-title" id="hiragana-selection-title" data-t="page.hiragana"></div>
+    <div class="settings-sub" id="hiragana-selection-sub" data-t="page.tap-characters-a-row-label-for"></div>
     <div class="vocab-ref-card" id="hiragana-voicing-ref-card" onclick="showKanaVoicingReference('hiragana')">
-      <span>Dakuten &amp; handakuten sound shifts — reference</span><span class="vocab-ref-arrow">→</span>
+      <span data-t="page.dakuten-handakuten-sound-shifts-reference"></span><span class="vocab-ref-arrow">→</span>
     </div>
     <div id="hiragana-picker"></div>
   </div>
   <!-- Katakana reference screen -->
   <div class="screen" id="screen-katakana-selection">
-    <div class="settings-title" id="katakana-selection-title">Katakana</div>
-    <div class="settings-sub" id="katakana-selection-sub">Tap characters, a row label for the whole row, or a section's Pick all. Hold one to see its strokes.</div>
+    <div class="settings-title" id="katakana-selection-title" data-t="page.katakana"></div>
+    <div class="settings-sub" id="katakana-selection-sub" data-t="page.tap-characters-a-row-label-for"></div>
     <div class="vocab-ref-card" id="katakana-voicing-ref-card" onclick="showKanaVoicingReference('katakana')">
-      <span>Dakuten &amp; handakuten sound shifts — reference</span><span class="vocab-ref-arrow">→</span>
+      <span data-t="page.dakuten-handakuten-sound-shifts-reference"></span><span class="vocab-ref-arrow">→</span>
     </div>
     <div class="group-card" id="hiragana-answers-card-ref" onclick="toggleHiraganaOnKatakana()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Show hiragana on answers</div>
-        <div class="group-count">Match the katakana to its hiragana equivalent instead of romaji</div>
+        <div class="group-name" data-t="page.show-hiragana-on-answers"></div>
+        <div class="group-count" data-t="page.match-the-katakana-to-its-hiragana"></div>
       </div>
       <div class="toggle"></div>
     </div>
@@ -1940,14 +1940,14 @@
        underneath, the one place in the app built that way (Andrew). Random
        20 from all keeps its place at the top. -->
   <div class="screen" id="screen-kanji-index">
-    <div class="settings-title">Kanji</div>
-    <div class="settings-sub">Tap a set to choose kanji to drill.</div>
+    <div class="settings-title" data-t="page.kanji"></div>
+    <div class="settings-sub" data-t="page.tap-a-set-to-choose-kanji"></div>
     <!-- KANJI PAGE (11 Nov 2026, from Andrew's mock-up): Seen in materials,
          then Kanji cards, then the Topics with their own Random 20. -->
     <div class="group-card cat-tile" id="kanji-seen-card" onclick="showKanjiView('seen')" style="cursor:pointer;">
       <div class="cat-tile-top cat-tile-top-stack">
-        <div class="group-name">Seen in materials</div>
-        <div class="random-choice-desc" id="kanji-seen-desc">Kanji from the class handouts and homework</div>
+        <div class="group-name" data-t="page.seen-in-materials"></div>
+        <div class="random-choice-desc" id="kanji-seen-desc" data-t="page.kanji-from-the-class-handouts-and"></div>
       </div>
       <div class="cat-bar" id="kanji-index-swatch-seen"></div>
     </div>
@@ -1956,95 +1956,95 @@
          shared with Kanji Cards. -->
     <div class="group-card cat-tile kanji-500-card">
       <div class="cat-tile-top cat-tile-top-stack">
-        <div class="group-name">Kanji cards</div>
-        <div class="random-choice-desc" id="kanji-cards-desc">Kanji Cards' list and scores</div>
+        <div class="group-name" data-t="page.kanji-cards"></div>
+        <div class="random-choice-desc" id="kanji-cards-desc" data-t="page.kanji-cards-list-and-scores"></div>
       </div>
       <div class="cat-bar" id="kanji-index-swatch-500"></div>
       <div class="kanji-500-views">
-        <button class="kanji-500-view" onclick="showKanjiView('order')">In order</button>
-        <button class="kanji-500-view" onclick="showKanjiView('part')">By part</button>
-        <button class="kanji-500-view" onclick="showKanjiView('jlpt')">By JLPT</button>
+        <button class="kanji-500-view" onclick="showKanjiView('order')" data-t="page.in-order"></button>
+        <button class="kanji-500-view" onclick="showKanjiView('part')" data-t="page.by-part"></button>
+        <button class="kanji-500-view" onclick="showKanjiView('jlpt')" data-t="page.by-jlpt"></button>
       </div>
       <!-- From Kanji Cards (14 Nov 2026): your weakest 20, 20 you haven't
            tried, and search by meaning - each opens a set, all picked. -->
       <div class="kanji-500-views">
-        <button class="kanji-500-view" id="kanji-weak-btn" onclick="showKanjiPick('weak')">Weakest 20</button>
-        <button class="kanji-500-view" id="kanji-untested-btn" onclick="showKanjiPick('untested')">Untested 20</button>
+        <button class="kanji-500-view" id="kanji-weak-btn" onclick="showKanjiPick('weak')" data-t="page.weakest-20"></button>
+        <button class="kanji-500-view" id="kanji-untested-btn" onclick="showKanjiPick('untested')" data-t="page.untested-20"></button>
       </div>
       <form class="kanji-search-row" onsubmit="event.preventDefault(); showKanjiPick('search');">
-        <input type="search" id="kanji-search-input" class="kanji-search-input" placeholder="Search by meaning…" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button type="submit" class="kanji-500-view kanji-search-go">Search</button>
+        <input type="search" id="kanji-search-input" class="kanji-search-input" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-attr="placeholder:page.search-by-meaning">
+        <button type="submit" class="kanji-500-view kanji-search-go" data-t="page.search"></button>
       </form>
       <div class="kanji-search-msg" id="kanji-search-msg"></div>
     </div>
     <div class="section-divider"></div>
-    <div class="kanji-section-head">Topics</div>
+    <div class="kanji-section-head" data-t="sections.topics"></div>
     <div class="group-card cat-tile" id="kanji-all-card" onclick="startRandomKanji()" style="cursor:pointer;">
       <div class="cat-tile-top cat-tile-top-stack">
-        <div class="group-name">Random 20 from these topics</div>
-        <div class="random-choice-desc">20 from the topic sets below, weakest more often</div>
+        <div class="group-name" data-t="page.random-20-from-these-topics"></div>
+        <div class="random-choice-desc" data-t="page.20-from-the-topic-sets-below"></div>
       </div>
       <div class="cat-bar" id="kanji-index-swatch-all"></div>
     </div>
     <div class="group-card cat-tile" data-kanji-section="numbers-time" onclick="showKanjiSectionSelection('numbers-time')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">Numbers</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="types.numbers"></div></div>
       <div class="cat-bar" id="kanji-index-swatch-numbers-time"></div>
     </div>
     <div class="group-card cat-tile" data-kanji-section="nature-body" onclick="showKanjiSectionSelection('nature-body')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">Nature</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="page.nature"></div></div>
       <div class="cat-bar" id="kanji-index-swatch-nature-body"></div>
     </div>
     <div class="group-card cat-tile" data-kanji-section="food" onclick="showKanjiSectionSelection('food')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">Food</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="page.food"></div></div>
       <div class="cat-bar" id="kanji-index-swatch-food"></div>
     </div>
     <div class="group-card cat-tile" data-kanji-section="places" onclick="showKanjiSectionSelection('places')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">Places</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="page.places"></div></div>
       <div class="cat-bar" id="kanji-index-swatch-places"></div>
     </div>
     <div class="group-card cat-tile" data-kanji-section="directions-travel" onclick="showKanjiSectionSelection('directions-travel')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">Travel</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="page.travel"></div></div>
       <div class="cat-bar" id="kanji-index-swatch-directions-travel"></div>
     </div>
     <div class="group-card cat-tile" data-kanji-section="people" onclick="showKanjiSectionSelection('people')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">People</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="starterGroup.people"></div></div>
       <div class="cat-bar" id="kanji-index-swatch-people"></div>
     </div>
     <div class="group-card cat-tile" data-kanji-section="general" onclick="showKanjiSectionSelection('general')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">General</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="page.general"></div></div>
       <div class="cat-bar" id="kanji-index-swatch-general"></div>
     </div>
     <div class="group-card cat-tile" data-kanji-section="verbs" onclick="showKanjiSectionSelection('verbs')" style="cursor:pointer;">
-      <div class="cat-tile-top"><div class="group-name">Verbs</div></div>
+      <div class="cat-tile-top"><div class="group-name" data-t="verbs.title"></div></div>
       <div class="cat-bar" id="kanji-index-swatch-verbs"></div>
     </div>
   </div>
 
   <!-- One way through the 500 kanji: its sets, each with its score bar. -->
   <div class="screen" id="screen-kanji-view">
-    <div class="settings-title" id="kanji-view-title">Kanji</div>
-    <div class="settings-sub" id="kanji-view-sub">The same list and scores as Kanji Cards. Tap a set to choose kanji to drill.</div>
+    <div class="settings-title" id="kanji-view-title" data-t="page.kanji"></div>
+    <div class="settings-sub" id="kanji-view-sub" data-t="page.the-same-list-and-scores-as"></div>
     <div class="cat-bar" id="kanji-view-swatch"></div>
     <div id="kanji-view-list"></div>
     <div id="kanji-view-note"></div>
   </div>
 
   <div class="screen" id="screen-kanji-selection">
-    <div class="settings-title" id="kanji-selection-title">Kanji</div>
-    <div class="settings-sub">Tap a character to select it for drilling.</div>
+    <div class="settings-title" id="kanji-selection-title" data-t="page.kanji"></div>
+    <div class="settings-sub" data-t="page.tap-a-character-to-select-it"></div>
 
     <!-- Select all / Random 20 side by side, as on the word lists (12 Nov
          2026, Andrew: big sets like Seen in materials were all-or-nothing). -->
     <div class="tile-select-actions-row">
       <div class="group-card" id="kanji-select-all-card" onclick="toggleSelectAllKanji()" style="cursor:pointer;">
         <div class="group-info">
-          <div class="group-name" id="kanji-select-all-label">Select all</div>
+          <div class="group-name" id="kanji-select-all-label" data-t="tiles.selectAll"></div>
         </div>
         <div style="font-size:20px; color:var(--text-muted);">→</div>
       </div>
       <div class="group-card" id="kanji-random-card" onclick="toggleRandomKanji()" style="cursor:pointer; display:none;">
         <div class="group-info">
-          <div class="group-name" id="kanji-random-label">Random 20</div>
+          <div class="group-name" id="kanji-random-label" data-t="page.random-20"></div>
         </div>
         <div style="font-size:20px; color:var(--text-muted);">→</div>
       </div>
@@ -2061,8 +2061,8 @@
 
     <div class="group-card" id="kanji-hiragana-answers-card" onclick="toggleHiraganaOnKanji()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Show hiragana on answers</div>
-        <div class="group-count">See readings in hiragana instead of romaji</div>
+        <div class="group-name" data-t="page.show-hiragana-on-answers"></div>
+        <div class="group-count" data-t="page.see-readings-in-hiragana-instead-of"></div>
       </div>
       <div class="toggle"></div>
     </div>
@@ -2070,24 +2070,24 @@
     <!-- Flashcards and Study (14 Nov 2026, from Kanji Cards) -->
     <div class="group-card" id="kanji-cards-card" onclick="toggleKanjiCardMode('cards')" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Flashcards</div>
-        <div class="group-count">See it, recall it, show the answer, then say how you did</div>
+        <div class="group-name" data-t="page.flashcards"></div>
+        <div class="group-count" data-t="page.flashcards-desc"></div>
       </div>
       <div class="toggle"></div>
     </div>
     <div class="group-card" id="kanji-study-card" onclick="toggleKanjiCardMode('study')" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Study</div>
-        <div class="group-count">The answer shown with each one, nothing scored - for a first look</div>
+        <div class="group-name" data-t="page.study"></div>
+        <div class="group-count" data-t="page.study-desc"></div>
       </div>
       <div class="toggle"></div>
     </div>
-    <button class="start-btn" id="kanji-selection-drill-btn" onclick="drillKanjiSelection()" disabled style="margin-top:0.5rem;">Drill with this selection</button>
+    <button class="start-btn" id="kanji-selection-drill-btn" onclick="drillKanjiSelection()" disabled style="margin-top:0.5rem;" data-t="page.drill-with-this-selection"></button>
   </div>
 
   <!-- Vocab tile-selection reference screen (flat categories: colours, trip-prep) -->
   <div class="screen" id="screen-vocab-tile-selection">
-    <div class="settings-title" id="vocab-tile-selection-title">Reference</div>
+    <div class="settings-title" id="vocab-tile-selection-title" data-t="page.reference"></div>
     <!-- Populated by showVocabTileSelection from CATEGORY_REFERENCE_LINKS
          (2026-08-31) - 0 or more reference-screen links for whichever
          category is showing, right below the heading and above the "tap a
@@ -2103,8 +2103,8 @@
          buildVocabTileGrid); changes the word grid only, never the drills. -->
     <div class="group-card" id="vocab-tile-romaji-card" onclick="toggleTileShowRomaji()" style="cursor:pointer; display:none;">
       <div class="group-info">
-        <div class="group-name">Show romaji instead of kana</div>
-        <div class="group-count">Turns this page into a quick phrasebook you can read without kana. Drills still use kana.</div>
+        <div class="group-name" data-t="page.show-romaji-instead-of-kana"></div>
+        <div class="group-count" data-t="page.turns-this-page-into-a-quick"></div>
       </div>
       <div class="toggle"></div>
     </div>
@@ -2113,23 +2113,23 @@
          selecting it. Hidden where speech isn't supported. -->
     <div class="group-card" id="vocab-tile-speak-card" onclick="toggleTileTapToSpeak()" style="cursor:pointer; display:none;">
       <div class="group-info">
-        <div class="group-name">Tap a card to hear it</div>
-        <div class="group-count" id="vocab-tile-speak-desc">Reads the Japanese out loud when you tap a card, instead of picking it for a drill. Turn off to choose words to drill.</div>
+        <div class="group-name" data-t="page.tap-a-card-to-hear-it"></div>
+        <div class="group-count" id="vocab-tile-speak-desc" data-t="page.reads-the-japanese-out-loud-when"></div>
       </div>
       <div class="toggle"></div>
     </div>
-    <div class="settings-sub" id="vocab-tile-selection-sub">Tap a word to select it for drilling.</div>
+    <div class="settings-sub" id="vocab-tile-selection-sub" data-t="tiles.tapToSelect"></div>
 
     <div class="tile-select-actions-row">
       <div class="group-card" id="vocab-tile-select-all-card" onclick="toggleSelectAllVocabTiles()" style="cursor:pointer;">
         <div class="group-info">
-          <div class="group-name" id="vocab-tile-select-all-label">Select all</div>
+          <div class="group-name" id="vocab-tile-select-all-label" data-t="tiles.selectAll"></div>
         </div>
         <div style="font-size:20px; color:var(--text-muted);">→</div>
       </div>
       <div class="group-card" id="vocab-tile-random20-card" onclick="toggleRandomVocabTiles()" style="cursor:pointer; display:none;">
         <div class="group-info">
-          <div class="group-name" id="vocab-tile-random20-label">Random 20</div>
+          <div class="group-name" id="vocab-tile-random20-label" data-t="page.random-20"></div>
         </div>
         <div style="font-size:20px; color:var(--text-muted);">→</div>
       </div>
@@ -2139,16 +2139,16 @@
 
     <div class="group-card" id="vocab-tile-drill-mode-card" onclick="toggleVocabTileDrillMode()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Highlight the meaning instead of sound</div>
-        <div class="group-count">Swaps which text is prominent on the cards — romaji on top by default, English on top when this is on</div>
+        <div class="group-name" data-t="page.highlight-the-meaning-instead-of-sound"></div>
+        <div class="group-count" data-t="page.swaps-which-text-is-prominent-on"></div>
       </div>
       <div class="toggle"></div>
     </div>
 
     <div class="group-card" id="vocab-tile-reversed-mode-card" onclick="toggleVocabTileReversedMode()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Reverse the drill direction</div>
-        <div class="group-count">See the English meaning first and pick the matching Japanese, instead of reading Japanese and picking the answer</div>
+        <div class="group-name" data-t="page.reverse-the-drill-direction"></div>
+        <div class="group-count" data-t="page.see-the-english-meaning-first-and"></div>
       </div>
       <div class="toggle"></div>
     </div>
@@ -2164,16 +2164,16 @@
          syncVocabTileModeToggles. -->
     <div class="group-card" id="vocab-tile-type-answer-card" onclick="toggleVocabTileTypeAnswerMode()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Type the answer instead of choosing</div>
-        <div class="group-count">Type the romaji yourself instead of picking from four options. Reversed, type the Japanese — your phone's Japanese keyboard works, and kanji counts too. No effect while highlighting the meaning.</div>
+        <div class="group-name" data-t="page.type-the-answer-instead-of-choosing"></div>
+        <div class="group-count" data-t="page.type-the-romaji-yourself-instead-of"></div>
       </div>
       <div class="toggle"></div>
     </div>
 
     <div class="group-card" id="vocab-tile-listen-card" onclick="toggleVocabTileListenMode()" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Listen instead of reading</div>
-        <div class="group-count">Hear the word instead of seeing it, then pick or type the answer. Needs sound on; no effect while reversed.</div>
+        <div class="group-name" data-t="page.listen-instead-of-reading"></div>
+        <div class="group-count" data-t="page.hear-the-word-instead-of-seeing-ja"></div>
       </div>
       <div class="toggle"></div>
     </div>
@@ -2181,20 +2181,20 @@
     <!-- Flashcards and Study (14 Nov 2026, from Kanji Cards) -->
     <div class="group-card" id="vocab-tile-cards-card" onclick="toggleVocabTileCardMode('cards')" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Flashcards</div>
-        <div class="group-count">See it, recall it, show the answer, then say how you did</div>
+        <div class="group-name" data-t="page.flashcards"></div>
+        <div class="group-count" data-t="page.flashcards-desc"></div>
       </div>
       <div class="toggle"></div>
     </div>
     <div class="group-card" id="vocab-tile-study-card" onclick="toggleVocabTileCardMode('study')" style="cursor:pointer;">
       <div class="group-info">
-        <div class="group-name">Study</div>
-        <div class="group-count">The answer shown with each one, nothing scored - for a first look</div>
+        <div class="group-name" data-t="page.study"></div>
+        <div class="group-count" data-t="page.study-desc"></div>
       </div>
       <div class="toggle"></div>
     </div>
-    <button class="start-btn" id="vocab-tile-drill-btn" onclick="drillVocabTileSelection()" disabled style="margin-top:0.5rem;">Drill with this selection</button>
-    <button class="btn-secondary" onclick="navBack()">← Back</button>
+    <button class="start-btn" id="vocab-tile-drill-btn" onclick="drillVocabTileSelection()" disabled style="margin-top:0.5rem;" data-t="page.drill-with-this-selection"></button>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
   <!-- Drill screen -->
@@ -2204,18 +2204,18 @@
       <div class="progress-label" id="prog-label">1 / 0</div>
     </div>
     <div class="stats-row">
-      <div class="stat-pill"><div class="stat-num green" id="stat-correct">0</div><div class="stat-lbl">correct</div></div>
-      <div class="stat-pill"><div class="stat-num red" id="stat-wrong">0</div><div class="stat-lbl">wrong</div></div>
-      <div class="stat-pill"><div class="stat-num blue" id="stat-hints">0</div><div class="stat-lbl">hints</div></div>
-      <div class="stat-pill"><div class="stat-num gold" id="stat-left">0</div><div class="stat-lbl">left</div></div>
+      <div class="stat-pill"><div class="stat-num green" id="stat-correct">0</div><div class="stat-lbl" data-t="page.correct"></div></div>
+      <div class="stat-pill"><div class="stat-num red" id="stat-wrong">0</div><div class="stat-lbl" data-t="page.wrong"></div></div>
+      <div class="stat-pill"><div class="stat-num blue" id="stat-hints">0</div><div class="stat-lbl" data-t="page.hints"></div></div>
+      <div class="stat-pill"><div class="stat-num gold" id="stat-left">0</div><div class="stat-lbl" data-t="starter.left"></div></div>
     </div>
     <div class="card">
-      <div style="text-align:center;"><span class="type-badge" id="q-badge">base</span></div>
+      <div style="text-align:center;"><span class="type-badge" id="q-badge" data-t="page.type-badge-base"></span></div>
       <div class="char-display" id="q-char">あ</div>
       <div class="alt-form" id="q-alt-form" style="display:none;"></div>
       <div class="counter-quiz-reminder" id="q-counter-quiz-reminder" style="display:none;"></div>
       <div class="hint-btn-row" id="hint-btn-row">
-        <button class="speak-btn" id="speak-btn" onclick="speakCurrent()" title="Hear it" style="display:none;">
+        <button class="speak-btn" id="speak-btn" onclick="speakCurrent()" style="display:none;" data-t-attr="title:page.hear-it">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="3 9 8 9 12 5 12 19 8 15 3 15" fill="currentColor" stroke="currentColor"></polygon>
             <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
@@ -2229,18 +2229,18 @@
              and non-word disp types (kana/kanji/numbers/etc.) are already
              reading challenges in their own right, so a romaji reveal there
              would just hand over the answer rather than help read it. -->
-        <button class="speak-btn" id="romaji-btn" onclick="revealRomaji()" title="Show romaji" style="display:none;">Aa</button>
+        <button class="speak-btn" id="romaji-btn" onclick="revealRomaji()" style="display:none;" data-t-attr="title:sb.showRomaji">Aa</button>
       </div>
       <div class="romaji-reveal" id="q-romaji-reveal" style="display:none;"></div>
-      <div class="prompt" id="q-prompt">What is this character?</div>
+      <div class="prompt" id="q-prompt" data-t="page.what-is-this-character"></div>
       <div class="options" id="q-options"></div>
       <div class="feedback" id="q-feedback"></div>
     </div>
     <div class="context-card" id="q-context-card" style="display:none;">
-      <div class="context-card-label">Context seen in:</div>
+      <div class="context-card-label" data-t="page.context-seen-in"></div>
       <div id="q-context-card-body"></div>
     </div>
-    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next →</button>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()" data-t="drill.next"></button>
   </div>
 
   <!-- Results screen -->
@@ -2251,9 +2251,9 @@
       <div class="missed-label" id="res-missed-label"></div>
       <div id="res-missed"></div>
       <div class="results-btns">
-        <button class="btn-primary" onclick="drillAgain()">Drill again</button>
-        <button class="btn-secondary" id="res-missed-btn" onclick="drillMissed()" style="display:none">Drill missed only</button>
-        <button class="btn-secondary" onclick="goBackToSettings()">Change groups</button>
+        <button class="btn-primary" onclick="drillAgain()" data-t="page.drill-again"></button>
+        <button class="btn-secondary" id="res-missed-btn" onclick="drillMissed()" style="display:none" data-t="results.drillMissed"></button>
+        <button class="btn-secondary" onclick="goBackToSettings()" data-t="page.change-groups"></button>
       </div>
     </div>
   </div>
@@ -2262,8 +2262,8 @@
        under Vocab, since these are generated-on-the-fly reading challenges,
        not fixed vocab lists like everything else in Vocab. -->
   <div class="screen" id="screen-numbers">
-    <div class="settings-title">Numbers</div>
-    <div class="settings-sub">Reading challenges for numbers, times, and counters.</div>
+    <div class="settings-title" data-t="types.numbers"></div>
+    <div class="settings-sub" data-t="page.reading-challenges-for-numbers-times-and"></div>
 
     <!-- Numbers/Times/Counters split into their own pill-switched sections -
          the page was getting heavy as one long scroll covering three
@@ -2273,17 +2273,17 @@
          currentNumbersSection init) since Specific time always has
          something live on screen, rather than landing on a blank state. -->
     <div class="level-filter-row" id="numbers-section-pills">
-      <button class="level-pill" id="numbers-section-pill-times" onclick="setNumbersSection('times')">Times</button>
-      <button class="level-pill" id="numbers-section-pill-numbers" onclick="setNumbersSection('numbers')">Numbers</button>
-      <button class="level-pill" id="numbers-section-pill-counters" onclick="setNumbersSection('counters')">Counters</button>
-      <button class="level-pill" id="numbers-section-pill-money" onclick="setNumbersSection('money')">Money</button>
+      <button class="level-pill" id="numbers-section-pill-times" onclick="setNumbersSection('times')" data-t="types.times"></button>
+      <button class="level-pill" id="numbers-section-pill-numbers" onclick="setNumbersSection('numbers')" data-t="types.numbers"></button>
+      <button class="level-pill" id="numbers-section-pill-counters" onclick="setNumbersSection('counters')" data-t="page.counters"></button>
+      <button class="level-pill" id="numbers-section-pill-money" onclick="setNumbersSection('money')" data-t="page.money"></button>
     </div>
 
     <div id="numbers-section-numbers">
       <div class="group-card cat-tile" onclick="startNumberChallenge()" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Reading numbers</div>
-          <div class="group-count">10 random numbers per round</div>
+          <div class="group-name" data-t="page.reading-numbers"></div>
+          <div class="group-count" data-t="page.10-random-numbers-per-round"></div>
         </div>
         <div class="cat-bar" id="numbers-score-swatch"></div>
       </div>
@@ -2292,11 +2292,11 @@
 
       <div class="group-card" style="cursor:default; display:block;">
         <div class="group-info">
-          <div class="group-name">Specific number</div>
-          <div class="group-count">Type a number to see how it's said in Japanese</div>
+          <div class="group-name" data-t="page.specific-number"></div>
+          <div class="group-count" data-t="page.type-a-number-to-see-how-ja"></div>
         </div>
         <input class="number-tool-input" id="number-tool-input" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="0" oninput="updateNumberTool()">
-        <div class="number-tool-hint">Up to 99,999</div>
+        <div class="number-tool-hint" data-t="page.up-to-99-999"></div>
         <div class="number-tool-output" id="number-tool-output"></div>
       </div>
     </div>
@@ -2304,8 +2304,8 @@
     <div id="numbers-section-times">
       <div class="group-card cat-tile" onclick="startTimeChallenge()" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Reading times</div>
-          <div class="group-count">10 random times per round, with qualifiers</div>
+          <div class="group-name" data-t="page.reading-times"></div>
+          <div class="group-count" data-t="page.10-random-times-per-round-with"></div>
         </div>
         <div class="cat-bar" id="times-score-swatch"></div>
       </div>
@@ -2314,15 +2314,15 @@
 
       <div class="group-card" style="cursor:default; display:block;">
         <div class="group-info">
-          <div class="group-name">Specific time</div>
-          <div class="group-count">Pick a time to see how it's said in Japanese</div>
+          <div class="group-name" data-t="page.specific-time"></div>
+          <div class="group-count" data-t="page.pick-a-time-to-see-how-ja"></div>
         </div>
         <div class="time-tool-row">
           <div class="time-tool-frames">
-            <button class="level-pill" id="time-tool-frame-ni" onclick="setTimeToolFrame('ni')">at</button>
-            <button class="level-pill" id="time-tool-frame-made" onclick="setTimeToolFrame('made')">until</button>
-            <button class="level-pill" id="time-tool-frame-goro" onclick="setTimeToolFrame('goro')">around</button>
-            <button class="level-pill" id="time-tool-frame-kara" onclick="setTimeToolFrame('kara')">from</button>
+            <button class="level-pill" id="time-tool-frame-ni" onclick="setTimeToolFrame('ni')" data-t="page.at"></button>
+            <button class="level-pill" id="time-tool-frame-made" onclick="setTimeToolFrame('made')" data-t="page.until"></button>
+            <button class="level-pill" id="time-tool-frame-goro" onclick="setTimeToolFrame('goro')" data-t="page.around"></button>
+            <button class="level-pill" id="time-tool-frame-kara" onclick="setTimeToolFrame('kara')" data-t="page.from"></button>
           </div>
           <div class="time-tool-entry">
             <select id="time-tool-hour" onchange="updateTimeTool()"></select>
@@ -2330,10 +2330,10 @@
             <select id="time-tool-minute" onchange="updateTimeTool()"></select>
           </div>
           <div class="time-tool-ampm">
-            <button class="level-pill" id="time-tool-ampm-gozen" onclick="setTimeToolAmpm('gozen')">AM</button>
-            <button class="level-pill" id="time-tool-ampm-gogo" onclick="setTimeToolAmpm('gogo')">PM</button>
+            <button class="level-pill" id="time-tool-ampm-gozen" onclick="setTimeToolAmpm('gozen')" data-t="page.am"></button>
+            <button class="level-pill" id="time-tool-ampm-gogo" onclick="setTimeToolAmpm('gogo')" data-t="page.pm"></button>
           </div>
-          <button class="time-tool-reset-btn" onclick="resetTimeToolToNow()" title="Reset to current time" aria-label="Reset to current time">↺</button>
+          <button class="time-tool-reset-btn" onclick="resetTimeToolToNow()" data-t-attr="title:page.reset-to-current-time,aria-label:page.reset-to-current-time">↺</button>
         </div>
         <div class="time-tool-output" id="time-tool-output"></div>
       </div>
@@ -2342,8 +2342,8 @@
     <div id="numbers-section-counters">
       <div class="group-card cat-tile" onclick="showCounterQuizSelection()" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Reading counters</div>
-          <div class="group-count">Pick 4 counter types, then 10 rounds of reading + matching</div>
+          <div class="group-name" data-t="page.reading-counters"></div>
+          <div class="group-count" data-t="page.pick-4-counter-types-then-10"></div>
         </div>
         <div class="cat-bar" id="counters-score-swatch"></div>
       </div>
@@ -2351,18 +2351,18 @@
       <div class="section-divider"></div>
 
       <div class="vocab-ref-card" onclick="showItemCountersReference()">
-        <span>Counters for people, objects, animals — reference</span><span class="vocab-ref-arrow">→</span>
+        <span data-t="page.counters-for-people-objects-animals-reference"></span><span class="vocab-ref-arrow">→</span>
       </div>
       <div class="vocab-ref-card" onclick="showCountersReference()">
-        <span>Minutes / hours / days / weeks / months / years — reference</span><span class="vocab-ref-arrow">→</span>
+        <span data-t="page.minutes-hours-days-weeks-months-years"></span><span class="vocab-ref-arrow">→</span>
       </div>
 
       <div class="section-divider"></div>
 
       <div class="group-card" style="cursor:default; display:block;">
         <div class="group-info">
-          <div class="group-name">Specific counter</div>
-          <div class="group-count">Pick a counter type and a number to see how it's said</div>
+          <div class="group-name" data-t="page.specific-counter"></div>
+          <div class="group-count" data-t="page.pick-a-counter-type-and-a"></div>
         </div>
         <div class="counter-tool-pills level-filter-row counter-unit-pills" id="counter-tool-pills"></div>
         <div class="counter-tool-desc" id="counter-tool-desc"></div>
@@ -2383,8 +2383,8 @@
     <div id="numbers-section-money">
       <div class="group-card" style="cursor:default; display:block;">
         <div class="group-info">
-          <div class="group-name">Exchange rate</div>
-          <div class="group-count">Approximate — edit to match what you're actually getting</div>
+          <div class="group-name" data-t="page.exchange-rate"></div>
+          <div class="group-count" data-t="page.approximate-edit-to-match-what-youre"></div>
         </div>
         <div class="money-rate-row">
           <span>£1 =</span>
@@ -2397,8 +2397,8 @@
 
       <div class="group-card" style="cursor:default; display:block;">
         <div class="group-info">
-          <div class="group-name">Currency converter</div>
-          <div class="group-count">Convert between yen and pounds, and see the tax-free price in one go</div>
+          <div class="group-name" data-t="page.currency-converter"></div>
+          <div class="group-count" data-t="page.convert-between-yen-and-pounds-and"></div>
         </div>
         <div class="money-dir-pills level-filter-row">
           <button class="level-pill" id="money-dir-pill-jpy-gbp" onclick="setMoneyDirection('jpy-gbp')">¥ → £</button>
@@ -2412,27 +2412,27 @@
 
   <!-- Random counter challenge - counter-type selection screen -->
   <div class="screen" id="screen-counter-quiz-selection">
-    <div class="settings-title">Reading counters</div>
-    <div class="settings-sub">Pick exactly 4 counter types - these are the only ones used this round.</div>
+    <div class="settings-title" data-t="page.reading-counters"></div>
+    <div class="settings-sub" data-t="page.pick-exactly-4-counter-types-these"></div>
     <div id="counter-quiz-selection-list"></div>
-    <div class="number-tool-hint" id="counter-quiz-selection-count">0 of 4 selected</div>
-    <button class="start-btn" id="counter-quiz-start-btn" onclick="startCounterQuizFromSelection()" disabled>Start</button>
+    <div class="number-tool-hint" id="counter-quiz-selection-count" data-t="page.0-of-4-selected"></div>
+    <button class="start-btn" id="counter-quiz-start-btn" onclick="startCounterQuizFromSelection()" disabled data-t="page.start"></button>
   </div>
 
   <!-- Match settings screen -->
   <div class="screen visible" id="screen-match-settings">
-    <div class="settings-title">Vocabulary</div>
-    <div class="settings-sub">Pick a word set, or tap the dice for a random drill.</div>
+    <div class="settings-title" data-t="page.vocabulary"></div>
+    <div class="settings-sub" data-t="page.pick-a-word-set-or-tap"></div>
 
     <div class="level-filter-row" id="vocab-level-filter-row">
       <!-- "Groups" (2026-10-07): was "Collections" - renamed back to its
            original name to free room for the Random pill below. -->
-      <button class="level-pill active" id="level-pill-theme" onclick="setMatchLevel('theme')">Groups</button>
+      <button class="level-pill active" id="level-pill-theme" onclick="setMatchLevel('theme')" data-t="nav.groups"></button>
       <!-- Random (2026-10-07): every random drill on one page - All vocabulary,
            Weakest/Untested 20 and Random - Level 1/2/3 (/Untaught), with the
            toggles and a Start button. Monochrome SVG die, currentColor, so it
            matches the other pills rather than a colour emoji. -->
-      <button class="level-pill level-pill-icon" id="level-pill-random" onclick="setMatchLevel('random')" title="Random drills" aria-label="Random drills"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+      <button class="level-pill level-pill-icon" id="level-pill-random" onclick="setMatchLevel('random')" data-t-attr="title:page.random-drills,aria-label:page.random-drills"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
       <!-- L1 and L2 merged into one pill (2026-11-05): its list is JP_DRILL_L12_LIST
            in vocab.js - the old lists plus a few merged Groups (show:'l12'). -->
       <button class="level-pill" id="level-pill-12" onclick="setMatchLevel('l12')"><span class="pk-1">L1</span>/<span class="pk-2">L2</span></button>
@@ -2446,8 +2446,8 @@
       <!-- Tourist and Untaught (30 Nov 2026): always on now, as small icon
            pills at the far right of the row, set apart from the course
            levels - they replaced a second row of word pills. -->
-      <button class="level-pill level-pill-icon level-pill-extra" id="level-pill-tourist" onclick="setMatchLevel('tourist')" title="Tourist words" aria-label="Tourist words"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></button>
-      <button class="level-pill level-pill-icon level-pill-extra" id="level-pill-untaught" onclick="setMatchLevel('untaught')" title="Untaught words" aria-label="Untaught words"><span class="pill-letter">U</span></button>
+      <button class="level-pill level-pill-icon level-pill-extra" id="level-pill-tourist" onclick="setMatchLevel('tourist')" data-t-attr="title:page.tourist-words,aria-label:page.tourist-words"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></button>
+      <button class="level-pill level-pill-icon level-pill-extra" id="level-pill-untaught" onclick="setMatchLevel('untaught')" data-t-attr="title:page.untaught-words,aria-label:page.untaught-words"><span class="pill-letter">U</span></button>
       <!-- Untaught vocabulary - everything not covered in the taught course
            (Trip vocabulary and Andrew's old "Materials" content merged into
            this single tier 2026-08-31 - see applyShowUntaughtVisibility).
@@ -2472,12 +2472,12 @@
       <!-- Search (2026-10-13): × inside the box clears it; the search button
            is its own round button at the end of the row. -->
       <div class="vocab-search-pill">
-        <input type="text" id="vocab-search-input" class="vocab-search-input" placeholder="Search vocab…" onkeydown="handleVocabSearchKeydown(event)" oninput="syncVocabSearchClear()">
-        <button type="button" class="vocab-search-clear" id="vocab-search-clear" onclick="clearVocabSearch()" title="Clear" aria-label="Clear search" style="display:none;">
+        <input type="text" id="vocab-search-input" class="vocab-search-input" onkeydown="handleVocabSearchKeydown(event)" oninput="syncVocabSearchClear()" data-t-attr="placeholder:page.search-vocab">
+        <button type="button" class="vocab-search-clear" id="vocab-search-clear" onclick="clearVocabSearch()" style="display:none;" data-t-attr="title:sb.clear,aria-label:page.clear-search">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
         </button>
       </div>
-        <button class="vocab-search-btn" onclick="submitVocabSearch()" title="Search" aria-label="Search">
+        <button class="vocab-search-btn" onclick="submitVocabSearch()" data-t-attr="title:page.search,aria-label:page.search">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -2502,21 +2502,21 @@
     <div id="match-random-view" style="display:none;">
       <div class="group-card cat-tile" data-random-key="all" onclick="selectRandomChoice('all')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">All vocabulary</div>
-          <div class="random-choice-desc">20 random words from everything taught</div>
+          <div class="group-name" data-t="page.all-vocabulary"></div>
+          <div class="random-choice-desc" data-t="page.20-random-words-from-everything-taught"></div>
         </div>
         <div class="cat-bar" id="theme-all-vocab-swatch"></div>
       </div>
       <div class="group-card cat-tile" data-random-key="weakest" onclick="selectRandomChoice('weakest')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Weakest 20</div>
-          <div class="random-choice-desc">The 20 words you've scored lowest on</div>
+          <div class="group-name" data-t="page.weakest-20"></div>
+          <div class="random-choice-desc" data-t="page.the-20-words-youve-scored-lowest"></div>
         </div>
         <div class="cat-bar" id="theme-weakest-vocab-swatch"></div>
       </div>
       <div class="group-card cat-tile" data-random-key="untested" onclick="selectRandomChoice('untested')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Untested 20</div>
+          <div class="group-name" data-t="page.untested-20"></div>
           <div class="random-choice-desc">20 words you haven't been tested on yet, course words first<span id="untested-count"></span></div>
         </div>
         <div class="cat-bar" id="theme-untested-vocab-swatch"></div>
@@ -2528,24 +2528,24 @@
            vocabulary rather than belonging to a level. See buildVerbFormDeck. -->
       <div class="group-card cat-tile" data-random-key="verbforms" onclick="selectRandomChoice('verbforms')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Verb forms</div>
-          <div class="random-choice-desc">20 random verb forms, including inviting (ませんか / ましょう) — which form is it? Reverse the direction to build the form instead, and turn on Type to write it yourself</div>
+          <div class="group-name" data-t="page.verb-forms"></div>
+          <div class="random-choice-desc" data-t="page.20-random-verb-forms-including-inviting"></div>
         </div>
         <div class="cat-bar" id="random-verbforms-swatch"></div>
       </div>
       <!-- Adjective forms (L4, 2026-11-04) - the Verb forms drill for adjectives. -->
       <div class="group-card cat-tile" data-random-key="adjforms" onclick="selectRandomChoice('adjforms')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Adjective forms</div>
-          <div class="random-choice-desc">20 random adjective forms — おもしろくないです, しずかでした, きれいな 〜 — which form is it? Reverse to build the form, Type to write it</div>
+          <div class="group-name" data-t="page.adjective-forms"></div>
+          <div class="random-choice-desc" data-t="page.20-random-adjective-forms-which-form"></div>
         </div>
         <div class="cat-bar" id="random-adjforms-swatch"></div>
       </div>
 
       <div class="group-card cat-tile" data-random-key="particles" onclick="selectRandomChoice('particles')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Particles</div>
-          <div class="random-choice-desc">20 sentences with a particle missing — pick the one that fits. Grows with every lesson</div>
+          <div class="group-name" data-t="page.particles"></div>
+          <div class="random-choice-desc" data-t="page.20-sentences-with-a-particle-missing"></div>
         </div>
         <div class="cat-bar" id="random-particles-swatch"></div>
       </div>
@@ -2554,8 +2554,8 @@
            word of a pair (きて / きって) and pick it. See SOKUON_PAIRS. -->
       <div class="group-card cat-tile" data-random-key="sokuon" onclick="selectRandomChoice('sokuon')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Small っ</div>
-          <div class="random-choice-desc">20 word pairs like きて / きって — hear one and pick it. With sound off, read the romaji instead</div>
+          <div class="group-name" data-t="page.small-tsu"></div>
+          <div class="random-choice-desc" data-t="page.20-word-pairs-like-hear-one"></div>
         </div>
         <div class="cat-bar" id="random-sokuon-swatch"></div>
       </div>
@@ -2564,86 +2564,86 @@
 
       <div class="group-card cat-tile" data-random-key="L1" onclick="selectRandomChoice('L1')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Random – Level 1</div>
-          <div class="random-choice-desc">20 random words from all Level 1 categories</div>
+          <div class="group-name" data-t="page.random-level-1"></div>
+          <div class="random-choice-desc" data-t="page.random-level-1-desc"></div>
         </div>
         <div class="cat-bar" id="random-l1-swatch"></div>
       </div>
       <div class="group-card cat-tile" data-random-key="L2" onclick="selectRandomChoice('L2')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Random – Level 2</div>
-          <div class="random-choice-desc">20 random words from all Level 2 categories</div>
+          <div class="group-name" data-t="page.random-level-2"></div>
+          <div class="random-choice-desc" data-t="page.random-level-2-desc"></div>
         </div>
         <div class="cat-bar" id="random-l2-swatch"></div>
       </div>
       <div class="group-card cat-tile" data-random-key="L3" onclick="selectRandomChoice('L3')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Random – Level 3</div>
-          <div class="random-choice-desc">20 random words from all Level 3 categories</div>
+          <div class="group-name" data-t="page.random-level-3"></div>
+          <div class="random-choice-desc" data-t="page.random-level-3-desc"></div>
         </div>
         <div class="cat-bar" id="random-l3-swatch"></div>
       </div>
       <div class="group-card cat-tile" data-random-key="L4" onclick="selectRandomChoice('L4')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Random – Level 4</div>
-          <div class="random-choice-desc">20 random words from all Level 4 categories</div>
+          <div class="group-name" data-t="page.random-level-4"></div>
+          <div class="random-choice-desc" data-t="page.random-level-4-desc"></div>
         </div>
         <div class="cat-bar" id="random-l4-swatch"></div>
       </div>
       <div class="group-card cat-tile" data-random-key="untaught" id="random-untaught-card" onclick="selectRandomChoice('untaught')" style="cursor:pointer; display:none;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Random – Untaught</div>
-          <div class="random-choice-desc">20 random words from Untaught vocabulary (not the tourist words)</div>
+          <div class="group-name" data-t="page.random-untaught"></div>
+          <div class="random-choice-desc" data-t="page.20-random-words-from-untaught-vocabulary"></div>
         </div>
         <div class="cat-bar" id="random-untaught-swatch"></div>
       </div>
       <div class="group-card cat-tile" data-random-key="tourist" id="random-tourist-card" onclick="selectRandomChoice('tourist')" style="cursor:pointer; display:none;">
         <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name">Random – Tourist</div>
-          <div class="random-choice-desc">20 random words from the tourist words</div>
+          <div class="group-name" data-t="page.random-tourist"></div>
+          <div class="random-choice-desc" data-t="page.20-random-words-from-the-tourist"></div>
         </div>
         <div class="cat-bar" id="random-tourist-swatch"></div>
       </div>
 
       <div class="group-card" id="drill-mode-toggle-card" onclick="toggleDrillByMeaning()" style="cursor:pointer;">
         <div class="group-info">
-          <div class="group-name">Highlight the meaning instead of sound</div>
-          <div class="group-count">Swaps which text is prominent on word/vocab cards — romaji on top by default, English on top when this is on</div>
+          <div class="group-name" data-t="page.highlight-the-meaning-instead-of-sound"></div>
+          <div class="group-count" data-t="page.swaps-which-text-is-prominent-on-ja"></div>
         </div>
         <div class="toggle" id="drill-mode-toggle"></div>
       </div>
       <div class="group-card" id="reversed-mode-toggle-card" onclick="toggleVocabReversed()" style="cursor:pointer;">
         <div class="group-info">
-          <div class="group-name">Reverse the drill direction</div>
-          <div class="group-count">See the English meaning first and pick the matching Japanese, instead of reading Japanese and picking the answer</div>
+          <div class="group-name" data-t="page.reverse-the-drill-direction"></div>
+          <div class="group-count" data-t="page.see-the-english-meaning-first-and"></div>
         </div>
         <div class="toggle" id="reversed-mode-toggle"></div>
       </div>
       <div class="group-card" id="type-answer-toggle-card" onclick="toggleTypeAnswerMode()" style="cursor:pointer;">
         <div class="group-info">
-          <div class="group-name">Type the answer instead of choosing</div>
-          <div class="group-count">Type the romaji yourself instead of picking from four options. Reversed, type the Japanese — your phone's Japanese keyboard works, and kanji counts too. No effect while highlighting the meaning.</div>
+          <div class="group-name" data-t="page.type-the-answer-instead-of-choosing"></div>
+          <div class="group-count" data-t="page.type-the-romaji-yourself-instead-of"></div>
         </div>
         <div class="toggle" id="type-answer-toggle"></div>
       </div>
       <div class="group-card" id="listen-toggle-card" onclick="toggleListenMode()" style="cursor:pointer;">
         <div class="group-info">
-          <div class="group-name">Listen instead of reading</div>
-          <div class="group-count">Hear the word instead of seeing it, then pick or type the answer. Needs sound on; no effect while reversed.</div>
+          <div class="group-name" data-t="page.listen-instead-of-reading"></div>
+          <div class="group-count" data-t="page.hear-the-word-instead-of-seeing-ja"></div>
         </div>
         <div class="toggle" id="listen-toggle"></div>
       </div>
-      <button class="start-btn" id="random-start-btn" onclick="startSelectedRandom()" disabled>Start</button>
+      <button class="start-btn" id="random-start-btn" onclick="startSelectedRandom()" disabled data-t="page.start"></button>
     </div>
 
   </div>
 
   <!-- Vocab reference screen (browse-only, no drilling) -->
   <div class="screen" id="screen-vocab-reference">
-    <div class="settings-title" id="vocab-ref-title">Reference</div>
-    <div class="settings-sub">A quick look — tap Back when you're done.</div>
+    <div class="settings-title" id="vocab-ref-title" data-t="page.reference"></div>
+    <div class="settings-sub" data-t="page.a-quick-look-tap-back-when"></div>
     <div id="vocab-ref-list"></div>
-    <button class="btn-secondary" onclick="navBack()">← Back</button>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
   <!-- Grammar screen (2026-10-16): its own tab, was a pill on the Vocab screen.
@@ -2652,8 +2652,8 @@
        sentences. Everything for putting sentences together, apart from the
        grammar notes - see renderBuildPage(). -->
   <div class="screen" id="screen-build">
-    <div class="settings-title">Composition</div>
-    <div class="settings-sub">さくぶん (作文) — putting sentences together: build them, test yourself, and see which parts need work.</div>
+    <div class="settings-title" data-t="page.composition"></div>
+    <div class="settings-sub" data-t="page.putting-sentences-together-build-them-test"></div>
     <div id="build-view" style="display:flex;"></div>
   </div>
 
@@ -2662,38 +2662,38 @@
        romaji and English that can be switched off, to practise reading kana.
        The daily card itself is unchanged. See renderReadSentence(). -->
   <div class="screen" id="screen-read-sentence">
-    <div class="settings-title">Sentences to read</div>
-    <div class="settings-sub">A sentence or a short exchange from words and grammar you've been taught. Read the kana; tap a line to hear it.</div>
+    <div class="settings-title" data-t="page.sentences-to-read"></div>
+    <div class="settings-sub" data-t="page.a-sentence-or-a-short-exchange"></div>
     <div class="proverb-sentence read-sentence" id="read-sentence"></div>
     <div class="ds-buttons" id="read-sentence-buttons"></div>
-    <button class="btn-secondary" onclick="navBack()">← Back</button>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
   <div class="screen" id="screen-grammar">
-    <div class="settings-title">Grammar</div>
-    <div class="settings-sub">Every grammar note, newest first.</div>
+    <div class="settings-title" data-t="page.grammar"></div>
+    <div class="settings-sub" data-t="page.every-grammar-note-newest-first"></div>
     <div id="match-grammar-view" style="display:flex;"></div>
   </div>
 
   <!-- STUDY GUIDES (2026-11-08): one class study guide, every Japanese word
        a block to hold for its romaji (slide for the meaning). See ja/guides.js. -->
   <div class="screen" id="screen-study-guide">
-    <div class="settings-title" id="study-guide-title">Study guide</div>
-    <div class="settings-sub">Hold any Japanese word for its romaji; slide towards the bubble and let go for the meaning.</div>
-    <button type="button" class="ds-btn ds-btn-main play-open" onclick="sgReaderOpen()">Read it to me</button>
+    <div class="settings-title" id="study-guide-title" data-t="page.study-guide"></div>
+    <div class="settings-sub" data-t="page.hold-any-japanese-word-for-its"></div>
+    <button type="button" class="ds-btn ds-btn-main play-open" onclick="sgReaderOpen()" data-t="page.read-it-to-me"></button>
     <div class="sg-body" id="study-guide-body"></div>
-    <button class="btn-secondary" onclick="navBack()">← Back</button>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
     <!-- Read aloud (26 Nov 2026) - see ja/guides.js. Tap a line to read from it. -->
     <div class="play-bar" id="play-bar">
       <div class="play-msg" id="play-msg" style="display:none"></div>
       <div class="play-btns">
-        <button type="button" onclick="sgReaderSection(-1)" aria-label="Previous part" title="Previous part"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="5" x2="5" y2="19"/><polyline points="19 5 11 12 19 19"/></svg></button>
-        <button type="button" onclick="sgReaderStep(-1)" aria-label="Previous line" title="Previous line"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg></button>
-        <button type="button" class="play-play" id="play-play" onclick="sgReaderToggle()" aria-label="Play"></button>
-        <button type="button" onclick="sgReaderStep(1)" aria-label="Next line" title="Next line"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg></button>
-        <button type="button" onclick="sgReaderSection(1)" aria-label="Next part" title="Next part"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 5 13 12 5 19"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
-        <button type="button" class="play-speed" id="play-speed" onclick="sgReaderSpeed()" aria-label="Speed" title="Speed">1×</button>
-        <button type="button" onclick="sgReaderClose()" aria-label="Stop reading" title="Stop reading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+        <button type="button" onclick="sgReaderSection(-1)" data-t-attr="aria-label:page.previous-part,title:page.previous-part"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="5" x2="5" y2="19"/><polyline points="19 5 11 12 19 19"/></svg></button>
+        <button type="button" onclick="sgReaderStep(-1)" data-t-attr="aria-label:page.previous-line,title:page.previous-line"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg></button>
+        <button type="button" class="play-play" id="play-play" onclick="sgReaderToggle()" data-t-attr="aria-label:play.play"></button>
+        <button type="button" onclick="sgReaderStep(1)" data-t-attr="aria-label:page.next-line,title:page.next-line"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg></button>
+        <button type="button" onclick="sgReaderSection(1)" data-t-attr="aria-label:page.next-part,title:page.next-part"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 5 13 12 5 19"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
+        <button type="button" class="play-speed" id="play-speed" onclick="sgReaderSpeed()" data-t-attr="aria-label:play.speed,title:play.speed">1×</button>
+        <button type="button" onclick="sgReaderClose()" data-t-attr="aria-label:page.stop-reading,title:page.stop-reading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
       </div>
     </div>
   </div>
@@ -2702,19 +2702,19 @@
        sentence skeleton across the top, word cards under each slot. See
        buildDeskSheets(). -->
   <div class="screen" id="screen-progress">
-    <div class="settings-title">Progress (trial)</div>
-    <div class="settings-sub">The big number is how many are solid, under it (in italics) how many still would be with the scores faded by time, then how many have been tried. The sentences show the average score of the builder's parts (those with five or more answers).</div>
+    <div class="settings-title" data-t="page.progress-trial"></div>
+    <div class="settings-sub" data-t="page.the-big-number-is-how-many"></div>
     <div id="progress-body"></div>
-    <button class="btn-secondary" onclick="navBack()">← Back</button>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
   <div class="screen" id="screen-desk-sheets">
     <div class="ds-toolbar">
-      <div class="settings-title">Desk sheets</div>
-      <div class="settings-sub">Four pages to keep in front of you whenever you want to make up sentences of your own: pick a word from each column and put the sentence together. Every word here has been taught. Shuffle for a different selection, then print or save as a PDF (A4, landscape). Phones sometimes start in portrait: switch to landscape in the print options.</div>
+      <div class="settings-title" data-t="page.desk-sheets"></div>
+      <div class="settings-sub" data-t="page.four-pages-to-keep-in-front"></div>
       <div class="ds-buttons">
-        <button type="button" class="ds-btn" onclick="buildDeskSheets()">Shuffle words</button>
-        <button type="button" class="ds-btn ds-btn-main" onclick="window.print()">Print / save PDF</button>
+        <button type="button" class="ds-btn" onclick="buildDeskSheets()" data-t="sb.shuffle"></button>
+        <button type="button" class="ds-btn ds-btn-main" onclick="window.print()" data-t="page.print-save-pdf"></button>
       </div>
     </div>
     <div class="ds-scroll"><div id="desk-sheets"></div></div>
@@ -2722,19 +2722,19 @@
 
   <div class="screen" id="screen-sentence-builder">
     <div class="sb-head">
-      <div class="settings-title" id="sb-title">Sentence builder</div>
+      <div class="settings-title" id="sb-title" data-t="sb.titleBuilder"></div>
       <div class="sb-rows">
         <div class="level-filter-row" id="sb-mode-row">
-          <button type="button" class="level-pill" data-mode="do" onclick="sbSetMode('do')">Doing</button>
-          <button type="button" class="level-pill" data-mode="go" onclick="sbSetMode('go')">Going</button>
-          <button type="button" class="level-pill" data-mode="give" onclick="sbSetMode('give')">Giving</button>
-          <button type="button" class="level-pill" data-mode="being" onclick="sbSetMode('being')">Being</button>
+          <button type="button" class="level-pill" data-mode="do" onclick="sbSetMode('do')" data-t="sb.doing"></button>
+          <button type="button" class="level-pill" data-mode="go" onclick="sbSetMode('go')" data-t="sb.going"></button>
+          <button type="button" class="level-pill" data-mode="give" onclick="sbSetMode('give')" data-t="sb.giving"></button>
+          <button type="button" class="level-pill" data-mode="being" onclick="sbSetMode('being')" data-t="sb.being"></button>
         </div>
       </div>
     </div>
     <div class="sb-strip" id="sb-strip"></div>
     <div class="sb-scroll"><div class="sb-cols" id="sb-cols"></div></div>
-    <div class="sb-tip">Works best with your phone turned sideways. Challenges keep a score for each part of the sentence (on the Composition page); they never touch your word greens.</div>
+    <div class="sb-tip" data-t="page.works-best-with-your-phone-turned-ja"></div>
   </div>
 
   <!-- Match game screen -->
@@ -2742,35 +2742,36 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=261130.001"></script>
-<script src="ja/grammar.js?v=261130.001"></script>
-<script src="ja/kana-strokes.js?v=261130.001"></script>
+<script src="ja/vocab.js?v=261130.004"></script>
+<script src="ja/grammar.js?v=261130.004"></script>
+<script src="ja/kana-strokes.js?v=261130.004"></script>
 <script type="module">
-import ja from './lang/ja.js?v=261130.001';
+import ja from './lang/ja.js?v=261130.004';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=261130.001"></script>
-<script defer src="core/text.js?v=261130.001"></script>
-<script defer src="ja/app.js?v=261130.001"></script>
-<script defer src="core/core.js?v=261130.001"></script>
-<script defer src="core/playthrough.js?v=261130.001"></script>
-<script defer src="core/progress.js?v=261130.001"></script>
-<script defer src="core/picker.js?v=261130.001"></script>
-<script defer src="core/questions.js?v=261130.001"></script>
-<script defer src="ja/numbers.js?v=261130.001"></script>
-<script defer src="ja/forms.js?v=261130.001"></script>
-<script defer src="ja/notes.js?v=261130.001"></script>
-<script defer src="ja/reading.js?v=261130.001"></script>
-<script defer src="ja/sentences.js?v=261130.001"></script>
-<script defer src="core/builder.js?v=261130.001"></script>
-<script defer src="ja/builder.js?v=261130.001"></script>
-<script defer src="ja/daily.js?v=261130.001"></script>
-<script defer src="ja/guides.js?v=261130.001"></script>
-<script defer src="ja/kana.js?v=261130.001"></script>
-<script defer src="ja/kanji-500.js?v=261130.001"></script>
-<script defer src="ja/kanji-seen.js?v=261130.001"></script>
-<script defer src="ja/kanji.js?v=261130.001"></script>
-<script defer src="ja/legacy.js?v=261130.001"></script>
-<script defer src="ja/questions.js?v=261130.001"></script>
+<script defer src="ui/en.js?v=261130.004"></script>
+<script defer src="ja/text-en.js?v=261130.004"></script>
+<script defer src="core/text.js?v=261130.004"></script>
+<script defer src="ja/app.js?v=261130.004"></script>
+<script defer src="core/core.js?v=261130.004"></script>
+<script defer src="core/playthrough.js?v=261130.004"></script>
+<script defer src="core/progress.js?v=261130.004"></script>
+<script defer src="core/picker.js?v=261130.004"></script>
+<script defer src="core/questions.js?v=261130.004"></script>
+<script defer src="ja/numbers.js?v=261130.004"></script>
+<script defer src="ja/forms.js?v=261130.004"></script>
+<script defer src="ja/notes.js?v=261130.004"></script>
+<script defer src="ja/reading.js?v=261130.004"></script>
+<script defer src="ja/sentences.js?v=261130.004"></script>
+<script defer src="core/builder.js?v=261130.004"></script>
+<script defer src="ja/builder.js?v=261130.004"></script>
+<script defer src="ja/daily.js?v=261130.004"></script>
+<script defer src="ja/guides.js?v=261130.004"></script>
+<script defer src="ja/kana.js?v=261130.004"></script>
+<script defer src="ja/kanji-500.js?v=261130.004"></script>
+<script defer src="ja/kanji-seen.js?v=261130.004"></script>
+<script defer src="ja/kanji.js?v=261130.004"></script>
+<script defer src="ja/legacy.js?v=261130.004"></script>
+<script defer src="ja/questions.js?v=261130.004"></script>
 </body>
 </html>

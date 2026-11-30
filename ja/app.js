@@ -177,16 +177,16 @@ window.APP = {
     const level = n => Object.keys(window.JP_DRILL_VOCAB).filter(k => window.JP_DRILL_VOCAB[k].level === n)
       .flatMap(k => resolveVocabCategory(k).items.map(i => i.jp + '|' + i.en));
     return [
-      { id: 'hira', label: 'Hiragana', keys: kana(HIRAGANA_KEYS) },
-      { id: 'kata', label: 'Katakana', keys: kana(KATAKANA_KEYS) },
-      { id: 'kanjiSeen', label: 'Kanji seen in class', keys: seen },
-      { id: 'kanji', label: 'Kanji (all 500)', keys: KANJI_500.map(c => 'card:' + c.n) },
-      ...[1, 2, 3, 4].map(n => ({ id: 'L' + n, label: 'Level ' + n + ' words', keys: level(n) })),
-      { id: 'verbforms', label: 'Verb forms', prefix: 'verbform:' },
-      { id: 'adjforms', label: 'Adjective forms', prefix: 'adjform:' },
-      { id: 'particles', label: 'Particles', prefix: 'particle|' },
-      { id: 'build', label: 'Sentences: building', builder: 'build' },
-      { id: 'read', label: 'Sentences: reading', builder: 'read' },
+      { id: 'hira', label: tx('page.hiragana'), keys: kana(HIRAGANA_KEYS) },
+      { id: 'kata', label: tx('page.katakana'), keys: kana(KATAKANA_KEYS) },
+      { id: 'kanjiSeen', label: tx('pa.kanjiSeen'), keys: seen },
+      { id: 'kanji', label: tx('pa.kanjiAll'), keys: KANJI_500.map(c => 'card:' + c.n) },
+      ...[1, 2, 3, 4].map(n => ({ id: 'L' + n, label: tx('pa.levelWords', { n }), keys: level(n) })),
+      { id: 'verbforms', label: tx('page.verb-forms'), prefix: 'verbform:' },
+      { id: 'adjforms', label: tx('page.adjective-forms'), prefix: 'adjform:' },
+      { id: 'particles', label: tx('page.particles'), prefix: 'particle|' },
+      { id: 'build', label: tx('pa.build'), builder: 'build' },
+      { id: 'read', label: tx('pa.read'), builder: 'read' },
     ];
   },
   // Play through (core/playthrough.js): more time per kana, for the drawing.
@@ -198,12 +198,12 @@ window.APP = {
   linkedScores: { prefix: 'card:', storageKey: 'kanjiCardsScores' },
   privateVocab: { format: 'jp-drill-private-vocab', wordOk: it => typeof it.jp === 'string' && typeof it.romaji === 'string' },
   groupOrder: 'alphabetical',
-  vocabLabel: 'Vocabulary',
-  matchLevelLabels: { grammar: 'Grammar', l12: 'L1/L2', 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', tourist: 'Tourist', untaught: 'Untaught' },
+  vocabLabel: tx('page.vocabulary'),
+  matchLevelLabels: { grammar: tx('page.grammar'), l12: 'L1/L2', 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', tourist: tx('level.tourist'), untaught: tx('level.untaught') },
   // Japanese's own settings, applied with the core's.
   onApplySettings: [() => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
   voiceNotes: {
     fallback: '',
-    none: "This device doesn't seem to have a Japanese voice installed - add one in your phone's text-to-speech / spoken content settings.",
+    none: tx('voice.noneJa'),
   },
 };

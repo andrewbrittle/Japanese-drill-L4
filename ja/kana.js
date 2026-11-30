@@ -230,21 +230,21 @@ const DATA = {
 };
 
 const BADGE_LABELS = {
-  'hiragana-base': 'hiragana base',
-  'hiragana-diacritics': 'hiragana ゛゜',
-  'hiragana-youon': 'hiragana きゃ',
-  'katakana-base': 'katakana base',
-  'katakana-diacritics': 'katakana ゛゜',
-  'katakana-youon': 'katakana キャ',
-  'kanji-numbers-time': 'numbers / time',
-  'kanji-nature-body': 'nature / body',
-  'kanji-directions-travel': 'directions / travel',
-  'kanji-food': 'food / dining',
-  'kanji-places': 'places',
-  'kanji-people': 'people / questions',
-  'kanji-general': 'general',
-  'kanji-500': 'kanji',
-  'kanji-verbs': 'verbs',
+  'hiragana-base': tx('badge.hiragana-base'),
+  'hiragana-diacritics': tx('badge.hiragana-diacritics'),
+  'hiragana-youon': tx('badge.hiragana-youon'),
+  'katakana-base': tx('badge.katakana-base'),
+  'katakana-diacritics': tx('badge.katakana-diacritics'),
+  'katakana-youon': tx('badge.katakana-youon'),
+  'kanji-numbers-time': tx('badge.kanji-numbers-time'),
+  'kanji-nature-body': tx('badge.kanji-nature-body'),
+  'kanji-directions-travel': tx('badge.kanji-directions-travel'),
+  'kanji-food': tx('badge.kanji-food'),
+  'kanji-places': tx('badge.kanji-places'),
+  'kanji-people': tx('badge.kanji-people'),
+  'kanji-general': tx('badge.kanji-general'),
+  'kanji-500': tx('badge.kanji-500'),
+  'kanji-verbs': tx('badge.kanji-verbs'),
 };
 
 const HIRAGANA_KEYS = ['hiragana-base','hiragana-diacritics','hiragana-youon'];
@@ -461,7 +461,7 @@ function buildDeck() {
 // already in matching sequential order in their DATA arrays).
 const HIRAGANA_SECTIONS = {
   base: {
-    label: 'Base',
+    label: tx('kana.base'),
     dataKey: 'hiragana-base',
     rows: [
       [['あ','a'],['い','i'],['う','u'],['え','e'],['お','o']],
@@ -482,7 +482,7 @@ const HIRAGANA_SECTIONS = {
     ],
   },
   diacritics: {
-    label: 'Dakuten / handakuten',
+    label: tx('kana.dakuten'),
     dataKey: 'hiragana-diacritics',
     rows: [
       [['が','ga'],['ぎ','gi'],['ぐ','gu'],['げ','ge'],['ご','go']],
@@ -494,7 +494,7 @@ const HIRAGANA_SECTIONS = {
     rowDataIndices: [[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24]],
   },
   youon: {
-    label: 'Contracted',
+    label: tx('kana.contracted'),
     dataKey: 'hiragana-youon',
     rows: [
       [['きゃ','kya'],['きゅ','kyu'],['きょ','kyo']],
@@ -519,7 +519,7 @@ const HIRAGANA_SECTIONS = {
 // Map each row index to the DATA['katakana-base'] character indices it contains
 const KATAKANA_SECTIONS = {
   base: {
-    label: 'Base',
+    label: tx('kana.base'),
     dataKey: 'katakana-base',
     rows: [
       [['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o']],
@@ -540,7 +540,7 @@ const KATAKANA_SECTIONS = {
     ],
   },
   diacritics: {
-    label: 'Dakuten / handakuten',
+    label: tx('kana.dakuten'),
     dataKey: 'katakana-diacritics',
     rows: [
       [['ガ','ga'],['ギ','gi'],['グ','gu'],['ゲ','ge'],['ゴ','go']],
@@ -555,7 +555,7 @@ const KATAKANA_SECTIONS = {
     rowDataIndices: [[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20],[21,22,23,24,25]],
   },
   youon: {
-    label: 'Contracted',
+    label: tx('kana.contracted'),
     dataKey: 'katakana-youon',
     rows: [
       [['キャ','kya'],['キュ','kyu'],['キョ','kyo']],
@@ -608,7 +608,7 @@ const KANA_VOICING_GROUPS = {
 function showKanaVoicingReference(kind) {
   vocabRefBackTarget = kind === 'hiragana' ? 'hiragana-selection' : 'katakana-selection';
   const sections = kind === 'hiragana' ? HIRAGANA_SECTIONS : KATAKANA_SECTIONS;
-  document.getElementById('vocab-ref-title').textContent = 'Dakuten & handakuten';
+  document.getElementById('vocab-ref-title').textContent = tx('kana.dakutenTitle');
   const list = document.getElementById('vocab-ref-list');
   list.className = 'tight-list';
   list.innerHTML = '';
@@ -658,7 +658,7 @@ function kanaPickerSpec(script) {
   const S = window.JP_DRILL_KANA_STROKES || {};
   const band = char => (char in kanaScores) ? confidenceBand(displayScore(kanaScores[char])) || '' : '';
   return {
-    name: script === 'hiragana' ? 'Hiragana' : 'Katakana',
+    name: script === 'hiragana' ? tx('page.hiragana') : tx('page.katakana'),
     unitKey: 'picker.nCharacters',
     sections: Object.values(sections).map(sec => ({
       key: sec.dataKey, label: sec.label, cols: 5,

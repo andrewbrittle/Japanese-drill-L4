@@ -447,9 +447,9 @@ function sbEnglishBeing(sel, endIdx, q) {
 // (jpL4SentenceParts, jpL4SentencePartsR).
 
 const SB_PART_DEFS = [
-  ['who', 'Who は', 1], ['when', 'When (に)', 2], ['often', 'How often', 3], ['mou', 'もう (already / yet)', 3], ['degree', 'とても / あまり', 3], ['with', 'With whom と', 4], ['to', 'To / from whom に', 4],
-  ['place', 'Where it happens で', 5], ['tool', 'With what で (tool, language)', 5], ['describe', 'Describing word (+ な)', 5], ['how', 'How (by) で', 5], ['what', 'What を', 6], ['whereTo', 'Where to に', 6], ['is', 'What it is (…です)', 6],
-  ['verb', 'Verb', 7], ['ending', 'Verb ending (+か)', 7],
+  ['who', tx('sbpart.who'), 1], ['when', tx('sbpart.when'), 2], ['often', tx('sbpart.often'), 3], ['mou', tx('sbpart.mou'), 3], ['degree', tx('sbpart.degree'), 3], ['with', tx('sbpart.with'), 4], ['to', tx('sbpart.to'), 4],
+  ['place', tx('sbpart.place'), 5], ['tool', tx('sbpart.tool'), 5], ['describe', tx('sbpart.describe'), 5], ['how', tx('sbpart.how'), 5], ['what', tx('sbpart.what'), 6], ['whereTo', tx('sbpart.whereTo'), 6], ['is', tx('sbpart.is'), 6],
+  ['verb', tx('sbpart.verb'), 7], ['ending', tx('sbpart.ending'), 7],
 ];
 
 // Slot (0-6) + mode -> part id.
@@ -571,7 +571,7 @@ function sbAdoptAnswer(i, s) {
 const SB_SLOT_IDS = [0, 1, 2, 3, 4, 5, 6];
 ['do', 'go', 'give', 'being'].forEach(id => registerBuilderMode({
   id,
-  label: { do: 'Doing', go: 'Going', give: 'Giving', being: 'Being' }[id],
+  label: { do: tx('sb.doing'), go: tx('sb.going'), give: tx('sb.giving'), being: tx('sb.being') }[id],
   // The roles name what's missing ("missing: When, Verb").
   get slots() { return SB_SLOT_IDS.map(i => [i, ((L3C_SLOTS[id] || [])[i] || { role: String(i) }).role.replace(/ \(.*\)$/, '')]); },
   // Doing: an object listed under a verb brings that verb with it.

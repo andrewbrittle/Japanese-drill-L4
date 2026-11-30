@@ -151,20 +151,20 @@ function toggleVocabTileDrillMode() {
 // same precedent already used for hiragana/katakana's own reference screens.
 Object.assign(CATEGORY_REFERENCE_LINKS, { // the core's, from APP.categoryLinks
   'vocab-time-l2': [
-    { label: 'Day / week / month / year — reference', fn: showTimeUnitsReference },
-    { label: 'Minute endings (1–10) — reference', fn: showMinuteReference },
+    { label: tx('ref.timeUnitsLink'), fn: showTimeUnitsReference },
+    { label: tx('ref.minutesLink'), fn: showMinuteReference },
   ],
   'vocab-days-of-month-l2': [
-    { label: 'Days of the month (1st–31st) — reference', fn: showDaysOfMonthReference },
+    { label: tx('ref.daysOfMonthLink'), fn: showDaysOfMonthReference },
   ],
   'vocab-days-l2': [
-    { label: 'Days of the week (in order) — reference', fn: () => showVocabReference('vocab-days-l2') },
+    { label: tx('ref.daysOfWeekLink'), fn: () => showVocabReference('vocab-days-l2') },
   ],
   'vocab-animals-l2': [
-    { label: '12 zodiac animals & the clock — reference', fn: showZodiacClockReference },
+    { label: tx('ref.zodiacLink'), fn: showZodiacClockReference },
   ],
   'vocab-materials-hotel-appliances': [
-    { label: 'Appliances reference', fn: showApplianceDeviceReference },
+    { label: tx('ref.appliances'), fn: showApplianceDeviceReference },
   ],
 });
 
@@ -912,23 +912,23 @@ function chooseTypedJapanese(rawInput, q) {
   const usual = (q.altIsStandard && q.altForm) ? q.altForm : q.char;
   let note = '';
   if (isCorrect && (asTyped === String(usual).replace(/\s/g, '') || (VERB_TYPING_KANJI[q.char] || []).includes(asTyped))) note = '';
-  else if (isCorrect && asTyped !== String(q.char).replace(/\s/g, '')) note = `<div class="feedback-standard-note">Usually written: ${markSmallKana(usual)}</div>`;
-  else if (q.altIsStandard && q.altForm) note = `<div class="feedback-standard-note">Normally shown as: ${markSmallKana(q.altForm)}</div>`;
-  else if (q.altAfterAnswer && q.altForm) note = `<div class="feedback-standard-note">Also seen as: ${markSmallKana(q.altForm)}</div>`;
+  else if (isCorrect && asTyped !== String(q.char).replace(/\s/g, '')) note = `<div class="feedback-standard-note">${tx('q.usuallyWritten', { w: markSmallKana(usual) })}</div>`;
+  else if (q.altIsStandard && q.altForm) note = `<div class="feedback-standard-note">${tx('q.normallyShownAs', { w: markSmallKana(q.altForm) })}</div>`;
+  else if (q.altAfterAnswer && q.altForm) note = `<div class="feedback-standard-note">${tx('q.alsoSeenAs', { w: markSmallKana(q.altForm) })}</div>`;
   note += jaAdjNoteHtml(q); // an adjective's kind and example (13 Nov 2026)
   recordTypedAnswer(q, isCorrect ? 'exact' : nearly ? 'nearly' : 'wrong');
   const fb = document.getElementById('q-feedback');
   if (isCorrect) {
     score++;
-    fb.innerHTML = 'Correct!' + note;
+    fb.innerHTML = tx('drill.correct') + note;
     fb.className = 'feedback good';
   } else if (nearly) {
     score++;
-    fb.innerHTML = `Nearly! — check it: "${markSmallKana(q.char)}" (${q.answerRomaji})` + note;
+    fb.innerHTML = tx('q.nearlyCheckIt', { a: markSmallKana(q.char) }) + ` (${q.answerRomaji})` + note;
     fb.className = 'feedback nearly';
   } else {
     wrong++;
-    fb.innerHTML = `Not quite — the answer is "${markSmallKana(q.char)}" (${q.answerRomaji})` + note;
+    fb.innerHTML = tx('drill.notQuite', { a: markSmallKana(q.char) }) + ` (${q.answerRomaji})` + note;
     fb.className = 'feedback bad';
     const missedKey = q.char + '|' + q.answer;
     if (!missed.includes(missedKey)) { missed.push(missedKey); missedItems.push(q); }
@@ -937,7 +937,7 @@ function chooseTypedJapanese(rawInput, q) {
   document.getElementById('stat-wrong').textContent = wrong;
   const nextBtn = document.getElementById('next-btn');
   nextBtn.style.visibility = 'visible';
-  nextBtn.innerHTML = (current + 1 < deck.length ? 'Next →' : 'See results →') + '<span class="kbd-hint">space</span>';
+  nextBtn.innerHTML = (current + 1 < deck.length ? tx('drill.next') : tx('drill.seeResults')) + '<span class="kbd-hint">' + tx('drill.keySpace') + '</span>';
 }
 
 // Alternative to choose() for typeAnswerMode (see toggleTypeAnswerMode) -
@@ -975,9 +975,9 @@ function chooseTyped(rawInput, answer, char) {
   const currentQ = deck[current];
   const hint = (currentQ && currentQ.hint) ? ` (${currentQ.hint})` : '';
   const standardNote = (currentQ && currentQ.altIsStandard && currentQ.altForm)
-    ? `<div class="feedback-standard-note">Normally shown as: ${markSmallKana(currentQ.altForm)}</div>`
+    ? `<div class="feedback-standard-note">${tx('q.normallyShownAs', { w: markSmallKana(currentQ.altForm) })}</div>`
     : (currentQ && currentQ.altAfterAnswer && currentQ.altForm)
-    ? `<div class="feedback-standard-note">Also seen as: ${markSmallKana(currentQ.altForm)}</div>`
+    ? `<div class="feedback-standard-note">${tx('q.alsoSeenAs', { w: markSmallKana(currentQ.altForm) })}</div>`
     : '';
   const adjNote = jaAdjNoteHtml(currentQ); // an adjective's kind and example (13 Nov 2026)
   recordTypedAnswer(currentQ, isCorrect ? 'exact' : nearly ? 'nearly' : 'wrong');
@@ -988,15 +988,15 @@ function chooseTyped(rawInput, answer, char) {
   // spelling difference (case, long vowels, si/shi-style variants, etc).
   if (isCorrect) {
     score++;
-    fb.innerHTML = `Correct! — accepted spelling: "${answer}"` + hint + standardNote + adjNote;
+    fb.innerHTML = tx('q.correctAccepted', { a: answer }) + hint + standardNote + adjNote;
     fb.className = 'feedback good';
   } else if (nearly) {
     score++;
-    fb.innerHTML = `Nearly! — check the spelling: "${answer}"` + hint + standardNote + adjNote;
+    fb.innerHTML = tx('q.nearlySpelling', { a: answer }) + hint + standardNote + adjNote;
     fb.className = 'feedback nearly';
   } else {
     wrong++;
-    fb.innerHTML = `Not quite — the answer is "${answer}"` + hint + standardNote + adjNote;
+    fb.innerHTML = tx('drill.notQuite', { a: answer }) + hint + standardNote + adjNote;
     fb.className = 'feedback bad';
     const missedKey = char + '|' + answer;
     if (!missed.includes(missedKey)) {
@@ -1008,7 +1008,7 @@ function chooseTyped(rawInput, answer, char) {
   document.getElementById('stat-wrong').textContent = wrong;
   const nextBtn = document.getElementById('next-btn');
   nextBtn.style.visibility = 'visible';
-  nextBtn.innerHTML = (current + 1 < deck.length ? 'Next →' : 'See results →') + '<span class="kbd-hint">space</span>';
+  nextBtn.innerHTML = (current + 1 < deck.length ? tx('drill.next') : tx('drill.seeResults')) + '<span class="kbd-hint">' + tx('drill.keySpace') + '</span>';
 }
 
 // The Vocab page's level pills (APP.matchLevel). Untaught, Tourist and
@@ -1174,7 +1174,7 @@ function showApplianceDeviceReference() {
   // Hotel: Appliances & machines' own selection screen now (see
   // CATEGORY_REFERENCE_LINKS), so Back should land there, not the list.
   vocabRefBackTarget = 'vocab-tile-selection';
-  document.getElementById('vocab-ref-title').textContent = 'Appliances reference';
+  document.getElementById('vocab-ref-title').textContent = tx('ref.appliances');
   const list = document.getElementById('vocab-ref-list');
   list.className = 'tight-list';
   list.innerHTML = '';

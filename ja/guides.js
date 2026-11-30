@@ -31,9 +31,9 @@ let STUDY_GUIDES = null;
 let currentStudyGuide = null;
 
 function validateStudyGuides(pack) {
-  if (!pack || typeof pack !== 'object' || pack.format !== STUDY_GUIDES_FORMAT) return "That isn't a study guides file.";
-  if (!Array.isArray(pack.guides) || !pack.guides.length || !pack.words || typeof pack.words !== 'object') return 'The file has no guides in it.';
-  if (pack.guides.some(g => !g || typeof g.id !== 'string' || typeof g.title !== 'string' || !Array.isArray(g.blocks))) return 'A guide in the file is incomplete.';
+  if (!pack || typeof pack !== 'object' || pack.format !== STUDY_GUIDES_FORMAT) return tx('guides.notGuides');
+  if (!Array.isArray(pack.guides) || !pack.guides.length || !pack.words || typeof pack.words !== 'object') return tx('guides.noGuides');
+  if (pack.guides.some(g => !g || typeof g.id !== 'string' || typeof g.title !== 'string' || !Array.isArray(g.blocks))) return tx('guides.incomplete');
   return null;
 }
 
@@ -57,14 +57,14 @@ function updateStudyGuidesStatus() {
   if (!status) return;
   if (STUDY_GUIDES) {
     const n = STUDY_GUIDES.guides.length;
-    let text = `${n} guide${n === 1 ? '' : 's'} on this device`;
+    let text = tx('guides.count', { n });
     if (STUDY_GUIDES.updated) {
       const d = new Date(STUDY_GUIDES.updated + 'T12:00:00');
-      if (!isNaN(d)) text += ` (file of ${d.getDate()} ${d.toLocaleString('en-GB', { month: 'short' })} ${d.getFullYear()})`;
+      if (!isNaN(d)) text += tx('guides.fileOf', { date: `${d.getDate()} ${d.toLocaleString('en-GB', { month: 'short' })} ${d.getFullYear()}` });
     }
-    status.textContent = text + '. They\'re on the Grammar page.';
+    status.textContent = tx('guides.where', { status: text });
   } else {
-    status.textContent = 'Load the study guides file to read the class guides here, with help on every Japanese word. Kept on this device only.';
+    status.textContent = tx('page.load-the-study-guides-file');
   }
   if (remove) remove.style.display = STUDY_GUIDES ? '' : 'none';
 }
@@ -89,15 +89,15 @@ function handleStudyGuidesSelected(event) {
   const reader = new FileReader();
   reader.onload = () => {
     let pack;
-    try { pack = JSON.parse(reader.result); } catch (e) { showStudyGuidesMsg("That file couldn't be read.", true); return; }
+    try { pack = JSON.parse(reader.result); } catch (e) { showStudyGuidesMsg(tx('guides.cantRead'), true); return; }
     const problem = validateStudyGuides(pack);
     if (problem) { showStudyGuidesMsg(problem, true); return; }
     try {
       localStorage.setItem(STUDY_GUIDES_KEY, JSON.stringify(pack));
-    } catch (e) { showStudyGuidesMsg("There isn't room to keep the file on this device.", true); return; }
+    } catch (e) { showStudyGuidesMsg(tx('guides.noRoom'), true); return; }
     loadStudyGuides();
     updateStudyGuidesStatus();
-    showStudyGuidesMsg('Study guides loaded.');
+    showStudyGuidesMsg(tx('guides.loaded'));
   };
   reader.readAsText(file);
 }
@@ -106,7 +106,7 @@ function removeStudyGuides() {
   try { localStorage.removeItem(STUDY_GUIDES_KEY); } catch (e) { /* nothing stored */ }
   loadStudyGuides();
   updateStudyGuidesStatus();
-  showStudyGuidesMsg('Study guides removed from this device.');
+  showStudyGuidesMsg(tx('guides.removed'));
 }
 
 // --- Grammar page: one card per guide, newest lesson first ---
@@ -320,7 +320,7 @@ function showStudyGuideWord(w) {
   const overlay = document.getElementById('verb-forms-overlay');
   const body = document.getElementById('verb-forms-body');
   if (!overlay || !body) return;
-  const kindLabel = { particle: 'Particle', ending: 'Ending', name: 'Name' }[w.kind] || '';
+  const kindLabel = { particle: tx('guides.particle'), ending: tx('guides.ending'), name: tx('guides.name') }[w.kind] || '';
   let h = `<div class="vf-title" data-say="${sgEsc(w.kind === 'particle' && ({ 'は': 'わ', 'へ': 'え' })[w.jp] || w.jp)}">${sgJp(w.jp)}</div>`;
   const formEn = sgFormEn(w);
   h += `<div class="vf-title-sub">${sgEsc(w.r || '')}${formEn || w.e ? ' · ' + sgEsc(formEn || w.e) : ''}</div>`;
@@ -468,7 +468,7 @@ function voicesFill() {
     const want = chosenVoiceName(lang);
     const auto = list[0];
     const seen = new Set();
-    sel.innerHTML = `<option value="">Automatic${auto ? ' (' + sgEsc(auto.name) + ')' : ''}</option>` + list.filter(v => !seen.has(v.name) && seen.add(v.name))
+    sel.innerHTML = `<option value="">${tx('voices.automatic')}${auto ? ' (' + sgEsc(auto.name) + ')' : ''}</option>` + list.filter(v => !seen.has(v.name) && seen.add(v.name))
       .map(v => `<option value="${sgEsc(v.name)}"${v.name === want ? ' selected' : ''}>${sgEsc(v.name)} · ${sgEsc(v.lang)}</option>`).join('');
     if (want && !list.some(v => v.name === want)) sel.value = '';
   });
@@ -480,10 +480,10 @@ function voiceSet(lang) {
 }
 function voiceTry(lang) {
   const msg = document.getElementById('voices-msg');
-  if (!soundAllowed()) { if (msg) msg.textContent = 'Sound is off: tap the speaker at the top to turn it on.'; return; }
+  if (!soundAllowed()) { if (msg) msg.textContent = tx('voices.soundOff'); return; }
   if (msg) msg.textContent = '';
   cancelSpeechIfBusy();
-  const u = new SpeechSynthesisUtterance(lang === 'ja' ? 'これは にほんごの こえです。' : 'This is the voice that reads the guides.');
+  const u = new SpeechSynthesisUtterance(lang === 'ja' ? 'これは にほんごの こえです。' : tx('voices.sampleEn'));
   const v = sgReadVoice(lang);
   u.lang = lang === 'ja' ? LANG.code : (v && v.lang) || 'en-GB';
   if (v) u.voice = v;
@@ -542,7 +542,7 @@ function sgReaderSync() {
   const btn = document.getElementById('play-play');
   if (btn) {
     btn.innerHTML = sgRead.playing ? PLAY_ICON.pause : PLAY_ICON.play;
-    btn.setAttribute('aria-label', sgRead.playing ? 'Pause' : 'Play');
+    btn.setAttribute('aria-label', sgRead.playing ? tx('play.pause') : tx('play.play'));
   }
   const sp = document.getElementById('play-speed');
   if (sp) sp.textContent = sgReadSpeed() + '×';
@@ -578,9 +578,9 @@ function sgReadWake(on) { return playWake(sgRead, on); }  // core/playthrough.js
 
 function sgReaderPlay() {
   if (!sgRead) return;
-  if (!soundAllowed()) { sgReaderMsg('Sound is off: tap the speaker at the top to turn it on.'); return; }
+  if (!soundAllowed()) { sgReaderMsg(tx('voices.soundOff')); return; }
   if (sgRead.pos < 0 || !sgReadable(sgRead.pos)) sgRead.pos = sgReadFind(Math.max(sgRead.pos, 0), 1);
-  if (sgRead.pos < 0) { sgRead.pos = sgReadFind(0, 1); sgReaderMsg('End of the guide.'); sgReadLight(sgRead.pos, null); return; }
+  if (sgRead.pos < 0) { sgRead.pos = sgReadFind(0, 1); sgReaderMsg(tx('guides.end')); sgReadLight(sgRead.pos, null); return; }
   sgReaderMsg('');
   sgRead.playing = true;
   sgReaderSync();
@@ -674,7 +674,7 @@ function sgReadPart(u, parts, k, gen, retried) {
     setTimeout(() => sgReadLine(nx, gen), 200);
     return;
   }
-  if (!soundAllowed()) { sgReaderPause(); sgReaderMsg('Sound is off: tap the speaker at the top to turn it on.'); return; }
+  if (!soundAllowed()) { sgReaderPause(); sgReaderMsg(tx('voices.soundOff')); return; }
   const p = parts[k];
   sgReadLight(u, p.n);
   const utter = new SpeechSynthesisUtterance(p.text);
@@ -712,7 +712,7 @@ function sgReadPart(u, parts, k, gen, retried) {
     } else if (Date.now() - t0 > 2500) {
       done = true; clearInterval(watch);
       try { ss.cancel(); ss.resume(); } catch (e2) { /* speech unavailable */ }
-      if (retried) { sgReaderPause(); sgReaderMsg("The voice didn't start. Tap play to try again."); }
+      if (retried) { sgReaderPause(); sgReaderMsg(tx('guides.voiceDidntStart')); }
       else setTimeout(() => sgReadPart(u, parts, k, gen, true), 150);
     }
   }, 400);
@@ -724,7 +724,7 @@ function sgReadDone() {
   sgReaderPause();
   sgRead.pos = sgReadFind(0, 1);
   sgReadLight(null, null);
-  sgReaderMsg('End of the guide. Play starts it again.');
+  sgReaderMsg(tx('guides.endAgain'));
 }
 
 

@@ -8,14 +8,15 @@
 // the cache is only ever used when the network request actually fails,
 // i.e. genuinely offline.
 //
-// IMPORTANT: CACHE_VERSION must be bumped every time the app's own version
-// stamp (in index.html) is bumped, so old cached files get cleared out and
-// replaced next time an offline-enabled user is back online. Forgetting
-// this is exactly how a PWA ends up stuck showing someone a stale version.
+// CACHE_VERSION changes with every release, so old cached files get cleared
+// out and replaced next time an offline-enabled user is back online (a
+// version that didn't change is how a PWA ends up stuck showing a stale
+// copy). publish.sh fills in the version below from ja/VERSION (30 Nov 2026) -
+// nothing to bump here.
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261130-001';
+const CACHE_VERSION = 'jpl4-v261130-004';
 
 const PRECACHE_URLS = [
   './',
@@ -45,6 +46,7 @@ const PRECACHE_URLS = [
   './ja/questions.js',
   './ja/reading.js',
   './ja/sentences.js',
+  './ja/text-en.js',
   './ja/vocab.js',
   './lang/ja.js',
   './ui/en.js',

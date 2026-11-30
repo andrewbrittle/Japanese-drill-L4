@@ -25,14 +25,14 @@ function renderVerbFormQuestion(q, charDisplay, container) {
     const len = [...q.char].length;
     charDisplay.style.fontSize = len <= 5 ? '56px' : len <= 8 ? '44px' : '34px';
     charDisplay.innerHTML = markSmallKana(q.char);
-    promptEl.textContent = `Which form of the ${q.kindWord || 'verb'} is this?`;
+    promptEl.textContent = tx('q.whichFormIsThis', { kind: q.kindWord || tx('q.verbWord') });
   } else {
     charDisplay.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     charDisplay.style.fontSize = '36px';
     charDisplay.innerHTML = `${q.formLabel || VERB_FORM_LABELS[q.verbForm]}<div class="vf-q-verb">${markSmallKana(q.verbJp)}</div><div class="vf-q-en">${q.verbEn}</div>`;
-    promptEl.textContent = q.typed ? `Type this form of the ${q.kindWord || 'verb'}` : `Which is this form of the ${q.kindWord || 'verb'}?`;
+    promptEl.textContent = q.typed ? tx('q.typeThisForm', { kind: q.kindWord || tx('q.verbWord') }) : tx('q.whichIsThisForm', { kind: q.kindWord || tx('q.verbWord') });
     if (q.typed) {
-      renderTypeAnswerInput(container, 'type the form…', raw => chooseTypedVerbForm(raw, q), true);
+      renderTypeAnswerInput(container, tx('drill.typeFormPlaceholder'), raw => chooseTypedVerbForm(raw, q), true);
       return;
     }
   }
@@ -66,11 +66,11 @@ function chooseTypedVerbForm(rawInput, q) {
   const fb = document.getElementById('q-feedback');
   if (isCorrect) {
     score++;
-    fb.innerHTML = `Correct! (${q.hint})`;
+    fb.innerHTML = `${tx('drill.correct')} (${q.hint})`;
     fb.className = 'feedback good';
   } else {
     wrong++;
-    fb.innerHTML = `Not quite — the answer is "${markSmallKana(q.formJp)}" (${q.hint})`;
+    fb.innerHTML = tx('drill.notQuite', { a: markSmallKana(q.formJp) }) + ` (${q.hint})`;
     fb.className = 'feedback bad';
     const missedKey = q.char + '|' + q.answer;
     if (!missed.includes(missedKey)) { missed.push(missedKey); missedItems.push(q); }
@@ -79,7 +79,7 @@ function chooseTypedVerbForm(rawInput, q) {
   document.getElementById('stat-wrong').textContent = wrong;
   const nextBtn = document.getElementById('next-btn');
   nextBtn.style.visibility = 'visible';
-  nextBtn.innerHTML = (current + 1 < deck.length ? 'Next →' : 'See results →') + '<span class="kbd-hint">space</span>';
+  nextBtn.innerHTML = (current + 1 < deck.length ? tx('drill.next') : tx('drill.seeResults')) + '<span class="kbd-hint">' + tx('drill.keySpace') + '</span>';
 }
 
 // ます-form tense/+-/- reference. Split into two tables rather than one -
@@ -748,7 +748,7 @@ function renderParticleQuestion(q, charDisplay, container) {
   }).join('');
   // Once answered, tap a line to hear the whole sentence.
   charDisplay.querySelectorAll('.pt-line').forEach(el => { el.onclick = () => { if (answered) speakJapanese(el.dataset.say); }; });
-  document.getElementById('q-prompt').textContent = 'Which particle goes in the gap?';
+  document.getElementById('q-prompt').textContent = tx('q.whichParticle');
   const speakBtn = document.getElementById('speak-btn');
   if (speakBtn) speakBtn.style.display = 'none'; // saying it would give the answer away
   const romajiBtn = document.getElementById('romaji-btn');
@@ -824,15 +824,15 @@ function renderSokuonQuestion(q, charDisplay, container) {
   charDisplay.style.cursor = '';
   if (soundAllowed()) {
     const say = () => speakJapanese(q.answer);
-    charDisplay.innerHTML = `<button type="button" class="listen-play" aria-label="Play again">${LISTEN_ICON}</button>`;
+    charDisplay.innerHTML = `<button type="button" class="listen-play" aria-label="${tx('q.playAgain')}">${LISTEN_ICON}</button>`;
     charDisplay.querySelector('.listen-play').onclick = say;
-    document.getElementById('q-prompt').textContent = 'Which word did you hear? Listen for the little pause';
+    document.getElementById('q-prompt').textContent = tx('q.smallTsuHear');
     setTimeout(() => { if (deck[current] === q && !answered) say(); }, 120);
   } else {
     charDisplay.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     charDisplay.style.fontSize = '56px';
     charDisplay.textContent = q.romaji;
-    document.getElementById('q-prompt').textContent = 'Which one is this? A doubled letter means a small っ';
+    document.getElementById('q-prompt').textContent = tx('q.smallTsuRead');
   }
   container.classList.add('sk-options');
   q.pair.forEach((w, idx) => {

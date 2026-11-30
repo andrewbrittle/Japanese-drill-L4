@@ -257,14 +257,14 @@ function toggleHiraganaOnKanji() {
 }
 
 const KANJI_SECTIONS = {
-  'numbers-time': { label: 'Numbers', dataKey: 'kanji-numbers-time' },
-  'nature-body': { label: 'Nature', dataKey: 'kanji-nature-body' },
-  'directions-travel': { label: 'Travel', dataKey: 'kanji-directions-travel' },
-  'food': { label: 'Food', dataKey: 'kanji-food' },
-  'places': { label: 'Places', dataKey: 'kanji-places' },
-  'people': { label: 'People', dataKey: 'kanji-people' },
-  'general': { label: 'General', dataKey: 'kanji-general' },
-  'verbs': { label: 'Verbs', dataKey: 'kanji-verbs' },
+  'numbers-time': { label: tx('kanji.numbers'), dataKey: 'kanji-numbers-time' },
+  'nature-body': { label: tx('page.nature'), dataKey: 'kanji-nature-body' },
+  'directions-travel': { label: tx('page.travel'), dataKey: 'kanji-directions-travel' },
+  'food': { label: tx('page.food'), dataKey: 'kanji-food' },
+  'places': { label: tx('page.places'), dataKey: 'kanji-places' },
+  'people': { label: tx('kanji.people'), dataKey: 'kanji-people' },
+  'general': { label: tx('page.general'), dataKey: 'kanji-general' },
+  'verbs': { label: tx('verbs.title'), dataKey: 'kanji-verbs' },
 };
 
 const KANJI_SECTION_KEYS = Object.keys(KANJI_SECTIONS);
@@ -306,8 +306,8 @@ function refreshKanjiIndexSwatches() {
   setupCatBar(document.getElementById('kanji-index-swatch-500'), getCategoryBandCountsKanji(KANJI_500.map(kanjiCardItem)));
   setupCatBar(document.getElementById('kanji-index-swatch-seen'), getCategoryBandCountsKanji(kanjiSeenItems()));
   const cd = document.getElementById('kanji-cards-desc'), sd = document.getElementById('kanji-seen-desc');
-  if (cd) cd.textContent = "Kanji Cards' list and scores (" + KANJI_500.length + ' kanji)';
-  if (sd) sd.textContent = 'Kanji from the class handouts and homework (' + kanjiSeenItems().length + ' so far)';
+  if (cd) cd.textContent = tx('kanji.cardsDesc', { n: KANJI_500.length });
+  if (sd) sd.textContent = tx('kanji.seenDesc', { n: kanjiSeenItems().length });
 }
 
 // One set's selection screen - entered with a fixed section, like
@@ -330,7 +330,7 @@ function showKanjiSectionSelection(sectionKey) {
     if (el) el.style.display = key === activeKanjiSection ? '' : 'none';
   });
   const titleEl = document.getElementById('kanji-selection-title');
-  if (titleEl) titleEl.textContent = 'Kanji — ' + KANJI_SECTIONS[activeKanjiSection].label;
+  if (titleEl) titleEl.textContent = tx('kanji.title', { label: KANJI_SECTIONS[activeKanjiSection].label });
   document.getElementById('kanji-selection-drill-btn').disabled = kanjiSelectedTiles[activeKanjiSection].size === 0;
   syncKanjiTiles();
   syncKanjiCardModeCards();
@@ -1011,7 +1011,7 @@ function moveKanjiScoresToCards() {
 // one headline score bar, then compact pills with counts - In order in
 // hundreds (1–100 ... 401–500), By part one pill per group ("日 sun (25)"),
 // By JLPT one pill per level ("N5 (79)").
-const KANJI_VIEWS = { order: { label: 'In order', sets: [] }, part: { label: 'By part', sets: [] }, jlpt: { label: 'By JLPT', sets: [] }, seen: { label: 'Seen in materials', sets: [] } };
+const KANJI_VIEWS = { order: { label: tx('page.in-order'), sets: [] }, part: { label: tx('page.by-part'), sets: [] }, jlpt: { label: tx('page.by-jlpt'), sets: [] }, seen: { label: tx('page.seen-in-materials'), sets: [] } };
 
 // SEEN IN MATERIALS (11 Nov 2026, from Andrew's mock-up): the kanji the
 // class has shown - Kanji Cards' seen.js, carried in JP_KANJI_500.seen. A
@@ -1054,7 +1054,7 @@ const KANJI_SEEN_NOT_CARDS = [...new Set(KANJI_SEEN.pointed.concat(KANJI_SEEN.pa
   KANJI_KEYS.forEach(k => DATA[k].forEach(q => { if (!q.cardN && KANJI_SEEN.words.includes(q.char) && !words.some(w => w.char === q.char)) words.push(Object.assign({ groupKey: k }, q)); }));
   const addSeen = (key, label, pool) => {
     if (!pool.length) return;
-    KANJI_SECTIONS[key] = { label: 'Seen · ' + label, dataKey: 'kanji-500', pool, dyn: true };
+    KANJI_SECTIONS[key] = { label: tx('kanji.seenSet', { label }), dataKey: 'kanji-500', pool, dyn: true };
     kanjiSelectedTiles[key] = new Set();
     KANJI_VIEWS.seen.sets.push({ key, label, count: pool.length });
   };
@@ -1069,13 +1069,13 @@ function showKanjiView(view) {
   activeKanjiView = view || activeKanjiView;
   const v = KANJI_VIEWS[activeKanjiView];
   const seenView = activeKanjiView === 'seen';
-  document.getElementById('kanji-view-title').textContent = 'Kanji — ' + v.label;
+  document.getElementById('kanji-view-title').textContent = tx('kanji.title', { label: v.label });
   document.getElementById('kanji-view-sub').textContent = seenView
-    ? 'Kanji the class has shown you: pointed out as kanji (a dot on the tile), or seen in passing on the handouts and homework (a ring). Same scores as Kanji Cards.'
-    : 'The same list and scores as Kanji Cards. Tap a set to choose kanji to drill.';
+    ? tx('kanji.seenViewSub')
+    : tx('page.the-same-list-and-scores-as');
   refreshKanjiViewBar();
   const note = document.getElementById('kanji-view-note');
-  note.innerHTML = seenView && KANJI_SEEN_NOT_CARDS.length ? 'Seen but not in Kanji Cards yet: <span class="seen-not">' + markSmallKana(KANJI_SEEN_NOT_CARDS.join('')) + '</span><br>First in line if the list grows or changes.' : '';
+  note.innerHTML = seenView && KANJI_SEEN_NOT_CARDS.length ? tx('kanji.seenNotCards', { k: markSmallKana(KANJI_SEEN_NOT_CARDS.join('')) }) : '';
   const list = document.getElementById('kanji-view-list');
   list.innerHTML = '';
   v.sets.forEach(s => {
@@ -1109,20 +1109,20 @@ function showKanjiPick(kind) {
   let pool = [], label = '';
   if (kind === 'weak') {
     pool = items.filter(i => kanaScores[kanjiScoreKey(i)]).sort((a, b) => displayScore(kanaScores[kanjiScoreKey(a)]) - displayScore(kanaScores[kanjiScoreKey(b)])).slice(0, 20);
-    label = 'Weakest 20';
-    if (!pool.length && msg) msg.textContent = "You haven't tried any of the 500 yet.";
+    label = tx('page.weakest-20');
+    if (!pool.length && msg) msg.textContent = tx('kanji.noneTried');
   } else if (kind === 'untested') {
     pool = shuffle(items.filter(i => !kanaScores[kanjiScoreKey(i)])).slice(0, 20);
-    label = 'Untested 20';
-    if (!pool.length && msg) msg.textContent = "You've tried every one of the 500.";
+    label = tx('page.untested-20');
+    if (!pool.length && msg) msg.textContent = tx('kanji.allTried');
   } else {
     const input = document.getElementById('kanji-search-input');
     const raw = (input ? input.value : '').trim();
     if (!raw) return;
     const words = raw.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     pool = items.filter(i => i.char === raw || (words.length && words.every(w => i.answer.toLowerCase().split(/[^a-z0-9]+/).some(m => m.startsWith(w)))));
-    label = 'Search: ' + raw;
-    if (!pool.length && msg) msg.textContent = 'No kanji found for "' + raw + '".';
+    label = tx('kanji.searchLabel', { q: raw });
+    if (!pool.length && msg) msg.textContent = tx('kanji.noneFound', { q: raw });
   }
   if (!pool.length) return;
   const key = 'k500-' + kind;

@@ -77,7 +77,7 @@ function renderProverbSentence() {
   if (!lines) { el.style.display = 'none'; return; }
   el.style.display = '';
   try { localStorage.setItem(SG_LAST_KEY, lines[0].jp); } catch (e) { /* fine */ }
-  el.innerHTML = '<div class="proverb-sentence-label">' + (lines.length > 1 ? 'A short exchange' : 'A sentence to read') + '</div>' +
+  el.innerHTML = '<div class="proverb-sentence-label">' + (lines.length > 1 ? tx('daily.exchange') : tx('daily.sentence')) + '</div>' +
     lines.map(l => `<div class="sg-line" data-say="${sayParticles(l.jp)}"><div class="sg-jp">${markSmallKana(l.jp)}</div><div class="sg-ro">${l.ro}</div><div class="sg-en">${l.en}</div></div>`).join('');
   el.querySelectorAll('.sg-line').forEach(l => { l.onclick = () => speakJapanese(l.dataset.say); });
 }
@@ -114,13 +114,13 @@ function renderReadSentence() {
   const el = document.getElementById('read-sentence'), bt = document.getElementById('read-sentence-buttons');
   if (!el || !bt) return;
   const lines = readSentenceLines;
-  el.innerHTML = !lines ? '<div class="sg-en">No sentence could be made from the words taught so far.</div>'
-    : '<div class="proverb-sentence-label">' + (lines.length > 1 ? 'A short exchange' : 'A sentence to read') + '</div>'
+  el.innerHTML = !lines ? '<div class="sg-en">' + tx('daily.noSentence') + '</div>'
+    : '<div class="proverb-sentence-label">' + (lines.length > 1 ? tx('daily.exchange') : tx('daily.sentence')) + '</div>'
       + lines.map(l => `<div class="sg-line" data-say="${sayParticles(l.jp)}"><div class="sg-jp">${markSmallKana(l.jp)}</div>`
         + (readSentenceOpts.ro ? `<div class="sg-ro">${l.ro}</div>` : '') + (readSentenceOpts.en ? `<div class="sg-en">${l.en}</div>` : '') + '</div>').join('');
   el.querySelectorAll('.sg-line').forEach(l => { l.onclick = () => speakJapanese(l.dataset.say); });
   const btn = (text, fn, main) => `<button type="button" class="ds-btn${main ? ' ds-btn-main' : ''}" onclick="${fn}">${text}</button>`;
-  bt.innerHTML = btn('Another one', 'newReadSentence()', true)
+  bt.innerHTML = btn(tx('daily.another'), 'newReadSentence()', true)
     + btn(readSentenceOpts.ro ? tx('sb.hideRomaji') : tx('sb.showRomaji'), "toggleReadSentence('ro')")
     + btn(readSentenceOpts.en ? tx('sb.hideEnglish') : tx('sb.showEnglish'), "toggleReadSentence('en')");
 }

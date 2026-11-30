@@ -104,20 +104,20 @@ function rpRender() {
       ${rpCur.lines.map(l => `<div class="rp-line" onclick="speakJapanese('${say(l.jp.replace(/\s/g, ''))}')"><div class="rp-jp">${markSmallKana(l.jp)}</div>${rpShow.ro || done ? `<div class="rp-ro">${l.ro}</div>` : ''}${rpShow.en || done ? `<div class="rp-en">${l.en}</div>` : ''}</div>`).join('')}
     </div>
     <div class="ds-buttons">
-      <button type="button" class="ds-btn" onclick="speakJapanese('${say(rpCur.lines.map(l => l.jp.replace(/\s/g, '')).join(''))}')">🔊 Hear it all</button>
-      ${done ? '' : `<button type="button" class="ds-btn" onclick="rpShow.ro=!rpShow.ro;rpRender()">${rpShow.ro ? 'Hide' : 'Show'} romaji</button><button type="button" class="ds-btn" onclick="rpShow.en=!rpShow.en;rpRender()">${rpShow.en ? 'Hide' : 'Show'} English</button>`}
+      <button type="button" class="ds-btn" onclick="speakJapanese('${say(rpCur.lines.map(l => l.jp.replace(/\s/g, '')).join(''))}')">${tx('rp.hearAll')}</button>
+      ${done ? '' : `<button type="button" class="ds-btn" onclick="rpShow.ro=!rpShow.ro;rpRender()">${rpShow.ro ? tx('sb.hideRomaji') : tx('sb.showRomaji')}</button><button type="button" class="ds-btn" onclick="rpShow.en=!rpShow.en;rpRender()">${rpShow.en ? tx('sb.hideEnglish') : tx('sb.showEnglish')}</button>`}
     </div>
     <div class="rp-claims">
       ${rpCur.claims.map((c, k) => {
         const res = c.ans === undefined ? '' : c.ans === c.truth ? ' rp-right' : ' rp-wrong';
         return `<div class="rp-claim${res}"><div class="rp-claim-en">${k + 1}. ${c.en}</div><div class="rp-tf">
-          <button type="button" class="rp-btn${c.ans === true ? ' active' : ''}" onclick="rpAnswer(${k}, true)" ${c.ans !== undefined ? 'disabled' : ''}>True</button>
-          <button type="button" class="rp-btn${c.ans === false ? ' active' : ''}" onclick="rpAnswer(${k}, false)" ${c.ans !== undefined ? 'disabled' : ''}>False</button></div>
-          ${c.ans !== undefined ? `<div class="rp-verdict">${c.ans === c.truth ? 'Right' : 'Not this time'} — it's ${c.truth ? 'true' : 'false'}.</div>` : ''}</div>`;
+          <button type="button" class="rp-btn${c.ans === true ? ' active' : ''}" onclick="rpAnswer(${k}, true)" ${c.ans !== undefined ? 'disabled' : ''}>${tx('rp.true')}</button>
+          <button type="button" class="rp-btn${c.ans === false ? ' active' : ''}" onclick="rpAnswer(${k}, false)" ${c.ans !== undefined ? 'disabled' : ''}>${tx('rp.false')}</button></div>
+          ${c.ans !== undefined ? `<div class="rp-verdict">${tx(c.ans === c.truth ? 'rpj.right' : 'rpj.notThisTime', { tf: c.truth ? tx('rp.itsTrue') : tx('rp.itsFalse') })}</div>` : ''}</div>`;
       }).join('')}
     </div>
-    ${done ? `<div class="sb-verdict${rpCur.claims.every(c => c.ans === c.truth) ? ' good' : ''}">${rpCur.claims.filter(c => c.ans === c.truth).length} of ${rpCur.claims.length} right · this session ${rpStats.right} of ${rpStats.total}</div>` : ''}
-    <div class="ds-buttons"><button type="button" class="ds-btn ds-btn-main" onclick="showReadingPassage()">${done ? 'Next passage →' : 'A different passage'}</button></div>`;
+    ${done ? `<div class="sb-verdict${rpCur.claims.every(c => c.ans === c.truth) ? ' good' : ''}">${tx('rp.score', { r: rpCur.claims.filter(c => c.ans === c.truth).length, n: rpCur.claims.length, sr: rpStats.right, st: rpStats.total })}</div>` : ''}
+    <div class="ds-buttons"><button type="button" class="ds-btn ds-btn-main" onclick="showReadingPassage()">${done ? tx('rp.next') : tx('rp.different')}</button></div>`;
 }
 
 function rpAnswer(k, val) {
@@ -170,18 +170,18 @@ function dsTimePool() {
 
 function dsColumns(mode) {
   if (mode === 'being') return dsBeingColumns();
-  const who = { role: 'Who', particle: 'は', note: 'Leave it out if it\'s obvious', items: dsPick(dsWhoPool(true), ['わたし', 'ともだち'], 7) };
-  const when = { role: 'When', particle: '(に)', note: 'に only after days: どようびに', items: dsPick(dsTimePool(), ['きのう', 'きょう', 'あした', 'しゅうまつ', 'まいにち'], 11) };
-  const freq = { role: 'How often', particle: '–', note: 'あまり / ぜんぜん → verb ends ません · もう → 〜ました', items: L3_FREQ_WORDS.map(f => ({ jp: f.jp, ro: f.romaji, en: f.en })).concat(sgW('もう') ? [{ jp: 'もう', ro: 'mou', en: 'already / yet' }] : []) };
+  const who = { role: tx('part.who'), particle: 'は', note: 'Leave it out if it\'s obvious', items: dsPick(dsWhoPool(true), ['わたし', 'ともだち'], 7) };
+  const when = { role: tx('part.when'), particle: '(に)', note: 'に only after days: どようびに', items: dsPick(dsTimePool(), ['きのう', 'きょう', 'あした', 'しゅうまつ', 'まいにち'], 11) };
+  const freq = { role: tx('part.howOften'), particle: '–', note: 'あまり / ぜんぜん → verb ends ません · もう → 〜ました', items: L3_FREQ_WORDS.map(f => ({ jp: f.jp, ro: f.romaji, en: f.en })).concat(sgW('もう') ? [{ jp: 'もう', ro: 'mou', en: 'already / yet' }] : []) };
   const compPool = dsWhoPool(false);
-  const comp = { role: 'With whom', particle: 'と', note: 'ひとりで = on my own (no と)', items: [{ jp: 'ひとりで', ro: 'hitori de', en: 'on my own' }].concat(dsPick(compPool, ['ともだち'], 6)) };
+  const comp = { role: tx('part.with'), particle: 'と', note: 'ひとりで = on my own (no と)', items: [{ jp: 'ひとりで', ro: 'hitori de', en: 'on my own' }].concat(dsPick(compPool, ['ともだち'], 6)) };
   if (mode === 'do') {
     const placeSet = new Set();
     SG_OBJECT_VERBS.forEach(V => V.places.forEach(p => { if (!SG_PLACE_EN[p] || !SG_PLACE_EN[p][1]) placeSet.add(p); }));
     // Lesson 5: tools share the で column (はしで, ペンで, えいごで).
     const placeCards = dsPick([...placeSet].map(p => dsItem(p, (l3PlaceItem(p) || {}).en)), ['うち', 'レストラン', 'こうえん', 'カフェ', 'としょかん'], 8);
     const toolCards = dsPick(Object.keys(SG_TOOLS).map(t => dsItem(t)), ['はし', 'ペン', 'パソコン', 'えいご'], 6);
-    const where = { role: 'Place / tool', particle: 'で', note: 'a place — or a tool or language: はしで, えいごで', items: placeCards.concat(toolCards) };
+    const where = { role: tx('part.placeTool'), particle: 'で', note: 'a place — or a tool or language: はしで, えいごで', items: placeCards.concat(toolCards) };
     // What + verb: objects grouped under their verb.
     const PLAN = [['たべます', 4], ['のみます', 2], ['みます', 2], ['ききます', 2], ['よみます', 2], ['かきます', 2], ['きります', 2], ['かいます', 2], ['します', 4]];
     const usedObjs = new Set(); // スポーツ is both watched and done - list it once
@@ -194,7 +194,7 @@ function dsColumns(mode) {
       pick.forEach(o => usedObjs.add(o.jp));
       if (pick.length) groups.push({ verb: dsItem(v), items: pick });
     });
-    const what = { role: 'What', particle: 'を', note: 'Each thing is listed under its verb', wide: true, groups };
+    const what = { role: tx('part.what'), particle: 'を', note: 'Each thing is listed under its verb', wide: true, groups };
     // Verbs that don't need a thing from column 6 (those are listed there).
     const verb = dsVerbColumn([['おきます', 'get up'], ['ねます', 'go to bed'], ['はたらきます', 'work'], ['べんきょうします', 'study'],
       ['やすみます', 'rest / day off'], ['うんどうします', 'exercise'], ['およぎます', 'swim'], ['うたいます', 'sing'],
@@ -207,11 +207,11 @@ function dsColumns(mode) {
     const occ = L3C_OCCASIONS.concat([{ jp: 'たんじょうび', en: 'on / for a birthday' }]).map(o => {
       const it = dsItem(o.jp, o.en); if (it) { it.jp += 'に'; it.ro += ' ni'; } return it; });
     const times = dsPick(dsTimePool().filter(t => ['きのう', 'あした', 'しゅうまつ', 'せんしゅう', 'らいしゅう', 'まいにち'].includes(t.jp)), [], 6);
-    const whenG = { role: 'When', particle: '(に)', note: 'に after days and occasions: たんじょうびに, クリスマスに', wide: true,
+    const whenG = { role: tx('part.when'), particle: '(に)', note: 'に after days and occasions: たんじょうびに, クリスマスに', wide: true,
       items: dsPick(occ, ['たんじょうびに', 'クリスマスに', 'ははのひに', 'ちちのひに'], 8).concat(times) };
     const people = [dsItem('ともだち', 'a friend'), dsItem('せんせい', 'the teacher'), dsItem('どうりょう', 'a colleague'), dsItem('じょうし', 'my boss')]
       .concat(sgMyFamily().map(m => dsItem(m.jp, 'my ' + m.en)), SENTENCE_NAME_POOL.slice(0, 4).map(n => ({ jp: n.jp, ro: sgW(n.jp).ro, en: n.en })));
-    const person = { role: 'To / from whom', particle: 'に', note: 'に = to (あげます) or from (もらいます)', items: dsPick(people, ['ともだち', 'はは', 'せんせい', 'どうりょう'], 9) };
+    const person = { role: tx('part.toFromWhom'), particle: 'に', note: 'に = to (あげます) or from (もらいます)', items: dsPick(people, ['ともだち', 'はは', 'せんせい', 'どうりょう'], 9) };
     const pair = (a, b, en) => sgW(a) && sgW(b) ? { jp: a + ' / ' + b, ro: sgW(a).ro + ' / ' + sgW(b).ro, en } : (sgW(a) ? dsItem(a) : null);
     const grp = (verb, objs, k) => { const items = dsPick(objs.map(o => dsItem(o[0], o[2].replace(/^(a|an) /, ''))), [], k); return verb && items.length ? { verb, items } : null; };
     const groups = [
@@ -220,18 +220,18 @@ function dsColumns(mode) {
       grp(pair('おしえます', 'ならいます', 'teach / learn'), L3C_SKILLS, 4),
       grp(pair('かきます', 'おくります', 'write / send'), [['てがみ', '', 'letter'], ['メール', '', 'email'], ['カード', '', 'card'], ['レポート', '', 'report'], ['しゃしん', '', 'photos']], 4),
     ].filter(Boolean);
-    const what = { role: 'What', particle: 'を', note: 'Each thing is listed under its verbs', wide: true, groups };
+    const what = { role: tx('part.what'), particle: 'を', note: 'Each thing is listed under its verbs', wide: true, groups };
     const verb = dsVerbColumn([['あげます', 'give'], ['もらいます', 'receive'], ['かします', 'lend'], ['かります', 'borrow'],
       ['おしえます', 'teach'], ['ならいます', 'learn'], ['かきます', 'write'], ['おくります', 'send'], ['かけます', 'phone (でんわを かけます)']], 9, true);
     // Lesson 6: means で (メールで, にほんごで) for writing, sending and phoning.
-    const means = { role: 'With what', particle: 'で', note: 'write, send, phone', items: ['メール', 'パソコン', 'スマホ', 'けいたい', 'ペン', 'にほんご', 'えいご'].map(t => dsItem(t)).filter(Boolean) };
+    const means = { role: tx('part.withWhat'), particle: 'で', note: 'write, send, phone', items: ['メール', 'パソコン', 'スマホ', 'けいたい', 'ペン', 'にほんご', 'えいご'].map(t => dsItem(t)).filter(Boolean) };
     const cols = [who, whenG, freq, person, means, what, verb];
     [1, 2, 3, 4, 5, 6, 7].forEach((slot, i) => { cols[i].slot = slot; });
     return cols;
   }
-  const how = { role: 'How', particle: 'で', note: 'あるいて = on foot (no で)', items: dsPick(SG_TRANSPORT.map(t => dsItem(t[0], t[1].replace(/^by /, '').replace(/^on foot$/, 'on foot'))), ['でんしゃ', 'バス', 'くるま'], 8) };
+  const how = { role: tx('part.how'), particle: 'で', note: 'あるいて = on foot (no で)', items: dsPick(SG_TRANSPORT.map(t => dsItem(t[0], t[1].replace(/^by /, '').replace(/^on foot$/, 'on foot'))), ['でんしゃ', 'バス', 'くるま'], 8) };
   const destPool = Object.entries(SG_DEST).map(([jp, v]) => dsItem(jp, v[0].replace(/^to (the |a |an )?/, '')));
-  const whereTo = { role: 'Where to', particle: 'に', note: 'へ works too', wide: true, items: dsPick(destPool, ['えき', 'がっこう', 'かいしゃ', 'スーパー', 'レストラン', 'こうえん', 'えいがかん', 'デパート'], 24) };
+  const whereTo = { role: tx('part.whereTo'), particle: 'に', note: 'へ works too', wide: true, items: dsPick(destPool, ['えき', 'がっこう', 'かいしゃ', 'スーパー', 'レストラン', 'こうえん', 'えいがかん', 'デパート'], 24) };
   const verb = dsVerbColumn([['いきます', 'go'], ['きます', 'come'], ['かえります', 'go home']], 3);
   return [who, when, freq, comp, how, whereTo, verb];
 }
@@ -245,7 +245,7 @@ function dsVerbColumn(verbs, max, noInvite) {
   const lead = dsPick(pool, verbs.slice(0, 4).map(v => v[0]), max);
   const ends = [['ます', 'do / will do'], ['ません', "don't"], ['ました', 'did'], ['ませんでした', "didn't"],
     ['ませんか', "why don't we…?"], ['ましょう', "let's…"]].slice(0, noInvite ? 4 : 6);
-  return { role: 'Verb', particle: '。/か', note: 'take off ます, add an ending · か for a question', lead, ends };
+  return { role: tx('part.verb'), particle: '。/か', note: 'take off ます, add an ending · か for a question', lead, ends };
 }
 
 function dsCardHtml(it, extraClass) {
@@ -258,10 +258,10 @@ function buildDeskSheets() {
   const el = document.getElementById('desk-sheets');
   if (!el) return;
   const pages = [
-    { mode: 'do', title: 'Doing something', sub: 'Sentence order', ex: 'わたしは どようびに ともだちと カフェで コーヒーを のみました。' },
-    { mode: 'go', title: 'Going somewhere', sub: 'Sentence order', ex: 'わたしは しゅうまつ ははと でんしゃで デパートに いきます。' },
-    { mode: 'give', title: 'Giving & receiving', sub: 'Sentence order', ex: 'わたしは たんじょうびに ともだちに ぼうしを もらいました。' },
-    { mode: 'being', title: 'Being (X is Y)', sub: 'Sentence order', ex: 'あには いしゃです。 えいがは おもしろいです。' },
+    { mode: 'do', title: tx('ds.doing'), sub: tx('ds.sentenceOrder'), ex: 'わたしは どようびに ともだちと カフェで コーヒーを のみました。' },
+    { mode: 'go', title: tx('ds.going'), sub: tx('ds.sentenceOrder'), ex: 'わたしは しゅうまつ ははと でんしゃで デパートに いきます。' },
+    { mode: 'give', title: tx('ds.giving'), sub: tx('ds.sentenceOrder'), ex: 'わたしは たんじょうびに ともだちに ぼうしを もらいました。' },
+    { mode: 'being', title: tx('ds.being'), sub: tx('ds.sentenceOrder'), ex: 'あには いしゃです。 えいがは おもしろいです。' },
   ];
   el.innerHTML = pages.map(p => {
     const cols = dsColumns(p.mode);
@@ -278,7 +278,7 @@ function buildDeskSheets() {
     // As many column spaces as the page's columns take (a wide one takes two):
     // Giving has two wide columns, so on 8 its verbs wrapped underneath.
     const tracks = cols.reduce((n, c) => n + (c.wide ? 2 : 1), 0);
-    return `<div class="ds-page"><div class="ds-page-title">${p.title}<span>${p.sub}</span><span class="ds-example">e.g. ${p.ex}</span></div><div class="ds-cols" style="grid-template-columns:repeat(${tracks},1fr)">${colHtml}</div></div>`;
+    return `<div class="ds-page"><div class="ds-page-title">${p.title}<span>${p.sub}</span><span class="ds-example">${tx('ds.eg', { ex: p.ex })}</span></div><div class="ds-cols" style="grid-template-columns:repeat(${tracks},1fr)">${colHtml}</div></div>`;
   }).join('');
 }
 
@@ -322,18 +322,18 @@ function showDeskSheets() {
 // Desk-sheet / builder columns for Being.
 function dsBeingColumns(who) {
   const things = [...new Set(BEING_THINGS.flatMap(g => g.objs))].filter(o => sgW(o)).map(o => dsItem(o, beingTopicEn(o)));
-  const whoCol = { role: 'Who / what', particle: 'は', note: 'a person, a place, or a thing to describe', items: dsPick(dsWhoPool(true), ['わたし', 'ともだち', 'はは'], 6).concat(dsPick(things, ['マンチェスター'], 6)) };
-  const when = { role: 'When', particle: '–', note: 'with jobs · きょねん → でした', items: ['いま', 'きょねん', 'らいねん'].map(j => dsItem(j)).filter(Boolean) };
-  const degree = { role: 'How much', particle: '–', note: 'あまり → negative', items: Object.keys(BEING_DEGREE).filter(d => sgW(d)).map(d => ({ jp: d, ro: BEING_DEGREE[d].ro, en: d === 'とても' ? 'very' : 'not very (+ negative)' })) };
+  const whoCol = { role: tx('part.whoWhat'), particle: 'は', note: 'a person, a place, or a thing to describe', items: dsPick(dsWhoPool(true), ['わたし', 'ともだち', 'はは'], 6).concat(dsPick(things, ['マンチェスター'], 6)) };
+  const when = { role: tx('part.when'), particle: '–', note: 'with jobs · きょねん → でした', items: ['いま', 'きょねん', 'らいねん'].map(j => dsItem(j)).filter(Boolean) };
+  const degree = { role: tx('part.howMuch'), particle: '–', note: 'あまり → negative', items: Object.keys(BEING_DEGREE).filter(d => sgW(d)).map(d => ({ jp: d, ro: BEING_DEGREE[d].ro, en: d === 'とても' ? 'very' : 'not very (+ negative)' })) };
   const allAdjs = [...new Set(BEING_THINGS.flatMap(g => g.adjs).concat(BEING_PEOPLE_ADJS, BEING_ADJ_NOUN_PEOPLE, BEING_ADJ_NOUN_PLACES))].filter(a => sgW(a));
   const adjCard = a => ({ jp: a, ro: sgW(a).ro, en: beingAdjEn(a) });
   const colourNouns = BEING_COLOUR_NOUNS.filter(c => sgW(c)).map(c => ({ jp: c, ro: sgW(c).ro, en: beingAdjEn(c) }));
-  const describe = { role: 'Describing (+ noun)', particle: 'な / の', note: 'before a noun: な-words add な (しずかな まち), colour nouns add の (みどりの シャツ), い-words add nothing (おもしろい ひと)', items: dsPick(allAdjs.map(adjCard), ['しんせつ', 'にぎやか', 'おもしろい', 'ゆうめい'], 8).concat(dsPick(colourNouns, ['みどり'], 1)) };
+  const describe = { role: tx('part.describingNoun'), particle: 'な / の', note: 'before a noun: な-words add な (しずかな まち), colour nouns add の (みどりの シャツ), い-words add nothing (おもしろい ひと)', items: dsPick(allAdjs.map(adjCard), ['しんせつ', 'にぎやか', 'おもしろい', 'ゆうめい'], 8).concat(dsPick(colourNouns, ['みどり'], 1)) };
   const jobs = dsPick(beingJobs().map(j => ({ jp: j.jp, ro: j.romaji, en: beingEnWord(j) })), ['がくせい', 'いしゃ', 'かいしゃいん'], 8);
   const nations = dsPick(beingNations(), ['イギリスじん', 'にほんじん'], 4);
   const adjs = dsPick(allAdjs.map(adjCard), ['おもしろい', 'きれい', 'しずか', 'むずかしい'], 10);
   const nouns = ['ひと', 'まち', 'やま', 'かさ', 'シャツ'].filter(n => sgW(n)).map(n => dsItem(n));
-  const what = { role: 'What they are / what it\'s like', particle: '–', note: 'then です — い-words change their own ending: おもしろくないです', wide: true,
+  const what = { role: tx('part.whatTheyAre'), particle: '–', note: 'then です — い-words change their own ending: おもしろくないです', wide: true,
     groups: [{ verb: { jp: 'しごと', ro: 'shigoto', en: 'jobs' }, items: jobs }, { verb: { jp: '〜じん', ro: '~jin', en: 'nationality' }, items: nations },
       { verb: { jp: 'どんな？', ro: 'donna', en: 'describing' }, items: adjs }, { verb: { jp: 'ひと・まち…', ro: 'hito, machi…', en: 'a noun to describe' }, items: nouns }].filter(g => g.items.length) };
   const verb = { role: 'です', particle: '。/か', note: 'です and its endings · か for a question', lead: [{ jp: 'です', ro: 'desu', en: 'is / am / are' }],

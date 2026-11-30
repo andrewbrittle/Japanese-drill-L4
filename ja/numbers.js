@@ -372,7 +372,7 @@ function updateNumberTool() {
   if (raw === '') { output.innerHTML = ''; return; }
   const n = Math.floor(Number(raw));
   if (!Number.isFinite(n) || n < 0 || n > 99999) {
-    output.innerHTML = `<span class="number-tool-rd">Enter a number from 0 to 99,999</span>`;
+    output.innerHTML = `<span class="number-tool-rd">${tx('num.enter99999')}</span>`;
     return;
   }
   const kana = numToJapanese(n);
@@ -440,12 +440,12 @@ function updateCounterTool() {
   const n = Math.floor(Number(raw));
   const max = counterToolMax(specificCounterUnit);
   if (!Number.isFinite(n) || n < 1 || n > max) {
-    output.innerHTML = `<span class="number-tool-rd">Enter a number from 1 to ${max}</span>`;
+    output.innerHTML = `<span class="number-tool-rd">${tx('num.enter1to', { max })}</span>`;
     return;
   }
   const pair = counterReading(specificCounterUnit, n);
   if (!pair) {
-    output.innerHTML = `<span class="number-tool-rd">Not available for this number</span>`;
+    output.innerHTML = `<span class="number-tool-rd">${tx('num.notAvailable')}</span>`;
     return;
   }
   const [jp, romaji] = pair;
@@ -502,7 +502,7 @@ function updateMoneyConverter() {
   if (raw === '') { output.innerHTML = ''; return; }
   const n = Number(raw);
   if (!Number.isFinite(n) || n < 0) {
-    output.innerHTML = `<span class="number-tool-rd">Enter a positive number</span>`;
+    output.innerHTML = `<span class="number-tool-rd">${tx('num.enterPositive')}</span>`;
     return;
   }
   const rate = appSettings.gbpJpyRate;
@@ -557,10 +557,10 @@ function updateNumberTimeSwatches() {
 // week, month, and year sets there) rather than being computed, since these
 // are fixed vocabulary, not a pattern like minute endings.
 const TIME_UNIT_TABLE = [
-  { label: 'Day', past: ['きのう', 'kinou'], present: ['きょう', 'kyou'], future: ['あした', 'ashita'] },
-  { label: 'Week', past: ['せんしゅう', 'senshuu'], present: ['こんしゅう', 'konshuu'], future: ['らいしゅう', 'raishuu'] },
-  { label: 'Month', past: ['せんげつ', 'sengetsu'], present: ['こんげつ', 'kongetsu'], future: ['らいげつ', 'raigetsu'] },
-  { label: 'Year', past: ['きょねん', 'kyonen'], present: ['ことし', 'kotoshi'], future: ['らいねん', 'rainen'] },
+  { label: tx('num.day'), past: ['きのう', 'kinou'], present: ['きょう', 'kyou'], future: ['あした', 'ashita'] },
+  { label: tx('num.week'), past: ['せんしゅう', 'senshuu'], present: ['こんしゅう', 'konshuu'], future: ['らいしゅう', 'raishuu'] },
+  { label: tx('num.month'), past: ['せんげつ', 'sengetsu'], present: ['こんげつ', 'kongetsu'], future: ['らいげつ', 'raigetsu'] },
+  { label: tx('num.year'), past: ['きょねん', 'kyonen'], present: ['ことし', 'kotoshi'], future: ['らいねん', 'rainen'] },
 ];
 
 function showTimeUnitsReference() {
@@ -568,7 +568,7 @@ function showTimeUnitsReference() {
   // now opens from inside Time vocabulary's own selection screen (see
   // CATEGORY_REFERENCE_LINKS), so Back should return there, not the list.
   vocabRefBackTarget = 'vocab-tile-selection';
-  document.getElementById('vocab-ref-title').textContent = 'Day / week / month / year';
+  document.getElementById('vocab-ref-title').textContent = tx('ref.timeUnits');
   const list = document.getElementById('vocab-ref-list');
   list.className = '';
   list.innerHTML = '';
@@ -605,9 +605,9 @@ function showTimeUnitsReference() {
 // how the class teaches it (Andrew, 2026-10-06). しち is also correct for these;
 // しちがつ (July) and じゅうしちにち (17th) have no なな form and stay as they are.
 const COUNTER_UNITS = {
-  minutes: { label: 'Mins', items: Array.from({ length: 10 }, (_, i) => [minuteToKana(i + 1), minuteToRomaji(i + 1)]) },
+  minutes: { label: tx('num.mins'), items: Array.from({ length: 10 }, (_, i) => [minuteToKana(i + 1), minuteToRomaji(i + 1)]) },
   hours: {
-    label: 'Hours', items: [
+    label: tx('num.hours'), items: [
       ['いちじかん', 'ichijikan'], ['にじかん', 'nijikan'], ['さんじかん', 'sanjikan'],
       ['よじかん', 'yojikan'], ['ごじかん', 'gojikan'], ['ろくじかん', 'rokujikan'],
       ['ななじかん', 'nanajikan'], ['はちじかん', 'hachijikan'], ['くじかん', 'kujikan'],
@@ -615,7 +615,7 @@ const COUNTER_UNITS = {
     ]
   },
   days: {
-    label: 'Days', items: [
+    label: tx('num.days'), items: [
       ['いちにち', 'ichinichi'], ['ふつか', 'futsuka'], ['みっか', 'mikka'],
       ['よっか', 'yokka'], ['いつか', 'itsuka'], ['むいか', 'muika'],
       ['なのか', 'nanoka'], ['ようか', 'youka'], ['ここのか', 'kokonoka'],
@@ -623,7 +623,7 @@ const COUNTER_UNITS = {
     ]
   },
   weeks: {
-    label: 'Weeks', items: [
+    label: tx('num.weeks'), items: [
       ['いっしゅうかん', 'isshuukan'], ['にしゅうかん', 'nishuukan'], ['さんしゅうかん', 'sanshuukan'],
       ['よんしゅうかん', 'yonshuukan'], ['ごしゅうかん', 'goshuukan'], ['ろくしゅうかん', 'rokushuukan'],
       ['ななしゅうかん', 'nanashuukan'], ['はちしゅうかん', 'hachishuukan'], ['きゅうしゅうかん', 'kyuushuukan'],
@@ -631,7 +631,7 @@ const COUNTER_UNITS = {
     ]
   },
   months: {
-    label: 'Months', items: [
+    label: tx('num.months'), items: [
       ['いっかげつ', 'ikkagetsu'], ['にかげつ', 'nikagetsu'], ['さんかげつ', 'sankagetsu'],
       ['よんかげつ', 'yonkagetsu'], ['ごかげつ', 'gokagetsu'], ['ろっかげつ', 'rokkagetsu'],
       ['ななかげつ', 'nanakagetsu'], ['はちかげつ', 'hachikagetsu'], ['きゅうかげつ', 'kyuukagetsu'],
@@ -639,7 +639,7 @@ const COUNTER_UNITS = {
     ]
   },
   years: {
-    label: 'Years', items: [
+    label: tx('num.years'), items: [
       ['いちねん', 'ichinen'], ['にねん', 'ninen'], ['さんねん', 'sannen'],
       ['よねん', 'yonen'], ['ごねん', 'gonen'], ['ろくねん', 'rokunen'],
       ['ななねん', 'nananen'], ['はちねん', 'hachinen'], ['きゅうねん', 'kyuunen'],
@@ -656,7 +656,7 @@ function switchCounterUnit(unit) {
 }
 
 function renderCountersReference() {
-  document.getElementById('vocab-ref-title').textContent = 'Counters (1–10)';
+  document.getElementById('vocab-ref-title').textContent = tx('ref.counters');
   const list = document.getElementById('vocab-ref-list');
   list.className = 'tight-list';
   list.innerHTML = '';
@@ -702,7 +702,7 @@ function switchItemCounterUnit(unit) {
 
 function renderItemCountersReference() {
   const unit = COUNTER_ITEM_UNITS[activeItemCounterUnit];
-  document.getElementById('vocab-ref-title').textContent = `${unit.label} — ${unit.desc} (1–10)`;
+  document.getElementById('vocab-ref-title').textContent = tx('ref.counterUnit', { label: unit.label, desc: unit.desc });
   const list = document.getElementById('vocab-ref-list');
   list.className = 'tight-list';
   list.innerHTML = '';
@@ -912,7 +912,7 @@ function showMinuteReference() {
   // as showTimeUnitsReference above; also opens from Time vocabulary's own
   // selection screen now.
   vocabRefBackTarget = 'vocab-tile-selection';
-  document.getElementById('vocab-ref-title').textContent = 'Minute endings (1–10)';
+  document.getElementById('vocab-ref-title').textContent = tx('ref.minutes');
   const list = document.getElementById('vocab-ref-list');
   list.className = 'tight-list';
   list.innerHTML = '';
@@ -984,7 +984,7 @@ function showDaysOfMonthReference() {
   // Days of the month's own selection screen now (see
   // CATEGORY_REFERENCE_LINKS), so Back should land there, not the list.
   vocabRefBackTarget = 'vocab-tile-selection';
-  document.getElementById('vocab-ref-title').textContent = 'Days of the month (1st–31st)';
+  document.getElementById('vocab-ref-title').textContent = tx('ref.daysOfMonth');
   const list = document.getElementById('vocab-ref-list');
   list.className = 'tight-list';
   list.innerHTML = '';
@@ -1041,7 +1041,7 @@ function showZodiacClockReference() {
   // Animals' own selection screen now (see CATEGORY_REFERENCE_LINKS), so
   // Back should land there, not the list.
   vocabRefBackTarget = 'vocab-tile-selection';
-  document.getElementById('vocab-ref-title').textContent = '12 zodiac animals & the clock';
+  document.getElementById('vocab-ref-title').textContent = tx('ref.zodiac');
   const list = document.getElementById('vocab-ref-list');
   list.className = 'tight-list';
   list.innerHTML = '';

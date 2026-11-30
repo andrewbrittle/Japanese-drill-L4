@@ -32,7 +32,7 @@ function jaAdjExample(jp, kind) {
 }
 function jaAdjNoteHtml(q) {
   return q && q.disp === 'word' && q.adjKind
-    ? `<div class="feedback-standard-note">${q.adjKind === 'na' ? 'な' : 'い'}-adjective: ${markSmallKana(jaAdjExample(q.char, q.adjKind))}</div>`
+    ? `<div class="feedback-standard-note">${tx('q.adjKind', { k: q.adjKind === 'na' ? 'な' : 'い' })} ${markSmallKana(jaAdjExample(q.char, q.adjKind))}</div>`
     : '';
 }
 function jaBadge(q) {
@@ -62,9 +62,9 @@ function jaFeedbackExtra(q) {
     if (compoundWord) hint = ` (example: ${compoundWord})`;
   }
   const standardNote = (q.altIsStandard && q.altForm)
-    ? `<div class="feedback-standard-note">Normally shown as: ${markSmallKana(q.altForm)}</div>`
+    ? `<div class="feedback-standard-note">${tx('q.normallyShownAs', { w: markSmallKana(q.altForm) })}</div>`
     : (q.altAfterAnswer && q.altForm)
-    ? `<div class="feedback-standard-note">Also seen as: ${markSmallKana(q.altForm)}</div>`
+    ? `<div class="feedback-standard-note">${tx('q.alsoSeenAs', { w: markSmallKana(q.altForm) })}</div>`
     : '';
   return hint + standardNote + jaAdjNoteHtml(q);
 }
@@ -128,7 +128,7 @@ function renderKanaKanjiQuestion(q, ui) {
     charDisplay.style.fontFamily = SANS;
     charDisplay.style.fontSize = '56px';
     charDisplay.textContent = q.answer;
-    promptEl.textContent = 'Which character is this?';
+    promptEl.textContent = tx('q.whichCharacter');
     const poolGroups = [...new Set(deck.map(item => item.groupKey))];
     let pool = [];
     poolGroups.forEach(gk => { pool.push(...DATA[gk]); });
@@ -156,7 +156,7 @@ function renderKanaKanjiQuestion(q, ui) {
   const len = [...q.char].length;
   charDisplay.style.fontSize = len <= 2 ? '100px' : len === 3 ? '72px' : '56px';
   charDisplay.innerHTML = markSmallKana(q.char);
-  promptEl.textContent = isKanjiLike ? 'What does this kanji mean?' : 'What is this character?';
+  promptEl.textContent = isKanjiLike ? tx('q.whatKanjiMeans') : tx('page.what-is-this-character');
   const showHiragana = !isKanjiLike && showHiraganaOnKatakana && q.groupKey && q.groupKey.startsWith('katakana-');
   const opts = shuffle(q.options);
   opts.forEach((o, idx) => {
@@ -240,7 +240,7 @@ registerJaType({
     const main = vocabReversed
       ? `<div class="say-answer jp-font">${markSmallKana(q.char)}</div>`
       : `<div class="say-answer">${escapeHtmlText(q.answerEn)}</div>`;
-    const alt = q.altForm ? `<div class="feedback-standard-note">${q.altIsStandard ? 'Normally written' : 'Also seen as'}: ${markSmallKana(q.altForm)}</div>` : '';
+    const alt = q.altForm ? `<div class="feedback-standard-note">${q.altIsStandard ? tx('q.normallyWritten', { w: markSmallKana(q.altForm) }) : tx('q.alsoSeenAs', { w: markSmallKana(q.altForm) })}</div>` : '';
     const opp = q.opp ? `<div class="feedback-standard-note">${escapeHtmlText(oppositeNote(q))}</div>` : '';
     return main + `<div class="card-reading">${escapeHtmlText(q.answerRomaji)}</div>` + alt + jaAdjNoteHtml(q) + opp;
   },
@@ -268,10 +268,10 @@ registerJaType({
       const len = promptText.length;
       charDisplay.style.fontSize = len <= 8 ? '56px' : len <= 16 ? '40px' : '30px';
       charDisplay.textContent = promptText;
-      promptEl.textContent = typeAnswerMode ? 'Type this in Japanese' : 'Which word matches this meaning?';
+      promptEl.textContent = typeAnswerMode ? tx('drill.typeThis') : tx('q.whichWordMatches');
       q.answer = q.char;
       if (typeAnswerMode) {
-        renderTypeAnswerInput(container, 'type it in Japanese…', raw => chooseTypedJapanese(raw, q), true);
+        renderTypeAnswerInput(container, tx('q.typeItInJapanese'), raw => chooseTypedJapanese(raw, q), true);
         return;
       }
       // The line under each option must not be the prompt's own field, or
@@ -286,14 +286,14 @@ registerJaType({
     const len = [...q.char].length;
     charDisplay.style.fontSize = len <= 4 ? '72px' : len <= 6 ? '56px' : '40px';
     charDisplay.innerHTML = markSmallKana(q.char);
-    promptEl.textContent = drillByMeaning ? 'What does this word mean?' : 'How do you read this word?';
-    if (listenMode && soundAllowed()) renderListenPrompt(q, charDisplay, typeAnswerMode ? 'Type what you hear (romaji)' : (drillByMeaning ? 'What does the word you hear mean?' : 'Which word did you hear?'));
+    promptEl.textContent = drillByMeaning ? tx('q.whatWordMeans') : tx('q.howReadWord');
+    if (listenMode && soundAllowed()) renderListenPrompt(q, charDisplay, typeAnswerMode ? tx('q.typeWhatYouHearRomaji') : (drillByMeaning ? tx('drill.whatDoesItMeanHeard') : tx('sounds.whichHeard')));
     const topField = drillByMeaning ? 'en' : 'rd';
     const bottomField = drillByMeaning ? 'rd' : 'en';
     q.answer = drillByMeaning ? q.answerEn : q.answerRomaji;
     if (typeAnswerMode) {
       // Typing rules out drill by meaning, so this always asks for the reading.
-      renderTypeAnswerInput(container, 'type the romaji…', raw => chooseTyped(raw, q.answer, q.char), false);
+      renderTypeAnswerInput(container, tx('q.typeTheRomaji'), raw => chooseTyped(raw, q.answer, q.char), false);
       return;
     }
     jaOptions(container, q.options, q,
@@ -313,7 +313,7 @@ registerJaType({
     charDisplay.style.fontFamily = SANS;
     charDisplay.style.fontSize = '72px';
     charDisplay.textContent = q.char;
-    promptEl.textContent = 'How do you read this number in Japanese?';
+    promptEl.textContent = tx('q.readNumber');
     jaOptions(container, q.options, q,
       (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-jp">${markSmallKana(o.en)}</span><span class="opt-rd">${numReadingToRomaji(o.en)}</span>`,
       o => o.en);
@@ -327,7 +327,7 @@ registerJaType({
     const len = q.char.length;
     charDisplay.style.fontSize = len <= 8 ? '56px' : len <= 13 ? '40px' : '36px';
     charDisplay.textContent = q.char;
-    promptEl.textContent = 'How do you say this time in Japanese?';
+    promptEl.textContent = tx('q.sayTime');
     jaOptions(container, q.options, q,
       (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-jp">${markSmallKana(o.jp)}</span><span class="opt-rd">${o.rd}</span>`,
       o => o.en);
@@ -346,7 +346,7 @@ registerJaType({
     const len = q.char.length;
     charDisplay.style.fontSize = len <= 8 ? '56px' : len <= 14 ? '44px' : '34px';
     charDisplay.textContent = q.char;
-    promptEl.textContent = 'What is this counter counting, and how many?';
+    promptEl.textContent = tx('q.counterWhat');
     jaOptions(container, q.options, q,
       (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${o.en}</span>`,
       o => o.en);
@@ -406,7 +406,7 @@ function jaBeforeQuestion(q, ui) {
   const altEl = document.getElementById('q-alt-form');
   if (altEl) {
     if (q.altForm && !q.altIsStandard && !q.altAfterAnswer && !reversedWordItem) {
-      altEl.innerHTML = 'also written: ' + markSmallKana(q.altForm);
+      altEl.innerHTML = tx('q.alsoWritten', { w: markSmallKana(q.altForm) });
       altEl.style.display = 'block';
     } else {
       altEl.style.display = 'none';
@@ -424,8 +424,8 @@ function jaBeforeQuestion(q, ui) {
     const hasKanji = eligible && KANJI_CHAR_RE.test(q.char);
     romajiBtn.disabled = hasKanji && !q.kanjiReading && !q.kanjiReadingBlocked;
     romajiBtn.title = romajiBtn.disabled
-      ? 'Reading breakdown not available yet for this word'
-      : (hasKanji && !q.kanjiReading ? 'Show reading breakdown (or why it\'s not available)' : 'Show romaji');
+      ? tx('q.noBreakdown')
+      : (hasKanji && !q.kanjiReading ? tx('q.showBreakdown') : tx('sb.showRomaji'));
   }
   const romajiReveal = document.getElementById('q-romaji-reveal');
   if (romajiReveal) {
@@ -444,7 +444,7 @@ function jaBeforeQuestion(q, ui) {
   const reminderEl = document.getElementById('q-counter-quiz-reminder');
   if (reminderEl) {
     if (q.disp === 'counter' && q.quizCounters) {
-      reminderEl.innerHTML = '<span class="cq-testing">Testing:</span> ' + q.quizCounters.map(k => {
+      reminderEl.innerHTML = '<span class="cq-testing">' + tx('q.testing') + '</span> ' + q.quizCounters.map(k => {
         const unit = COUNTER_ITEM_UNITS[k];
         const desc = unit.desc.replace(/\s*\(general\)$/, '');
         return '<span class="cq-chip">' + markSmallKana(unit.label + ' ' + desc) + '</span>';
