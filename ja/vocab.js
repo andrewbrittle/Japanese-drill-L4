@@ -1302,7 +1302,7 @@ window.JP_DRILL_VOCAB = {
     label: 'Adjectives',
     chars: 'おおきい きれい しずか…',
     tagQuery: ['L4','adjectives-l4'],
-    pairOpposites: true,   // opposite pairs side by side (core: pairOpposites)
+    rows: 'opposites',   // one row per pair of opposites (core: ROWS)
     items: [
       {jp:'ハンサム', romaji:'hansamu', en:'handsome', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-1'], dateAdded:'2026-11-04'},
       {jp:'しずか', romaji:'shizuka', en:'quiet', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-1'], altForm:'静か', altIsStandard:true, dateAdded:'2026-11-04', opp:'にぎやか'},
@@ -3142,7 +3142,7 @@ window.JP_DRILL_GROUPS = {
     tagQuery: { any: ['verbs-l2', 'verbs-l3', 'verbs-l4'] },
   },
   'theme-adjectives': {
-    pairOpposites: true,   // opposite pairs side by side (core: pairOpposites)
+    rows: 'opposites',   // one row per pair of opposites (core: ROWS)
     show: 'groups',
     label: 'Adjectives',
     chars: 'おおきい げんき あかい…',
