@@ -1435,7 +1435,7 @@ window.JP_DRILL_VOCAB = {
       {jp:'こんど', romaji:'kondo', en:'next time', tags:['L4','general-l4','taught','l4-4'], altForm:'今度', altIsStandard:true, dateAdded:'2026-12-01'},
       {jp:'じゃあ また こんど', romaji:'jaa mata kondo', en:'another time, then', tags:['L4','general-l4','taught','l4-4','phrases-l4'], dateAdded:'2026-12-01'},
       {jp:'ベジタリアン', romaji:'bejitarian', en:'vegetarian', tags:['L4','general-l4','taught','l4-4'], dateAdded:'2026-12-01'},
-      {jp:'わすれます', romaji:'wasuremasu', en:'to forget', tags:['L4','general-l4','taught','l4-4'], altForm:'忘れます', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'わすれます', romaji:'wasuremasu', en:'to forget', tags:['L4','general-l4','verbs-l4','taught','l4-4'], altForm:'忘れます', altIsStandard:true, dateAdded:'2026-12-01'},
       {jp:'てんきよほう', romaji:'tenki yohou', en:'weather forecast', tags:['L4','general-l4','taught','l4-4'], altForm:'天気予報', altIsStandard:true, dateAdded:'2026-12-01'},
       {jp:'チケット', romaji:'chiketto', en:'ticket', tags:['L4','general-l4','taught','l4-4'], dateAdded:'2026-12-01'},
       {jp:'イベント', romaji:'ibento', en:'event', tags:['L4','general-l4','taught','l4-4'], dateAdded:'2026-12-01'},

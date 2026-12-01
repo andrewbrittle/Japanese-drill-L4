@@ -37,13 +37,13 @@ function jaAdjNoteHtml(q) {
 }
 function jaBadge(q) {
   if (q.disp === 'word' && q.adjKind) return q.adjKind === 'na' ? 'な-adjective' : 'い-adjective';
-  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : (BADGE_LABELS[q.groupKey] || q.groupKey);
+  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
 }
 function jaBadgeClass(q) {
   if (q.disp === 'diacritic') return 'diacritic';
   if (q.disp === 'kanji') return 'kanji';
   if (q.disp === 'survival') return 'survival';
-  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon') return 'kanji';
+  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp') return 'kanji';
   return 'base';
 }
 
@@ -367,6 +367,16 @@ registerJaType({
 });
 // After answering, the word is shown with its reading and meaning (tap to
 // hear it again).
+// Adjective opposites (ja/forms.js): after answering, every choice shows
+// its meaning, and the word itself is named in the feedback.
+registerJaType({
+  id: 'adjopp', scoreKey: q => q.scoreKey,
+  speechText: q => q.char,
+  render: (q, ui) => renderAdjOppQuestion(q, ui.charDisplay, ui.container),
+  reveal: () => document.querySelectorAll('.opt .adjopp-en').forEach(s => { s.style.display = ''; }),
+  feedbackExtra: q => ` — ${markSmallKana(q.char)} = ${q.meaning}`,
+  answerHtml: (q, a) => a === ADJ_OPP_NONE ? tx('opp.none') : markSmallKana(a),
+});
 registerJaType({
   id: 'sokuon', scoreKey: q => q.scoreKey,
   render: (q, ui) => renderSokuonQuestion(q, ui.charDisplay, ui.container),

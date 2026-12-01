@@ -648,6 +648,90 @@ function startAdjFormDrill() {
   renderQuestion();
 }
 
+// --- Dice page drill: Adjective opposites (1 Dec 2026, Andrew: "the test
+// is to identify the opposite or if there isn't one to identify that it
+// doesn't have one ... it's just mean and that's what I want"). An
+// adjective in kana; four choices in kana with no meanings: its opposite
+// (one of them, if it has two - たかい: やすい or ひくい), "No clear
+// opposite" (always there, always last - right for a word the app hasn't
+// paired), and other adjectives, paired ones more often so elimination
+// doesn't work. After answering, every choice shows its meaning.
+// Opposites: each word's opp (both ways), plus ADJ_OPP_EXTRA.
+const ADJ_OPP_EXTRA = [['さむい', 'あつい']];
+const ADJ_OPP_NONE = '(none)';
+function adjOppPool() {
+  const by = new Map();
+  Object.values(VOCAB).forEach(cat => (cat.items || []).forEach(i => {
+    const t = i.tags || [];
+    if (!t.includes('adjectives') || !(t.includes('taught') || t.includes('extra'))) return;
+    const e = by.get(i.jp) || { jp: i.jp, romaji: i.romaji, ens: [], opps: new Set() };
+    if (!e.ens.includes(i.en)) e.ens.push(i.en);
+    if (i.opp) e.opps.add(i.opp);
+    by.set(i.jp, e);
+  }));
+  ADJ_OPP_EXTRA.forEach(([a, b]) => { if (by.has(a)) by.get(a).opps.add(b); if (by.has(b)) by.get(b).opps.add(a); });
+  by.forEach(e => [...e.opps].forEach(o => { if (by.has(o)) by.get(o).opps.add(e.jp); else e.opps.delete(o); }));
+  return by;
+}
+
+function adjOppScoreItems() {
+  return [...adjOppPool().keys()].map(jp => ({ jp: 'adjopp:' + jp, en: 'opposite', w: jp }));
+}
+
+function buildAdjOppDeck() {
+  const pool = adjOppPool(), words = [...pool.keys()];
+  const picks = weightedSampleWithoutReplacement(adjOppScoreItems(), 20,
+    it => selectionWeight(decayedScore(kanaScores[it.jp + '|' + it.en])));
+  return picks.map(({ w }) => {
+    const e = pool.get(w), opps = [...e.opps];
+    const answer = opps.length ? opps[Math.floor(Math.random() * opps.length)] : ADJ_OPP_NONE;
+    // Wrong choices: never the word or any opposite of it; paired words
+    // twice as likely (they're the ones that look like an answer).
+    const cands = words.filter(x => x !== w && !e.opps.has(x));
+    const weighted = cands.flatMap(x => pool.get(x).opps.size ? [x, x] : [x]);
+    const wrongs = [];
+    while (wrongs.length < (opps.length ? 2 : 3) && weighted.length) {
+      const x = weighted[Math.floor(Math.random() * weighted.length)];
+      if (!wrongs.includes(x)) wrongs.push(x);
+      for (let k = weighted.length - 1; k >= 0; k--) if (weighted[k] === x) weighted.splice(k, 1);
+    }
+    const choices = shuffle((answer === ADJ_OPP_NONE ? [] : [answer]).concat(wrongs))
+      .map(x => ({ value: x, en: pool.get(x).ens.join(' / ') }))
+      .concat([{ value: ADJ_OPP_NONE, en: '' }]);
+    return {
+      disp: 'adjopp', groupKey: 'adj-opp', char: w, answer, options: choices,
+      scoreKey: 'adjopp:' + w + '|opposite', romaji: e.romaji, meaning: e.ens.join(' / '),
+    };
+  });
+}
+
+function renderAdjOppQuestion(q, charDisplay, container) {
+  charDisplay.style.fontFamily = "'BIZ UDPGothic', sans-serif";
+  charDisplay.style.fontSize = [...q.char].length <= 5 ? '56px' : '44px';
+  charDisplay.innerHTML = markSmallKana(q.char);
+  document.getElementById('q-prompt').textContent = tx('opp.prompt');
+  q.options.forEach((o, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = o.value === ADJ_OPP_NONE
+      ? `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${tx('opp.none')}</span>`
+      : `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.value)}px">${markSmallKana(o.value)}</span><span class="opt-en adjopp-en" style="display:none">(${o.en})</span>`;
+    btn.dataset.value = o.value;
+    btn.onclick = () => choose(btn, o.value, q.answer, q.char);
+    container.appendChild(btn);
+  });
+}
+
+function startAdjOppDrill() {
+  if (adjOppPool().size < 5) return;
+  lastSettingsScreen = 'match-settings';
+  lastDeckBuilder = () => buildAdjOppDeck();
+  deck = lastDeckBuilder();
+  current = 0; score = 0; wrong = 0; hints = 0; answered = false; missed = []; missedItems = [];
+  showScreen('drill');
+  renderQuestion();
+}
+
 // Engine-produced particles that are blanked (へ is offered but the engine
 // always writes に, so へ is only ever an accepted alternative).
 const PARTICLE_BLANKABLE = ['は', 'を', 'に', 'で', 'と', 'の'];

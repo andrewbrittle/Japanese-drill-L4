@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-01d-L4',
+  latestChangelog: '2026-12-01e-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -60,6 +60,7 @@ window.APP = {
       tourist: { items: () => scanVocabByTag('tourist'), swatch: 'random-tourist-swatch', card: 'random-tourist-card', shown: () => !!appSettings.showTourist, start: () => startRandomForLevel('tourist') },
       verbforms: { items: () => verbFormScoreItems(), swatch: 'random-verbforms-swatch', start: () => startVerbFormDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card'] },
       adjforms: { items: () => adjFormScoreItems(), swatch: 'random-adjforms-swatch', start: () => startAdjFormDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card'] },
+      adjopps: { items: () => adjOppScoreItems(), swatch: 'random-adjopps-swatch', start: () => startAdjOppDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       particles: { items: () => particleScoreItems(), swatch: 'random-particles-swatch', start: () => startParticleDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       sokuon: { items: () => sokuonScoreItems(), swatch: 'random-sokuon-swatch', start: () => startSokuonDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
     }),
@@ -186,6 +187,7 @@ window.APP = {
       ...[1, 2, 3, 4].map(n => ({ id: 'L' + n, label: tx('pa.levelWords', { n }), keys: level(n) })),
       { id: 'verbforms', label: tx('page.verb-forms'), prefix: 'verbform:' },
       { id: 'adjforms', label: tx('page.adjective-forms'), prefix: 'adjform:' },
+      { id: 'adjopps', label: tx('page.adjective-opposites'), prefix: 'adjopp:' },
       { id: 'particles', label: tx('page.particles'), prefix: 'particle|' },
       { id: 'build', label: tx('pa.build'), builder: 'build' },
       { id: 'read', label: tx('pa.read'), builder: 'read' },
