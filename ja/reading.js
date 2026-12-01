@@ -342,7 +342,7 @@ function dsBeingColumns(who) {
   const whoCol = { role: tx('part.whoWhat'), particle: 'は', note: 'a person, a place, or a thing to describe', items: dsPick(dsWhoPool(true), ['わたし', 'ともだち', 'はは'], 6).concat(dsPick(things, ['マンチェスター'], 6)) };
   const when = { role: tx('part.when'), particle: '–', note: 'with jobs · きょねん → でした', items: ['いま', 'きょねん', 'らいねん'].map(j => dsItem(j)).filter(Boolean) };
   const degree = { role: tx('part.howMuch'), particle: '–', note: 'あまり → negative', items: Object.keys(BEING_DEGREE).filter(d => sgW(d)).map(d => ({ jp: d, ro: BEING_DEGREE[d].ro, en: d === 'とても' ? 'very' : 'not very (+ negative)' })) };
-  const allAdjs = [...new Set(BEING_THINGS.flatMap(g => g.adjs).concat(BEING_PEOPLE_ADJS, BEING_ADJ_NOUN_PEOPLE, BEING_ADJ_NOUN_PLACES))].filter(a => sgW(a));
+  const allAdjs = [...new Set(BEING_THINGS.flatMap(g => g.adjs).concat(BEING_PEOPLE_ADJS, BEING_FEELINGS, BEING_ADJ_NOUN_PEOPLE, BEING_ADJ_NOUN_PLACES))].filter(a => sgW(a));
   const adjCard = a => ({ jp: a, ro: sgW(a).ro, en: beingAdjEn(a) });
   const colourNouns = BEING_COLOUR_NOUNS.filter(c => sgW(c)).map(c => ({ jp: c, ro: sgW(c).ro, en: beingAdjEn(c) }));
   const describe = { role: tx('part.describingNoun'), particle: 'な / の', note: 'before a noun: な-words add な (しずかな まち), colour nouns add の (みどりの シャツ), い-words add nothing (おもしろい ひと)', items: dsPick(allAdjs.map(adjCard), ['しんせつ', 'にぎやか', 'おもしろい', 'ゆうめい'], 8).concat(dsPick(colourNouns, ['みどり'], 1)) };

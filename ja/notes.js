@@ -184,6 +184,7 @@ function renderBuildPage() {
   // ways to practise - the builder (free) and the challenge (tested), with
   // the challenge's part scores under it.
   card('Sentences to read', null, showReadSentence, 'A sentence or short exchange like the daily card\'s — another at a tap, romaji and English optional');
+  card(tx('ri.title'), null, showReadIt, tx('ri.cardSub'));
   [4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).filter(e => e.top).forEach(e =>
     card(e.label, lvl, e.card ? () => showGrammarCard(e.card) : () => { const fn = window[e.fn]; if (typeof fn === 'function') fn(); })));
   card('Desk sheets', null, showDeskSheets, 'Printable word lists for putting sentences together yourself');

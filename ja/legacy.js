@@ -656,6 +656,11 @@ const SCORE_KEY_RENAMES = [
   // L4 Lesson 4 (1 Dec 2026): もう いっぱい was in twice (Lessons 1 and 3);
   // the Lesson 3 copy is gone, its score carried to the one kept.
   ['もう いっぱい|another cup, one more (drink)', 'もう いっぱい|another cup / glass'],
+  // 1 Dec 2026 evening: よこ and ちかく were in twice (11 Oct and 29 Nov);
+  // the later copies are gone. となり is a Lesson 4 word now.
+  ['よこ|beside, at the side of (〜のよこ)', 'よこ|beside (〜のよこ)'],
+  ['ちかく|near, nearby (〜のちかく)', 'ちかく|near / nearby (〜のちかく)'],
+  ['となり|next to / neighboring', 'となり|next to (〜のとなり)'],
 ];
 SCORE_KEY_RENAMES.forEach(([oldKey, newKey]) => {
   if (oldKey in kanaScores && !(newKey in kanaScores)) {

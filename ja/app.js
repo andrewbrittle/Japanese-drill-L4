@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-01b-L4',
+  latestChangelog: '2026-12-01d-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -39,6 +39,7 @@ window.APP = {
     'counter-quiz-selection': { home: 'numbers', onShow: () => buildCounterQuizSelectionList() },
     'desk-sheets': { home: 'build' },
     'read-sentence': { home: 'build' },
+    'read-it': { home: 'build' },
     'study-guide': { home: 'grammar' },
     progress: { home: 'settings', onShow: () => renderProgress() },
     // Settings' own pages (30 Nov 2026).
@@ -165,6 +166,7 @@ window.APP = {
     { key: 'kanjiStrokes.confidence.v1', merge: 'lastSeen' },
     { key: 'kanjiStrokes.scores.v1', merge: 'log' },
     { key: 'kanjiStrokes.v2.settings', merge: 'keep' },
+    { key: 'jpL4ReadIt', merge: 'log' }, // Read it's record (ja/readit.js)
   ],
   // Progress over time (core/progress.js) - a trial from 29 Nov 2026. Kana,
   // the kanji seen in class (and all 500 cards), each level's words, the

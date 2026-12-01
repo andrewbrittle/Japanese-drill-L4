@@ -1330,6 +1330,8 @@ window.JP_DRILL_VOCAB = {
       {jp:'だいすき', romaji:'daisuki', en:'love(s), really like(s)', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-4','likes-l4'], altForm:'大好き', altIsStandard:true, dateAdded:'2026-12-01', opp:'だいきらい'},
       {jp:'きらい', romaji:'kirai', en:'disliked, dislike(s)', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-4','likes-l4'], altForm:'嫌い', altIsStandard:true, dateAdded:'2026-12-01', opp:'すき'},
       {jp:'だいきらい', romaji:'daikirai', en:'hate(s), really dislike(s)', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-4','likes-l4'], altForm:'大嫌い', altIsStandard:true, dateAdded:'2026-12-01', opp:'だいすき'},
+      // Lesson 4 evening (1 Dec 2026): かなしい came up in class; うれしい is its pair ('extra').
+      {jp:'かなしい', romaji:'kanashii', en:'sad', tags:['L4','adjectives-l4','adjectives','taught','l4-4'], altForm:'悲しい', altIsStandard:true, dateAdded:'2026-12-01', opp:'うれしい'},
     ],
   },
   // COLOURS, the whole set (13 Nov 2026, Andrew, after L4 Lesson 1): every
@@ -1417,6 +1419,7 @@ window.JP_DRILL_VOCAB = {
       {jp:'まずい', romaji:'mazui', en:'tastes bad, awful (food)', tags:['L4','adjectives-l4','adjectives','extra','opposites'], opp:'おいしい', dateAdded:'2026-11-29'},
       {jp:'あつい', romaji:'atsui', en:'hot (to the touch)', tags:['L4','adjectives-l4','adjectives','extra','opposites'], altForm:'熱い', altIsStandard:true, opp:'つめたい', note:'Same sound as あつい (weather), a different kanji: 熱い for things, 暑い for weather.', dateAdded:'2026-11-29'},
       {jp:'かんたん', romaji:'kantan', en:'simple, easy', tags:['L4','adjectives-l4','adjectives','extra','opposites','adj-na'], altForm:'簡単', altIsStandard:true, opp:'むずかしい', dateAdded:'2026-11-29'},
+      {jp:'うれしい', romaji:'ureshii', en:'happy, glad (about something)', tags:['L4','adjectives-l4','adjectives','extra','opposites'], altForm:'嬉しい', altIsStandard:true, opp:'かなしい', dateAdded:'2026-12-01'},
       {jp:'りょう', romaji:'ryou', en:'dormitory, company housing', tags:['L4','general-l4','taught','l4-3'], altForm:'寮', altIsStandard:true, dateAdded:'2026-11-24'},
       {jp:'ロボット', romaji:'robotto', en:'robot', tags:['L4','general-l4','taught','l4-3'], dateAdded:'2026-11-24'},
       {jp:'ケース', romaji:'keesu', en:'case (a phone case)', tags:['L4','general-l4','taught','l4-3'], dateAdded:'2026-11-24'},
@@ -1466,6 +1469,8 @@ window.JP_DRILL_VOCAB = {
       {jp:'すもう', romaji:'sumou', en:'sumo', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'相撲', altIsStandard:true, dateAdded:'2026-12-01'},
       {jp:'プラネタリウム', romaji:'puranetariumu', en:'planetarium', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
       {jp:'ファッションショー', romaji:'fasshon shoo', en:'fashion show', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      // ねこアレルギー: the class said ねこの アレルギー is fine too.
+      {jp:'ねこアレルギー', romaji:'neko arerugii', en:'cat allergy (ねこの アレルギー is fine too)', tags:['L4','general-l4','taught','l4-4'], altForm:'猫アレルギー', altIsStandard:true, dateAdded:'2026-12-01'},
     ],
   },
   // LIKES AND DISLIKES and PHRASES (1 Dec 2026, Andrew): out of General
@@ -1816,10 +1821,8 @@ window.JP_DRILL_VOCAB = {
       {jp:'そと', romaji:'soto', en:'outside (〜のそと)', tags:['directions','te-around','untaught','curated','tourist'], altForm:'外', altIsStandard:true, source: {location: 'Curated - added as a useful word (no specific sighting logged)'}, dateAdded:'2026-10-11'},
       {jp:'よこ', romaji:'yoko', en:'beside (〜のよこ)', tags:['directions','te-around','untaught','curated','tourist'], altForm:'横', altIsStandard:true, source: {location: 'Curated - added as a useful word (no specific sighting logged)'}, dateAdded:'2026-10-11'},
       {jp:'あいだ', romaji:'aida', en:'between (AとBのあいだ)', tags:['directions','te-around','untaught','curated','tourist'], altForm:'間', altIsStandard:true, source: {location: 'Curated - added as a useful word (no specific sighting logged)'}, dateAdded:'2026-10-11'},
-      {jp:'よこ', romaji:'yoko', en:'beside, at the side of (〜のよこ)', tags:['directions','untaught','curated','te-around','tourist'], altForm:'横', altIsStandard:true, source: {location: 'Curated - added as a useful word (29 Nov 2026, to round out the position words)'}, dateAdded:'2026-11-29'},
-      {jp:'ちかく', romaji:'chikaku', en:'near, nearby (〜のちかく)', tags:['directions','untaught','curated','te-around','tourist'], altForm:'近く', altIsStandard:true, source: {location: 'Curated - added as a useful word (29 Nov 2026, to round out the position words)'}, dateAdded:'2026-11-29'},
       {jp:'まっすぐ', romaji:'massugu', en:'straight on, straight ahead', tags:['directions','untaught','curated','te-around','tourist'], source: {location: 'Curated - added as a useful word (29 Nov 2026, to round out the position words)'}, dateAdded:'2026-11-29'},
-      {jp:'ちかく', romaji:'chikaku', en:'near / nearby (〜のちかく)', tags:['directions','te-around','untaught','curated','tourist'], altForm:'近く', altIsStandard:true, source: {location: 'Curated - added as a useful word (no specific sighting logged)'}, dateAdded:'2026-10-11'},
+      {jp:'ちかく', romaji:'chikaku', en:'near / nearby (〜のちかく)', tags:['directions','te-around','taught','curated','tourist','L4','general-l4','l4-4'], altForm:'近く', altIsStandard:true, source: {location: 'Curated - added as a useful word (no specific sighting logged)'}, dateAdded:'2026-10-11'},
       {jp:'むこう', romaji:'mukou', en:'over there / the other side', tags:['directions','te-around','untaught','curated','tourist'], altForm:'向こう', altIsStandard:true, source: {location: 'Curated - added as a useful word (no specific sighting logged)'}, dateAdded:'2026-10-11'},
       {jp:'むかい', romaji:'mukai', en:'opposite / across from (〜のむかい)', tags:['directions','te-around','untaught','curated','tourist'], altForm:'向かい', altIsStandard:true, source: {location: 'Curated - added as a useful word (no specific sighting logged)'}, dateAdded:'2026-10-11'},
       {jp:'はんたいがわ', romaji:'hantaigawa', en:'the other side', tags:['directions','te-around','untaught','curated','tourist'], altForm:'反対側', altIsStandard:true, source: {location: 'Curated - added as a useful word (no specific sighting logged)'}, dateAdded:'2026-10-11'},
@@ -2431,7 +2434,7 @@ window.JP_DRILL_VOCAB = {
       {jp:'選べる', romaji:'eraberu', en:'can choose', tags:['service-ops','untaught','encountered'], source:{location:'Yayoiken, Sapporo', date:'2026-08-12', file:'PXL_20260812_105641436.jpg'}, dateAdded:'2026-08-14', kanjiReading: [{char:'選',reading:'era'}]},
       {jp:'クーポン', romaji:'kuupon', en:'coupon', tags:['service-ops','untaught','encountered'], source:{location:'Yayoiken, Sapporo', date:'2026-08-12', file:'PXL_20260812_105641436.jpg'}, dateAdded:'2026-08-14'},
       {jp:'ダウンロード', romaji:'daunroodo', en:'download', tags:['service-ops','untaught','encountered'], source:{location:'Yayoiken, Sapporo', date:'2026-08-12', file:'PXL_20260812_105641436.jpg'}, dateAdded:'2026-08-14'},
-      {jp:'となり', romaji:'tonari', en:'next to / neighboring', tags:['service-ops','untaught','encountered','te-around','tourist'], source:{location:'JR Inn Sapporo (Cafe de Crie)', date:'2026-08-13', file:'PXL_20260812_234344125.jpg'}, dateAdded:'2026-08-14'},
+      {jp:'となり', romaji:'tonari', en:'next to (〜のとなり)', tags:['service-ops','taught','encountered','te-around','tourist','L4','general-l4','l4-4'], source:{location:'JR Inn Sapporo (Cafe de Crie)', date:'2026-08-13', file:'PXL_20260812_234344125.jpg'}, dateAdded:'2026-08-14'},
       {jp:'レジ', romaji:'reji', en:'cash register', tags:['service-ops','untaught','encountered'], source:{location:'JR Inn Sapporo (Cafe de Crie)', date:'2026-08-13', file:'PXL_20260812_234344125.jpg'}, dateAdded:'2026-08-14'},
       {jp:'どうぞ', romaji:'douzo', en:'please / go ahead', tags:['service-ops','taught','encountered','genki','genki-1-2','L3','phrases-l3','l3-3'], source:{location:'JR Inn Sapporo (Cafe de Crie)', date:'2026-08-13', file:'PXL_20260812_234344125.jpg'}, dateAdded:'2026-08-14'},
       {jp:'四連休', romaji:'yon renkyuu', en:'four-day consecutive holiday', tags:['service-ops','untaught','encountered'], source:{location:'Shinsekai, Osaka', date:'2026-08-17', file:'PXL_20260817_044520696.jpg'}, dateAdded:'2026-08-17', kanjiReading: [{char:'四',reading:'yon'},{char:'連',reading:'ren'},{char:'休',reading:'kyuu'}]},

@@ -1135,6 +1135,29 @@ function sgVisitQA() {
   return opts.length ? sgPick(opts) : null;
 }
 
+// Where is it? (1 Dec 2026, Lesson 4 evening): となり / ちかく.
+// "ぎんこう は どこ です か。" - "えき の となり です。"
+const NEAR_PLACES = { ぎんこう: 'bank', えき: 'station', コンビニ: 'convenience store', デパート: 'department store', びょういん: 'hospital',
+  としょかん: 'library', こうえん: 'park', ゆうびんきょく: 'post office', レストラン: 'restaurant', がっこう: 'school', スーパー: 'supermarket', カフェ: 'café' };
+const NEAR_WORDS = { となり: ['next to', 'tonari'], ちかく: ['near', 'chikaku'] };
+function sgNearQA() {
+  const places = Object.keys(NEAR_PLACES).filter(p => sgW(p));
+  const words = Object.keys(NEAR_WORDS).filter(w => sgW(w));
+  if (places.length < 2 || !words.length) return null;
+  const [x, y] = shuffle([...places]).slice(0, 2), w = sgPick(words), [wEn, wRo] = NEAR_WORDS[w];
+  const near = { jp: w, ro: wRo };
+  if (sgChance(0.35)) {
+    const st = sgJoin([sgSeg(x, 'は', 'wa'), sgSeg(y, 'の', 'no'), near, { jp: 'です', ro: 'desu' }]);
+    st.en = `The ${NEAR_PLACES[x]} is ${wEn} the ${NEAR_PLACES[y]}.`;
+    return [st];
+  }
+  const q = sgJoin([sgSeg(x, 'は', 'wa'), { jp: 'どこ です', ro: 'doko desu' }], null, true);
+  q.en = `Where is the ${NEAR_PLACES[x]}?`;
+  const a = sgJoin([sgSeg(y, 'の', 'no'), near, { jp: 'です', ro: 'desu' }]);
+  a.en = `It's ${wEn} the ${NEAR_PLACES[y]}.`;
+  return [q, a];
+}
+
 function sgQA() {
   const kind = sgPick(['what', 'what', 'where', 'where', 'who', 'who', 'when', 'freq', 'freq', 'whattime']);
   const tense = sgPick(['fut', 'past', 'hab']);
@@ -1461,6 +1484,10 @@ const BEING_THINGS = [
 
 const BEING_PEOPLE_ADJS = ['おもしろい', 'かっこいい', 'きれい', 'すてき', 'かわいい', 'すごい', 'しんせつ', 'げんき', 'ひま', 'いそがしい', 'ハンサム', 'ゆうめい'];
 
+// Feelings (1 Dec 2026, Lesson 4 evening): only about yourself - Japanese
+// doesn't say someone else かなしい / うれしい straight out.
+const BEING_FEELINGS = ['かなしい', 'うれしい'];
+
 // Describing a person: words whose first English meaning is the wrong one here.
 const BEING_PEOPLE_EN = { やさしい: 'kind', いそがしい: 'busy', げんき: 'well' };
 
@@ -1613,7 +1640,8 @@ function beingPick(opts = {}) {
   } else {
     subj = sgSubject({ noTeacher: true });
     if (kind === 'adj') {
-      const a = sgPick(BEING_PEOPLE_ADJS.filter(a => sgW(a) && !(opts.needTime && !isNaAdj(a))));
+      const feel = subj.me && !opts.needTime ? BEING_FEELINGS.filter(a => sgW(a)) : [];
+      const a = feel.length && sgChance(0.3) ? sgPick(feel) : sgPick(BEING_PEOPLE_ADJS.filter(a => sgW(a) && !(opts.needTime && !isNaAdj(a))));
       if (!a) return null;
       comp = { jp: a, ro: sgW(a).ro, en: beingAdjEn(a, true) };
     } else if (kind === 'job') {
@@ -1707,7 +1735,7 @@ function sgGenerate() {
     [sgDonnaQA, 1.5], [sgWhereDeQA, 1.5], [sgWhatAtQA, 1.5], [sgInviteQA, 1.5], [sgMeetPlanQA, 1], [sgGiftQA, 0.75],
     [sgGiveSentence, 2], [sgGiveQA, 1], [sgMouQA, 2], [sgAdjSentence, 3], [sgButSentence, 1.5],
     // L4 Lesson 4 (1 Dec 2026): likes, reasons, saying no; and visiting (Lessons 1 and 3).
-    [sgLikeSentence, 2], [sgLikeQA, 1.5], [sgKaraSentence, 2], [sgKaraGaPair, 1], [sgDeclineQA, 1], [sgVisitQA, 0.75]];
+    [sgLikeSentence, 2], [sgLikeQA, 1.5], [sgKaraSentence, 2], [sgKaraGaPair, 1], [sgDeclineQA, 1], [sgVisitQA, 0.75], [sgNearQA, 1]];
   const total = makers.reduce((a, m) => a + m[1], 0);
   for (let tries = 0; tries < 50; tries++) {
     let r = sgRand() * total, fn = makers[0][0];

@@ -1501,6 +1501,22 @@
   /* Sentences to read (2026-11-17): the daily card's panel on a page. */
   .read-sentence { --pc: var(--slot-3); margin-top: 0.4rem; padding: 1rem 0.9rem; }
   .read-sentence .sg-jp { font-size: 22px; }
+  /* Read it (1 Dec 2026). */
+  #ri-modes { justify-content: center; margin-bottom: 0.2rem; }
+  .ri-input { width: 100%; box-sizing: border-box; font-size: 18px; font-family: inherit; padding: 10px 12px; margin: 0 0 0.8rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  .ri-input:focus { outline: none; border-color: var(--accent); }
+  .ri-listen { font-size: 15px; color: var(--text-muted); padding: 0.6rem 0; text-align: center; }
+  .ri-slip { color: var(--error, #e06c75); text-decoration: underline; text-underline-offset: 4px; }
+  .ri-result { margin-top: 0.9rem; font-size: 14px; color: var(--text); }
+  .ri-score { font-weight: 700; margin-bottom: 0.4rem; }
+  .ri-allright { color: var(--accent); font-weight: 600; }
+  .ri-slip-row { margin: 2px 0; color: var(--text-muted); }
+  .ri-slip-k { font-family: 'BIZ UDPGothic', sans-serif; font-weight: 700; font-size: 17px; color: var(--error, #e06c75); }
+  .ri-note { font-size: 12px; color: var(--text-dim); margin-top: 0.4rem; }
+  .ri-stats { margin: 1rem 0; font-size: 13px; color: var(--text-muted); }
+  .ri-often-head { margin-top: 0.5rem; }
+  .ri-often-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .ri-often { font-family: 'BIZ UDPGothic', sans-serif; border: 1px solid var(--border); border-radius: 99px; padding: 2px 10px; }
   .proverb-sentence-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--pc, var(--accent)); margin-bottom: 6px; }
   .sg-line { cursor: pointer; border-radius: var(--radius); padding: 2px 4px; }
   .sg-line + .sg-line { margin-top: 0.6rem; }
@@ -1787,7 +1803,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261201.004</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261201.006</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -2672,6 +2688,24 @@
     <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
+  <!-- READ IT (1 Dec 2026, Andrew): a sentence in kana typed in romaji
+       against the clock, or heard and typed (Listen). Marked per sentence
+       and per kana - see ja/readit.js. -->
+  <div class="screen" id="screen-read-it">
+    <div class="settings-title" data-t="ri.title"></div>
+    <div class="settings-sub" data-t="ri.sub"></div>
+    <div class="level-filter-row" id="ri-modes">
+      <button type="button" class="level-pill" data-mode="read" onclick="setReadItMode('read')" data-t="ri.read"></button>
+      <button type="button" class="level-pill" data-mode="listen" onclick="setReadItMode('listen')" data-t="ri.listen"></button>
+    </div>
+    <div class="proverb-sentence read-sentence" id="ri-sentence"></div>
+    <input type="text" id="ri-input" class="ri-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" onkeydown="readItKey(event)" data-t-attr="placeholder:ri.placeholder">
+    <div class="ds-buttons" id="ri-buttons"></div>
+    <div id="ri-result" class="ri-result"></div>
+    <div id="ri-stats" class="ri-stats"></div>
+    <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
+  </div>
+
   <div class="screen" id="screen-grammar">
     <div class="settings-title" data-t="page.grammar"></div>
     <div class="settings-sub" data-t="page.every-grammar-note-newest-first"></div>
@@ -2746,36 +2780,37 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=261201.004"></script>
-<script src="ja/grammar.js?v=261201.004"></script>
-<script src="ja/kana-strokes.js?v=261201.004"></script>
+<script src="ja/vocab.js?v=261201.006"></script>
+<script src="ja/grammar.js?v=261201.006"></script>
+<script src="ja/kana-strokes.js?v=261201.006"></script>
 <script type="module">
-import ja from './lang/ja.js?v=261201.004';
+import ja from './lang/ja.js?v=261201.006';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=261201.004"></script>
-<script defer src="ja/text-en.js?v=261201.004"></script>
-<script defer src="core/text.js?v=261201.004"></script>
-<script defer src="ja/app.js?v=261201.004"></script>
-<script defer src="core/core.js?v=261201.004"></script>
-<script defer src="core/playthrough.js?v=261201.004"></script>
-<script defer src="core/progress.js?v=261201.004"></script>
-<script defer src="core/picker.js?v=261201.004"></script>
-<script defer src="core/questions.js?v=261201.004"></script>
-<script defer src="ja/numbers.js?v=261201.004"></script>
-<script defer src="ja/forms.js?v=261201.004"></script>
-<script defer src="ja/notes.js?v=261201.004"></script>
-<script defer src="ja/reading.js?v=261201.004"></script>
-<script defer src="ja/sentences.js?v=261201.004"></script>
-<script defer src="core/builder.js?v=261201.004"></script>
-<script defer src="ja/builder.js?v=261201.004"></script>
-<script defer src="ja/daily.js?v=261201.004"></script>
-<script defer src="ja/guides.js?v=261201.004"></script>
-<script defer src="ja/kana.js?v=261201.004"></script>
-<script defer src="ja/kanji-500.js?v=261201.004"></script>
-<script defer src="ja/kanji-seen.js?v=261201.004"></script>
-<script defer src="ja/kanji.js?v=261201.004"></script>
-<script defer src="ja/legacy.js?v=261201.004"></script>
-<script defer src="ja/questions.js?v=261201.004"></script>
+<script defer src="ui/en.js?v=261201.006"></script>
+<script defer src="ja/text-en.js?v=261201.006"></script>
+<script defer src="core/text.js?v=261201.006"></script>
+<script defer src="ja/app.js?v=261201.006"></script>
+<script defer src="core/core.js?v=261201.006"></script>
+<script defer src="core/playthrough.js?v=261201.006"></script>
+<script defer src="core/progress.js?v=261201.006"></script>
+<script defer src="core/picker.js?v=261201.006"></script>
+<script defer src="core/questions.js?v=261201.006"></script>
+<script defer src="ja/numbers.js?v=261201.006"></script>
+<script defer src="ja/forms.js?v=261201.006"></script>
+<script defer src="ja/notes.js?v=261201.006"></script>
+<script defer src="ja/reading.js?v=261201.006"></script>
+<script defer src="ja/sentences.js?v=261201.006"></script>
+<script defer src="core/builder.js?v=261201.006"></script>
+<script defer src="ja/builder.js?v=261201.006"></script>
+<script defer src="ja/daily.js?v=261201.006"></script>
+<script defer src="ja/readit.js?v=261201.006"></script>
+<script defer src="ja/guides.js?v=261201.006"></script>
+<script defer src="ja/kana.js?v=261201.006"></script>
+<script defer src="ja/kanji-500.js?v=261201.006"></script>
+<script defer src="ja/kanji-seen.js?v=261201.006"></script>
+<script defer src="ja/kanji.js?v=261201.006"></script>
+<script defer src="ja/legacy.js?v=261201.006"></script>
+<script defer src="ja/questions.js?v=261201.006"></script>
 </body>
 </html>
