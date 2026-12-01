@@ -532,7 +532,7 @@ window.JP_DRILL_VOCAB = {
       {jp:'ジム', romaji:'jimu', en:'gym', tags:['L2','places-to-go','taught','L3','places-l3','l3-2'], altForm:'じむ', dateAdded:'2026-08-01'},
       {jp:'びょういん', romaji:'byouin', en:'hospital', tags:['L2','places-to-go','taught'], dateAdded:'2026-08-01'},
       {jp:'としょかん', romaji:'toshokan', en:'library', tags:['L2','places-to-go','taught','genki','genki-1-2','L3','places-l3','l3-2'], dateAdded:'2026-08-01'},
-      {jp:'ミュージカル', romaji:'myuujikaru', en:'musical', tags:['L2','places-to-go','taught'], altForm:'みゅーじかる', dateAdded:'2026-08-01'},
+      {jp:'ミュージカル', romaji:'myuujikaru', en:'musical', tags:['L2','places-to-go','taught','likes-l4'], altForm:'みゅーじかる', dateAdded:'2026-08-01'},
       {jp:'オペラ', romaji:'opera', en:'opera', tags:['L2','places-to-go','taught','L3','hobbies-l3','l3-2'], altForm:'おぺら', dateAdded:'2026-08-01'},
       {jp:'こうえん', romaji:'kouen', en:'park', tags:['L2','places-to-go','taught','L3','places-l3','l3-2'], altForm:'公園', altIsStandard:true, dateAdded:'2026-08-01'},
       // Lesson 2 (2026-10-06): the handout's しばい is this same word without the
@@ -785,7 +785,7 @@ window.JP_DRILL_VOCAB = {
       {jp:'かい', romaji:'kai', en:'shellfish', tags:['L3','food-drink-l3','taught','l3-1','food-type'], altForm:'貝', altIsStandard:true, dateAdded:'2026-09-29'},
       {jp:'ジュース', romaji:'juusu', en:'juice', tags:['L3','food-drink-l3','taught','l3-1','drink'], dateAdded:'2026-09-29'},
       {jp:'スポーツドリンク', romaji:'supootsu dorinku', en:'sports drink', tags:['L3','food-drink-l3','taught','l3-1','drink'], dateAdded:'2026-09-29'},
-      {jp:'にほんちゃ', romaji:'nihoncha', en:'Japanese tea', tags:['L3','food-drink-l3','taught','l3-1','drink'], altForm:'日本茶', altIsStandard:true, dateAdded:'2026-09-29'},
+      {jp:'にほんちゃ', romaji:'nihoncha', en:'Japanese tea', tags:['L3','food-drink-l3','taught','l3-1','drink','likes-l4'], altForm:'日本茶', altIsStandard:true, dateAdded:'2026-09-29'},
       {jp:'こうちゃ', romaji:'koucha', en:'black tea', tags:['L3','food-drink-l3','taught','l3-1','drink'], altForm:'紅茶', altIsStandard:true, dateAdded:'2026-09-29'},
       {jp:'ぎゅうにゅう', romaji:'gyuunyuu', en:'milk', tags:['L3','food-drink-l3','taught','l3-1','drink'], altForm:'牛乳', altIsStandard:true, dateAdded:'2026-09-29'},
       {jp:'のみもの', romaji:'nomimono', en:'drinks / beverages', tags:['L3','food-drink-l3','taught','l3-1','drink'], altForm:'飲み物', altIsStandard:true, dateAdded:'2026-09-29'},
@@ -1323,6 +1323,13 @@ window.JP_DRILL_VOCAB = {
       {jp:'つまらない', romaji:'tsumaranai', en:'boring', tags:['L4','adjectives-l4','adjectives','taught','l4-1'], dateAdded:'2026-11-10', opp:'おもしろい'},
       {jp:'きいろい', romaji:'kiiroi', en:'yellow', tags:['L4','adjectives-l4','adjectives','taught','l4-1','colours'], altForm:'黄色い', altIsStandard:true, dateAdded:'2026-11-10'},
       {jp:'ちゃいろい', romaji:'chairoi', en:'brown', tags:['L4','adjectives-l4','adjectives','taught','l4-1','colours'], altForm:'茶色い', altIsStandard:true, dateAdded:'2026-11-10'},
+      // Lesson 4 (2026-12-01): likes and dislikes - すき / きらい take が, and
+      // だい makes them strong. Tagged likes-l4 too, for a Likes and
+      // dislikes list if Andrew wants the General list split.
+      {jp:'すき', romaji:'suki', en:'liked, like(s)', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-4','likes-l4'], altForm:'好き', altIsStandard:true, dateAdded:'2026-12-01', opp:'きらい'},
+      {jp:'だいすき', romaji:'daisuki', en:'love(s), really like(s)', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-4','likes-l4'], altForm:'大好き', altIsStandard:true, dateAdded:'2026-12-01', opp:'だいきらい'},
+      {jp:'きらい', romaji:'kirai', en:'disliked, dislike(s)', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-4','likes-l4'], altForm:'嫌い', altIsStandard:true, dateAdded:'2026-12-01', opp:'すき'},
+      {jp:'だいきらい', romaji:'daikirai', en:'hate(s), really dislike(s)', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-4','likes-l4'], altForm:'大嫌い', altIsStandard:true, dateAdded:'2026-12-01', opp:'だいすき'},
     ],
   },
   // COLOURS, the whole set (13 Nov 2026, Andrew, after L4 Lesson 1): every
@@ -1348,11 +1355,14 @@ window.JP_DRILL_VOCAB = {
     level: 4,
     hasReference: true,
     label: 'General vocabulary',
-    chars: 'とても ところ さくら…',
-    tagQuery: ['L4','general-l4'],
+    chars: 'とても ところ たてもの…',
+    // Split 1 Dec 2026 (Andrew, at L4 Lesson 4 - it had grown to 87): the
+    // phrases and the likes-and-dislikes words have their own lists below;
+    // the words keep their general-l4 tag, so this list just leaves them out.
+    tagQuery: { all: ['L4','general-l4'], none: ['phrases-l4','likes-l4'] },
     items: [
       {jp:'ひと', romaji:'hito', en:'person', tags:['L4','general-l4','taught','l4-1'], altForm:'人', altIsStandard:true, dateAdded:'2026-11-04'},
-      {jp:'さくら', romaji:'sakura', en:'cherry blossom', tags:['L4','general-l4','taught','l4-1'], altForm:'桜', altIsStandard:true, dateAdded:'2026-11-04'},
+      {jp:'さくら', romaji:'sakura', en:'cherry blossom', tags:['L4','general-l4','taught','l4-1','likes-l4'], altForm:'桜', altIsStandard:true, dateAdded:'2026-11-04'},
       {jp:'ところ', romaji:'tokoro', en:'place', tags:['L4','general-l4','taught','l4-1'], altForm:'所', altIsStandard:true, dateAdded:'2026-11-04'},
       {jp:'せいかつ', romaji:'seikatsu', en:'(daily) life', tags:['L4','general-l4','taught','l4-3'], altForm:'生活', altIsStandard:true, dateAdded:'2026-11-04'},
       {jp:'とても', romaji:'totemo', en:'very', tags:['L4','general-l4','taught','l4-1'], dateAdded:'2026-11-04'},
@@ -1366,22 +1376,22 @@ window.JP_DRILL_VOCAB = {
       {jp:'おとこのこ', romaji:'otoko no ko', en:'boy', tags:['L4','general-l4','taught','l4-1'], altForm:'男の子', altIsStandard:true, dateAdded:'2026-11-10'},
       {jp:'おとこのひと', romaji:'otoko no hito', en:'man', tags:['L4','general-l4','taught','l4-1'], altForm:'男の人', altIsStandard:true, dateAdded:'2026-11-10'},
       {jp:'たてもの', romaji:'tatemono', en:'building', tags:['L4','general-l4','taught','l4-1'], altForm:'建物', altIsStandard:true, dateAdded:'2026-11-10'},
-      {jp:'まつり', romaji:'matsuri', en:'festival', tags:['L4','general-l4','taught','l4-1'], altForm:'祭り', altIsStandard:true, dateAdded:'2026-11-10'},
+      {jp:'まつり', romaji:'matsuri', en:'festival', tags:['L4','general-l4','taught','l4-1','likes-l4'], altForm:'祭り', altIsStandard:true, dateAdded:'2026-11-10'},
       {jp:'ばんぐみ', romaji:'bangumi', en:'programme (TV, radio)', tags:['L4','general-l4','taught','l4-1'], altForm:'番組', altIsStandard:true, dateAdded:'2026-11-10'},
       {jp:'テスト', romaji:'tesuto', en:'test', tags:['L4','general-l4','taught','l4-1'], dateAdded:'2026-11-10'},
       {jp:'いろ', romaji:'iro', en:'colour', tags:['L4','general-l4','taught','l4-1'], altForm:'色', altIsStandard:true, dateAdded:'2026-11-10'},
       {jp:'グレー', romaji:'guree', en:'grey', tags:['L4','general-l4','taught','l4-1','colours'], dateAdded:'2026-11-10'},
       {jp:'あいいろ', romaji:'aiiro', en:'indigo', tags:['L4','general-l4','taught','l4-1','colours'], altForm:'藍色', dateAdded:'2026-11-10'},
       {jp:'にじ', romaji:'niji', en:'rainbow', tags:['L4','general-l4','taught','l4-1'], altForm:'虹', altIsStandard:true, dateAdded:'2026-11-10'},
-      {jp:'ばら', romaji:'bara', en:'rose', tags:['L4','general-l4','taught','l4-1'], altForm:'薔薇', dateAdded:'2026-11-10'},
-      {jp:'パンダ', romaji:'panda', en:'panda', tags:['L4','general-l4','taught','l4-1'], dateAdded:'2026-11-10'},
-      {jp:'ハムスター', romaji:'hamusutaa', en:'hamster', tags:['L4','general-l4','taught','l4-1'], dateAdded:'2026-11-10'},
+      {jp:'ばら', romaji:'bara', en:'rose', tags:['L4','general-l4','taught','l4-1','likes-l4'], altForm:'薔薇', dateAdded:'2026-11-10'},
+      {jp:'パンダ', romaji:'panda', en:'panda', tags:['L4','general-l4','taught','l4-1','likes-l4'], dateAdded:'2026-11-10'},
+      {jp:'ハムスター', romaji:'hamusutaa', en:'hamster', tags:['L4','general-l4','taught','l4-1','likes-l4'], dateAdded:'2026-11-10'},
       {jp:'ふじさん', romaji:'fujisan', en:'Mount Fuji', tags:['L4','general-l4','taught','l4-1'], altForm:'富士山', altIsStandard:true, dateAdded:'2026-11-10'},
       {jp:'デザイン', romaji:'dezain', en:'design', tags:['L4','general-l4','taught','l4-1'], dateAdded:'2026-11-10'},
       {jp:'ウインドーショッピング', romaji:'uindoo shoppingu', en:'window shopping', tags:['L4','general-l4','taught','l4-1'], dateAdded:'2026-11-10'},
       {jp:'いかがですか', romaji:'ikaga desu ka', en:'would you like …? (offering)', tags:['L4','general-l4','phrases-l4','taught','l4-1'], dateAdded:'2026-11-10'},
       {jp:'けっこうです', romaji:'kekkou desu', en:'no, thank you (I\'m fine)', tags:['L4','general-l4','phrases-l4','taught','l4-1'], dateAdded:'2026-11-10'},
-      {jp:'もう いっぱい', romaji:'mou ippai', en:'another cup / glass', tags:['L4','general-l4','phrases-l4','taught','l4-1'], dateAdded:'2026-11-10'},
+      {jp:'もう いっぱい', romaji:'mou ippai', en:'another cup / glass', tags:['L4','general-l4','phrases-l4','taught','l4-1','l4-3'], dateAdded:'2026-11-10'},
       {jp:'もう ひとつ', romaji:'mou hitotsu', en:'another one', tags:['L4','general-l4','phrases-l4','taught','l4-1'], dateAdded:'2026-11-10'},
       // Lesson 2 (2026-11-17): negative adjectives, とても / あまり. Nearly
       // all its words were taught already; new: the fill-in sheet's
@@ -1412,9 +1422,74 @@ window.JP_DRILL_VOCAB = {
       {jp:'ケース', romaji:'keesu', en:'case (a phone case)', tags:['L4','general-l4','taught','l4-3'], dateAdded:'2026-11-24'},
       {jp:'Jポップ', romaji:'jei poppu', en:'J-pop', tags:['L4','general-l4','taught','l4-3'], dateAdded:'2026-11-24'},
       {jp:'れんきゅう', romaji:'renkyuu', en:'holidays in a row, a long weekend', tags:['L4','general-l4','taught','l4-3'], altForm:'連休', altIsStandard:true, dateAdded:'2026-11-24'},
-      {jp:'もう いっぱい', romaji:'mou ippai', en:'another cup, one more (drink)', tags:['L4','general-l4','phrases-l4','taught','l4-3'], dateAdded:'2026-11-24'},
       {jp:'なら', romaji:'nara', en:'Nara (city)', tags:['L4','general-l4','taught','l4-3'], altForm:'奈良', altIsStandard:true, dateAdded:'2026-11-24'},
+      // Lesson 4 (2026-12-01): likes and dislikes with どんな, reasons with
+      // 〜から (どうして now taught - its entry is in the question words),
+      // から or が, saying no to an invitation. likes-l4: the categories the
+      // class asked about (どんな えいが / どうぶつ / はな / おかし...).
+      {jp:'〜から', romaji:'~kara', en:'so, because (after です / ます)', tags:['L4','general-l4','taught','l4-4'], dateAdded:'2026-12-01'},
+      {jp:'ざんねんですが', romaji:'zannen desu ga', en:'it\'s a shame, but... (turning something down)', tags:['L4','general-l4','taught','l4-4','phrases-l4'], altForm:'残念ですが', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'こんど', romaji:'kondo', en:'next time', tags:['L4','general-l4','taught','l4-4'], altForm:'今度', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'じゃあ また こんど', romaji:'jaa mata kondo', en:'another time, then', tags:['L4','general-l4','taught','l4-4','phrases-l4'], dateAdded:'2026-12-01'},
+      {jp:'ベジタリアン', romaji:'bejitarian', en:'vegetarian', tags:['L4','general-l4','taught','l4-4'], dateAdded:'2026-12-01'},
+      {jp:'わすれます', romaji:'wasuremasu', en:'to forget', tags:['L4','general-l4','taught','l4-4'], altForm:'忘れます', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'てんきよほう', romaji:'tenki yohou', en:'weather forecast', tags:['L4','general-l4','taught','l4-4'], altForm:'天気予報', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'チケット', romaji:'chiketto', en:'ticket', tags:['L4','general-l4','taught','l4-4'], dateAdded:'2026-12-01'},
+      {jp:'イベント', romaji:'ibento', en:'event', tags:['L4','general-l4','taught','l4-4'], dateAdded:'2026-12-01'},
+      {jp:'セミナー', romaji:'seminaa', en:'seminar', tags:['L4','general-l4','taught','l4-4'], dateAdded:'2026-12-01'},
+      {jp:'しゅっちょう', romaji:'shucchou', en:'business trip', tags:['L4','general-l4','taught','l4-4'], altForm:'出張', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'ひっこし', romaji:'hikkoshi', en:'moving house', tags:['L4','general-l4','taught','l4-4'], altForm:'引っ越し', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'めんせつ', romaji:'mensetsu', en:'(job) interview', tags:['L4','general-l4','taught','l4-4'], altForm:'面接', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'はがき', romaji:'hagaki', en:'postcard', tags:['L4','general-l4','taught','l4-4'], altForm:'葉書', dateAdded:'2026-12-01'},
+      {jp:'どうぶつ', romaji:'doubutsu', en:'animal', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'動物', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'ライオン', romaji:'raion', en:'lion', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'きりん', romaji:'kirin', en:'giraffe', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'ゆり', romaji:'yuri', en:'lily', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'百合', dateAdded:'2026-12-01'},
+      {jp:'ひまわり', romaji:'himawari', en:'sunflower', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'向日葵', dateAdded:'2026-12-01'},
+      {jp:'すみれ', romaji:'sumire', en:'violet (flower)', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'菫', dateAdded:'2026-12-01'},
+      {jp:'まっちゃ', romaji:'maccha', en:'matcha (powdered green tea)', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'抹茶', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'ハーブティー', romaji:'haabu tii', en:'herbal tea', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'アニメ', romaji:'anime', en:'anime', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'ホラー', romaji:'horaa', en:'horror (films)', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'アクション', romaji:'akushon', en:'action (films)', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'ロマンス', romaji:'romansu', en:'romance (films)', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'ファンタジー', romaji:'fantajii', en:'fantasy (films)', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'スパイ', romaji:'supai', en:'spy (films)', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'マカロン', romaji:'makaron', en:'macaron', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'ビスケット', romaji:'bisuketto', en:'biscuit', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'ドーナッツ', romaji:'doonattsu', en:'doughnut', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'のりもの', romaji:'norimono', en:'vehicle, something to ride', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'乗り物', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'せんすいかん', romaji:'sensuikan', en:'submarine', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'潜水艦', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'キャラクター', romaji:'kyarakutaa', en:'character (anime, games)', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'ブランド', romaji:'burando', en:'brand', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'つり', romaji:'tsuri', en:'fishing', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'釣り', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'すもう', romaji:'sumou', en:'sumo', tags:['L4','general-l4','taught','l4-4','likes-l4'], altForm:'相撲', altIsStandard:true, dateAdded:'2026-12-01'},
+      {jp:'プラネタリウム', romaji:'puranetariumu', en:'planetarium', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
+      {jp:'ファッションショー', romaji:'fasshon shoo', en:'fashion show', tags:['L4','general-l4','taught','l4-4','likes-l4'], dateAdded:'2026-12-01'},
     ],
+  },
+  // LIKES AND DISLIKES and PHRASES (1 Dec 2026, Andrew): out of General
+  // vocabulary, which had reached 87. Each word lives where it was (and
+  // keeps its score); these lists gather them by tag.
+  //   likes-l4: すき / きらい (also in Adjectives) and the things the class
+  //   asks どんな about - animals, flowers, films, teas, sweets, vehicles,
+  //   pastimes - including ミュージカル and にほんちゃ from earlier levels.
+  'vocab-likes-l4': {
+    level: 4,
+    hasReference: true,
+    label: 'Likes and dislikes',
+    chars: 'すき きらい どうぶつ…',
+    tagQuery: 'likes-l4',
+    items: [],
+  },
+  //   phrases-l4: visiting someone, and saying yes or no to an invitation.
+  'vocab-phrases-l4': {
+    level: 4,
+    hasReference: true,
+    label: 'Phrases',
+    chars: 'いかがですか ざんねんですが…',
+    tagQuery: ['L4','phrases-l4'],
+    items: [],
   },
   // みず (water) moved out to Level 2's General vocabulary in Week 6, now
   // that the lesson covers it - see the relocation note there. Lesson
@@ -2909,7 +2984,7 @@ window.JP_DRILL_VOCAB = {
     chars: 'なに どこ いつ…',
     items: [
       {jp:'なに', romaji:'nani', en:'what', altForm:'何', altIsStandard:true, tags:['question-word','untaught','encountered'], source:{location:'Instagram (@tokyowords.jp)', date:'2026-08-20', file:'Screenshot_20260820-122400.jpg'}, dateAdded:'2026-08-22'},
-      {jp:'どうして', romaji:'doushite', en:'why', tags:['question-word','untaught','encountered'], source:{location:'Instagram (@tokyowords.jp)', date:'2026-08-20', file:'Screenshot_20260820-122400.jpg'}, dateAdded:'2026-08-22'},
+      {jp:'どうして', romaji:'doushite', en:'why', tags:['question-word','taught','encountered','L4','general-l4','l4-4'], source:{location:'Instagram (@tokyowords.jp)', date:'2026-08-20', file:'Screenshot_20260820-122400.jpg'}, dateAdded:'2026-08-22'},
       {jp:'なんじ', romaji:'nanji', en:'what time', altForm:'何時', altIsStandard:true, tags:['question-word','untaught','encountered'], source:{location:'Instagram (@tokyowords.jp)', date:'2026-08-20', file:'Screenshot_20260820-122400.jpg'}, dateAdded:'2026-08-22'},
       {jp:'なぜ', romaji:'naze', en:'why (more formal)', tags:['question-word','untaught','encountered'], source:{location:'Instagram (@tokyowords.jp)', date:'2026-08-20', file:'Screenshot_20260820-122400.jpg'}, dateAdded:'2026-08-22'},
       {jp:'どう', romaji:'dou', en:'how', tags:['question-word','taught','encountered','L4','general-l4','l4-1'], source:{location:'Instagram (@tokyowords.jp)', date:'2026-08-20', file:'Screenshot_20260820-122400.jpg'}, dateAdded:'2026-08-22'},

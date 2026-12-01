@@ -39,6 +39,7 @@ function sbNewTargetBeing() {
 // ですか": answered with that adjective, yes or no as you like - はい、たかいです
 // or いいえ、(あまり) たかくないです. The はい / いいえ is shown, not built.
 function sbNewTargetAnswer() {
+  if (sbMode === 'like') { for (let i = 0; i < 20; i++) { const t = sbNewTargetLikeAnswer(); if (t) return t; } return null; }
   if (sbMode !== 'being') {
     for (let i = 0; i < 40; i++) { const t = sbNewTarget({ answer: true }); if (t) return t; }
     return null;
@@ -90,7 +91,7 @@ function sbBeingAnswerTarget(w) {
 // word that doesn't suit the thing is marked against the answer as before.
 function sbBeingAnswerAdjs(w) {
   const key = w.topicWord === 'これ' ? w.comp.jp : w.topicWord;
-  if (w.adj && w.comp.jp === 'まち') return BEING_ADJ_NOUN_PLACES.filter(a => sgW(a) && beingAdjFits(key, a));
+  if (w.adj && ['まち', 'ところ'].includes(w.comp.jp)) return BEING_ADJ_NOUN_PLACES.filter(a => sgW(a) && beingAdjFits(key, a));
   const g = BEING_THINGS.find(x => x.objs.includes(key));
   if (!g) return [];
   return g.adjs.concat(w.adj && g.colours ? BEING_COLOUR_NOUNS : []).filter(a => sgW(a) && beingAdjFits(key, a));
@@ -116,10 +117,127 @@ function sbBeingAdopt(S) {
   const neg = d ? !!BEING_DEGREE[d].neg : yours !== null ? yours : w.neg;
   const key = w.topicWord === 'これ' ? w.comp.jp : w.topicWord;
   const g = BEING_THINGS.find(x => x.objs.includes(key));
-  const word = { jp: a, ro: sgW(a).ro, en: w.comp.jp === 'まち' ? beingAdjEn(a) : beingThingAdjEn(a, (g && g.noun) || key) };
+  const word = { jp: a, ro: sgW(a).ro, en: ['まち', 'ところ'].includes(w.comp.jp) ? beingAdjEn(a) : beingThingAdjEn(a, (g && g.noun) || key) };
   const nw = Object.assign({}, w, { degree: d, neg, tense: 'hab' }, w.adj ? { adj: word } : { comp: word });
   const t = sbBeingAnswerTarget(nw);
   if (t) Object.assign(sbTarget, t, { question: sbTarget.question });
+}
+
+// ==== LIKING (L4 Lesson 4, 1 Dec 2026) ====
+// "X likes Y": who は (slot 0), the thing が (1), とても / あまり (2), すき /
+// だいすき / きらい / だいきらい (5), です and its endings (6). The words come
+// from likePick / likeBuild (ja/sentences.js), so the daily sentences, the
+// desk sheet and the builder agree.
+const SB_LIKE_ROLES = { 0: tx('part.who'), 1: tx('part.what'), 2: tx('part.howMuch'), 5: tx('part.likeDislike'), 6: 'です' };
+const SB_LIKE_DEGREE_EN = { とても: 'really, a lot', あまり: 'not much (+ negative)' };
+
+const sbLikeSlot = (jp, ro, en) => { const it = l3TaughtItem(jp); return { word: jp, ro, en, key: it ? it.jp + '|' + it.en : null }; };
+
+// A challenge: build the Japanese for "My friend really likes cats".
+function sbNewTargetLike() {
+  const q = sgChance(0.25);
+  // A question asks すきですか or だいすきですか - not "doesn't she like it much?".
+  const w = likePick(q ? { q, level: sgChance(0.75) ? ['すき', null, false] : ['だいすき', null, false] } : {});
+  if (!w) return null;
+  const meQ = w.q && w.subj.me;
+  const ex = likeBuild(w, { noTopic: meQ });
+  const slots = {};
+  const ps0 = ex.parts.filter(x => x.slot === 0);
+  if (ps0.length) {
+    const wd = ps0.map(x => x.jp).join('').replace(/\s/g, '').replace(/は$/, ''), ro = ps0.map(x => x.ro).join(' ').replace(/ wa$/, '');
+    const it = l3TaughtItem(wd), twin = sbPoolCard(0, wd);
+    const roFix = SENTENCE_NAME_POOL.some(n => wd.startsWith(n.jp)) ? ro : ro.charAt(0).toLowerCase() + ro.slice(1);
+    slots[0] = { word: wd, ro: twin ? twin.ro : roFix, en: twin ? twin.en : w.subj.en, key: it ? it.jp + '|' + it.en : null };
+  }
+  slots[1] = sbLikeSlot(w.thing.jp, w.thing.ro, w.thing.en);
+  if (w.degree) slots[2] = sbLikeSlot(w.degree, sgW(w.degree).ro, SB_LIKE_DEGREE_EN[w.degree]);
+  slots[5] = sbLikeSlot(w.word, sgW(w.word).ro, LIKE_WORD_EN[w.word]);
+  slots[6] = { word: 'です', ro: 'desu', en: 'is / am / are', key: null, end: ex.endIdx, q: w.q };
+  const say = ex.parts.map(p => p.slot === 0 ? p.jp.replace(/ は$/, 'わ') : p.jp).join('').replace(/\s/g, '');
+  return { slots, en: l3cEnPlain(ex.enM), jp: ex.jp, romaji: ex.romaji, meImplied: !ps0.length, say };
+}
+
+// Answer it: the class's two questions, to you.
+//   …が すきですか - answer on the scale, any way you like (はい、だいすきです /
+//   いいえ、あまり すきじゃありません); the thing can be said or left out, as in
+//   class. The はい / いいえ is shown, not built.
+//   どんな …が すきですか - answer with one of that kind: ホラーが すきです.
+function sbNewTargetLikeAnswer() {
+  if (sgChance(0.4) && sgW('どんな')) {
+    const cats = LIKE_THINGS.filter(c => sgW(c.cat[0]) && c.items.filter(([jp]) => sgW(jp)).length >= 2);
+    const c = sgPick(cats);
+    if (c) {
+      const w = likePick({ me: true, cat: c.cat[0], level: sgChance(0.7) ? ['すき', null, false] : ['だいすき', null, false] });
+      if (w) {
+        const ex = likeBuild(w, { noTopic: true });
+        const parts = ex.parts.map(p => ({ slot: p.slot, jp: p.jp, ro: p.ro }));
+        const slots = { 1: sbLikeSlot(w.thing.jp, w.thing.ro, w.thing.en), 5: sbLikeSlot(w.word, sgW(w.word).ro, LIKE_WORD_EN[w.word]), 6: { word: 'です', ro: 'desu', en: 'is / am / are', key: null, end: 0, q: false } };
+        const cro = sgW(c.cat[0]).ro;
+        const question = { jp: `どんな ${c.cat[0]}が すきですか。`, romaji: `Donna ${cro} ga suki desu ka?`, en: `What kind of ${c.cat[1]} do you like?`, slot: 1 };
+        return Object.assign({ slots, en: l3cEnPlain(ex.enM), meImplied: true, question, parts, likeCat: c.cat[0] }, sbPartsText(parts));
+      }
+    }
+  }
+  const w = likePick({ me: true });
+  if (!w) return null;
+  const qx = likeBuild(Object.assign({}, w, { word: 'すき', degree: null, neg: false, q: true }), { noTopic: true });
+  const t = sbLikeAnswerTarget(w);
+  t.question = { jp: qx.jp, romaji: qx.romaji, en: l3cEnPlain(qx.enM) };
+  return t;
+}
+
+// The yes / no answer from its words: also how it's rebuilt from the cards
+// picked (sbLikeAdopt).
+function sbLikeAnswerTarget(w) {
+  const ex = likeBuild(Object.assign({}, w, { thing: Object.assign({}, w.thing, { en: 'it' }) }), { noTopic: true, noThing: true });
+  const slots = {};
+  if (w.degree) slots[2] = sbLikeSlot(w.degree, sgW(w.degree).ro, SB_LIKE_DEGREE_EN[w.degree]);
+  slots[5] = sbLikeSlot(w.word, sgW(w.word).ro, LIKE_WORD_EN[w.word]);
+  slots[6] = { word: 'です', ro: 'desu', en: 'is / am / are', key: null, end: ex.endIdx, q: false };
+  const yes = !w.neg && ['すき', 'だいすき'].includes(w.word);
+  const yn = yes ? ['はい、', 'Hai, ', 'Yes, '] : ['いいえ、', 'Iie, ', 'No, '];
+  return { slots, en: yn[2] + l3cEnPlain(ex.enM), jp: yn[0] + ex.jp, romaji: yn[1] + ex.romaji.charAt(0).toLowerCase() + ex.romaji.slice(1), meImplied: true,
+    optional: { 1: w.thing.jp }, say: yn[0] + ex.parts.map(p => p.jp).join('').replace(/\s/g, ''), likeW: w, likeKind: 'yn' };
+}
+
+// …が すきですか is yours to answer, like Being's: the liking word you pick
+// is right, and what goes with it follows it - とても only with a yes, あまり
+// only with a no, だい-words on their own, きらい with です. So what's marked
+// wrong is the part that doesn't hang together, never the word you chose.
+function sbLikeAdopt(S) {
+  const w = sbTarget && sbTarget.likeW;
+  if (!w || sbTarget.likeKind !== 'yn' || !sbAnswer || sbReverse || sbQ) return;
+  const n = x => x ? sbNorm(x.jp) : null;
+  const word = n(S[5]), deg = n(S[2]);
+  if (!LIKE_WORD_EN[word]) return;
+  let neg = false, degree = null;
+  if (word === 'すき') {
+    neg = sbEnd === 1 ? true : sbEnd === 0 ? false : deg === 'あまり';
+    degree = deg === 'とても' && !neg ? 'とても' : deg === 'あまり' && neg ? 'あまり' : null;
+  } else if (word === 'きらい') degree = deg === 'とても' ? 'とても' : null;
+  const t = sbLikeAnswerTarget(Object.assign({}, w, { word, degree, neg, tense: 'hab' }));
+  Object.assign(sbTarget, t, { question: sbTarget.question });
+}
+
+// English for what's been built, as it goes - with notes for the things
+// that don't go together.
+function sbEnglishLike(sel, endIdx, q) {
+  const notes = [];
+  const e = BEING_ENDS[endIdx] || BEING_ENDS[0], neg = !!e[3], past = e[2] === 'past';
+  const w0 = sel[0], me = !w0 || w0.jp === 'わたし', you = !w0 && q;
+  const S = !w0 ? (q ? 'you' : 'I') : w0.jp === 'わたし' ? 'I' : (SB_MY[w0.en] || w0.en);
+  const third = !me && !you;
+  const t = sel[1], d = sel[2], lw = sel[5];
+  const thingEn = t ? likeThingEn(t.jp) : '…';
+  const word = lw ? lw.jp : null;
+  if (d && d.jp === 'あまり' && !neg) notes.push('あまり goes with a negative: あまり すきじゃありません (not much)');
+  if (d && d.jp === 'とても' && neg) notes.push('とても goes with a positive — for "not much", use あまり + じゃありません');
+  if (d && word && /^だい/.test(word)) notes.push(`${word} already says "really" — no とても or あまり`);
+  if (neg && word && word !== 'すき') notes.push(`${word} is already the strong word — it takes です`);
+  let enM;
+  if (!word) enM = `${w0 ? mk(0, S) : l3cCap(S)} ${mk(5, '…')} ${mk(1, thingEn)}.`;
+  else enM = likeEnglish(w0 ? mk(0, S) : S, me && !you, you, third, word, d ? d.jp : null, neg, past, thingEn, q);
+  return { enM, notes };
 }
 
 // ==== SENTENCE BUILDER (2026-10-22, Andrew) ====
@@ -155,6 +273,7 @@ const sbNorm = s => String(s || '').replace(/\s/g, '');
 function sbParticle(slot, it) {
   if (!it) return ['', ''];
   if (sbMode === 'being') return slot === 0 ? ['は', 'wa'] : slot === 4 ? beingLink(it.jp) : ['', ''];
+  if (sbMode === 'like') return slot === 0 ? ['は', 'wa'] : slot === 1 ? ['が', 'ga'] : ['', ''];
   if (slot === 0) return ['は', 'wa'];
   if (slot === 3) return /で$/.test(it.jp) ? ['', ''] : sbMode === 'give' ? ['に', 'ni'] : ['と', 'to'];
   if (slot === 4) return it.jp === 'あるいて' ? ['', ''] : ['で', 'de'];
@@ -189,6 +308,14 @@ function sbBuildColumns() {
       }
       c.items = list;
     });
+  }
+  // Liking's どんな question: the What column shows that kind's things (all
+  // of them, and a few others), so there's a real choice of answer.
+  if (sbMode === 'like' && sbTarget && sbTarget.likeCat) {
+    const col = cols.find(c => c.slotIdx === 1);
+    const all = likeAllThings().map(t => ({ jp: t.jp, ro: t.ro, en: t.en }));
+    const kind = shuffle(likeAllThings().filter(t => t.cat === sbTarget.likeCat).map(t => ({ jp: t.jp, ro: t.ro, en: t.en })));
+    if (col) col.items = shuffle(kind.concat(shuffle(all.filter(t => !kind.some(k => k.jp === t.jp))).slice(0, Math.max(3, 12 - kind.length))));
   }
   sbCols = cols;
 }
@@ -293,6 +420,7 @@ function sbEnglishOf(sel, endIdx, q) {
   const M = sbMode, notes = [];
   if (!Object.keys(sel).length) return { enM: '', notes };
   if (M === 'being') return sbEnglishBeing(sel, endIdx, q);
+  if (M === 'like') return sbEnglishLike(sel, endIdx, q);
   const e = SB_ENDS[endIdx], past = e[2] === 'past', neg = e[3];
   // When
   let timeEn = '', timeKind = null;
@@ -413,16 +541,16 @@ function sbEnglishBeing(sel, endIdx, q) {
   let compEn = mk(5, '…'), kind = null;
   const deg = d ? mk(2, 'very') + ' ' : '';
   if (c) {
-    const isNoun = /じん$/.test(c.jp) || beingJobs().some(j => j.jp === c.jp) || ['ひと', 'まち'].includes(c.jp);
+    const isNoun = /じん$/.test(c.jp) || beingJobs().some(j => j.jp === c.jp) || ['ひと', 'まち', 'ところ'].includes(c.jp);
     if (a) {
       // Adjective + noun: "a (very) kind person", "a famous doctor".
       kind = 'job';
       // たかい やま is high, not expensive (BEING_THING_EN, 12 Nov 2026).
-      const aEn = (BEING_THING_EN[a.jp] || {})[c.jp] || beingAdjEn(a.jp, person), nEn = c.jp === 'ひと' ? 'person' : c.jp === 'まち' ? 'town' : String(c.en || '').split(' / ')[0];
+      const aEn = (BEING_THING_EN[a.jp] || {})[c.jp] || beingAdjEn(a.jp, person), nEn = c.jp === 'ひと' ? 'person' : c.jp === 'まち' ? 'town' : c.jp === 'ところ' ? 'place' : String(c.en || '').split(' / ')[0];
       compEn = (/^[aeiou]/i.test(d ? 'very' : aEn) ? 'an ' : 'a ') + deg + mk(4, aEn) + ' ' + mk(5, nEn);
       if (!isNoun) notes.push(`${a.jp} describes a noun here — the last word wants to be a noun like ひと or まち`);
     } else if (/じん$/.test(c.jp)) { kind = 'nation'; compEn = deg + mk(5, c.en); }
-    else if (isNoun) { kind = 'job'; compEn = deg + mk(5, beingArticle(c.jp === 'ひと' ? 'person' : c.jp === 'まち' ? 'town' : c.en)); }
+    else if (isNoun) { kind = 'job'; compEn = deg + mk(5, beingArticle(c.jp === 'ひと' ? 'person' : c.jp === 'まち' ? 'town' : c.jp === 'ところ' ? 'place' : c.en)); }
     else { kind = 'adj'; compEn = deg + mk(5, (w0 && (BEING_THING_EN[c.jp] || {})[w0.jp]) || beingAdjEn(c.jp, person)); }
     // Which endings go with which words.
     const isI = !a && beingIsI(c.jp);
@@ -449,11 +577,12 @@ function sbEnglishBeing(sel, endIdx, q) {
 const SB_PART_DEFS = [
   ['who', tx('sbpart.who'), 1], ['when', tx('sbpart.when'), 2], ['often', tx('sbpart.often'), 3], ['mou', tx('sbpart.mou'), 3], ['degree', tx('sbpart.degree'), 3], ['with', tx('sbpart.with'), 4], ['to', tx('sbpart.to'), 4],
   ['place', tx('sbpart.place'), 5], ['tool', tx('sbpart.tool'), 5], ['describe', tx('sbpart.describe'), 5], ['how', tx('sbpart.how'), 5], ['what', tx('sbpart.what'), 6], ['whereTo', tx('sbpart.whereTo'), 6], ['is', tx('sbpart.is'), 6],
-  ['verb', tx('sbpart.verb'), 7], ['ending', tx('sbpart.ending'), 7],
+  ['like', tx('sbpart.like'), 6], ['verb', tx('sbpart.verb'), 7], ['ending', tx('sbpart.ending'), 7],
 ];
 
 // Slot (0-6) + mode -> part id.
 function sbPartId(slot, mode) {
+  if (mode === 'like') return ['who', 'what', 'degree', null, null, 'like', 'ending'][slot];
   return [
     'who', 'when', mode === 'being' ? 'degree' : 'often', mode === 'give' ? 'to' : 'with', mode === 'go' ? 'how' : mode === 'being' ? 'describe' : 'place', mode === 'go' ? 'whereTo' : mode === 'being' ? 'is' : 'what', 'verb',
   ][slot];
@@ -482,6 +611,7 @@ function sbBuilt() {
     const it = sbSel[i];
     if (!it) return;
     if (i === 6) {
+      if (sbMode === 'like') { const b = BEING_ENDS[sbEnd] || BEING_ENDS[0]; chunks.push({ slot: 6, jp: b[0] + (sbQ ? 'か' : ''), ro: b[1] + (sbQ ? ' ka' : '') }); return; }
       if (sbMode === 'being') {
         const b = BEING_ENDS[sbEnd], c5 = sbSel[5];
         // An い-word with its own ending: おもしろ|くない + です (the word chunk changes).
@@ -538,6 +668,7 @@ function sbAnswerFits(i, s) {
   }
   if (i === 4 && sbMode === 'do') return !!sgIsTool(w) === !!(T[4] && sgIsTool(sbNorm(T[4].word)));
   if (i === 5 && sbMode === 'go') return verb !== 'かえります';
+  if (i === 1 && sbMode === 'like') return !!sbTarget.likeCat && likeAllThings().some(t => t.cat === sbTarget.likeCat && sbNorm(t.jp) === w);
   return true;
 }
 
@@ -569,11 +700,11 @@ function sbAdoptAnswer(i, s) {
 // Sentence order card's slots 0-6, and the hooks for readings, endings and
 // か, the topic that can be left out, Answer it, and the columns.
 const SB_SLOT_IDS = [0, 1, 2, 3, 4, 5, 6];
-['do', 'go', 'give', 'being'].forEach(id => registerBuilderMode({
+['do', 'go', 'give', 'being', 'like'].forEach(id => registerBuilderMode({
   id,
-  label: { do: tx('sb.doing'), go: tx('sb.going'), give: tx('sb.giving'), being: tx('sb.being') }[id],
+  label: { do: tx('sb.doing'), go: tx('sb.going'), give: tx('sb.giving'), being: tx('sb.being'), like: tx('sb.liking') }[id],
   // The roles name what's missing ("missing: When, Verb").
-  get slots() { return SB_SLOT_IDS.map(i => [i, ((L3C_SLOTS[id] || [])[i] || { role: String(i) }).role.replace(/ \(.*\)$/, '')]); },
+  get slots() { return id === 'like' ? Object.keys(SB_LIKE_ROLES).map(i => [+i, SB_LIKE_ROLES[i]]) : SB_SLOT_IDS.map(i => [i, ((L3C_SLOTS[id] || [])[i] || { role: String(i) }).role.replace(/ \(.*\)$/, '')]); },
   // Doing: an object listed under a verb brings that verb with it.
   onPick: id === 'do' ? (i, card, same, groupVerb) => { if (!same && groupVerb && !(sbResult && sbResult[6] === 'right')) sbSel[6] = groupVerb; } : null,
 }));
@@ -590,12 +721,12 @@ setBuilderLanguage({
   },
   newTarget() {
     let t = null;
-    for (let i = 0; i < 10 && !(t = sbAnswer ? sbNewTargetAnswer() : sbMode === 'being' ? sbNewTargetBeing() : sbNewTarget()); i++);
+    for (let i = 0; i < 10 && !(t = sbAnswer ? sbNewTargetAnswer() : sbMode === 'being' ? sbNewTargetBeing() : sbMode === 'like' ? sbNewTargetLike() : sbNewTarget()); i++);
     return t;
   },
   buildColumns: sbBuildColumns,
   targetSel: t => t.slots,
-  beforeCheck: sel => sbBeingAdopt(sel),
+  beforeCheck: sel => { sbBeingAdopt(sel); sbLikeAdopt(sel); },
   same: (a, b) => sbNorm(a.jp) === sbNorm(b.jp),
   chunks: () => sbBuilt(),
   // Picking a word says it with its particle, or the verb with its ending.
@@ -608,6 +739,8 @@ setBuilderLanguage({
   mark(i, s, t) {
     if (i === 0 && !t && sbTarget.meImplied) return !s || s.jp === 'わたし' ? (s ? 'right' : null) : 'wrong';
     if (i === 0 && !t && sbTarget.optional0) return !s ? null : sbNorm(s.jp) === sbNorm(sbTarget.optional0) ? 'right' : 'wrong';
+    // Liking's yes / no answer: the thing can be said again or left out.
+    if (!t && sbTarget.optional && sbTarget.optional[i]) return !s ? null : sbNorm(s.jp) === sbNorm(sbTarget.optional[i]) ? 'right' : 'wrong';
     return undefined;
   },
   compare(i, s, t) {
@@ -641,7 +774,7 @@ setBuilderLanguage({
     SB_SLOT_IDS.forEach(i => {
       const r = res[i];
       if (!r) return; // not in the sentence and not picked (or "I" left out)
-      if (i === 6 && sbMode === 'being') { sbRecordPart('ending', r === 'right'); return; } // です is the only "verb"
+      if (i === 6 && (sbMode === 'being' || sbMode === 'like')) { sbRecordPart('ending', r === 'right'); return; } // です is the only "verb"
       if (i === 6) {
         if (r === 'missing') { sbRecordPart('verb', false); return; }
         sbRecordPart('verb', r === 'right' || r === 'ending');
@@ -736,11 +869,11 @@ function sbDrawColumns(colsEl) {
       const ends = document.createElement('div');
       ends.className = 'sb-ends';
       // Reading: the endings by meaning first, the Japanese small.
-      const being = sbMode === 'being';
-      const REV_EN = being ? ['is / will be', "isn't / won't be", 'was', "wasn't", "isn't (い-word)", 'was (い-word)', "wasn't (い-word)"] : ['does / will', "doesn't / won't", 'did', "didn't"];
-      const ENDS = being ? BEING_ENDS : SB_ENDS;
+      const being = sbMode === 'being', like = sbMode === 'like';
+      const REV_EN = like ? ['like(s)', "don't / doesn't", 'liked (past)', "didn't (past)"] : being ? ['is / will be', "isn't / won't be", 'was', "wasn't", "isn't (い-word)", 'was (い-word)', "wasn't (い-word)"] : ['does / will', "doesn't / won't", 'did', "didn't"];
+      const ENDS = like ? BEING_ENDS.slice(0, 4) : being ? BEING_ENDS : SB_ENDS;
       // い-word endings show as 〜くないです (they replace the word's own い).
-      const tl = e => !being ? '〜' : e[4] === 'i' ? '〜' : '';
+      const tl = e => like ? '' : !being ? '〜' : e[4] === 'i' ? '〜' : '';
       ends.innerHTML = ENDS.map((e, k) => `<button type="button" class="sb-end${being && e[4] === 'i' ? ' sb-end-i' : ''}${sbEnd === k ? ' active' : ''}" onclick="sbSetEnd(${k})">${sbReverse ? `${REV_EN[k]} <span class="sb-end-jp">${tl(e)}${e[0]}</span>` : tl(e) + e[0]}</button>`).join('')
         + `<button type="button" class="sb-end sb-end-q${sbQ ? ' active' : ''}" onclick="sbToggleQ()">${sbReverse ? 'a question <span class="sb-end-jp">か</span>' : '＋か (question)'}</button>`;
       col.appendChild(ends);

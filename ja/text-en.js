@@ -266,6 +266,10 @@ Object.assign(window.UI_TEXT, {
   "ds.giving": "Giving & receiving",
   "ds.being": "Being (X is Y)",
   "ds.sentenceOrder": "Sentence order",
+  "ds.liking": "Liking (X likes Y)",
+  "sb.liking": "Liking",
+  "sbpart.like": "Like / dislike",
+  "part.likeDislike": "Like / dislike",
   "ds.eg": "e.g. {ex}",
   // Sentence builder parts
   "sbpart.who": "Who は",

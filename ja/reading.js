@@ -170,6 +170,7 @@ function dsTimePool() {
 
 function dsColumns(mode) {
   if (mode === 'being') return dsBeingColumns();
+  if (mode === 'like') return dsLikeColumns();
   const who = { role: tx('part.who'), particle: 'は', note: 'Leave it out if it\'s obvious', items: dsPick(dsWhoPool(true), ['わたし', 'ともだち'], 7) };
   const when = { role: tx('part.when'), particle: '(に)', note: 'に only after days: どようびに', items: dsPick(dsTimePool(), ['きのう', 'きょう', 'あした', 'しゅうまつ', 'まいにち'], 11) };
   const freq = { role: tx('part.howOften'), particle: '–', note: 'あまり / ぜんぜん → verb ends ません · もう → 〜ました', items: L3_FREQ_WORDS.map(f => ({ jp: f.jp, ro: f.romaji, en: f.en })).concat(sgW('もう') ? [{ jp: 'もう', ro: 'mou', en: 'already / yet' }] : []) };
@@ -262,6 +263,7 @@ function buildDeskSheets() {
     { mode: 'go', title: tx('ds.going'), sub: tx('ds.sentenceOrder'), ex: 'わたしは しゅうまつ ははと でんしゃで デパートに いきます。' },
     { mode: 'give', title: tx('ds.giving'), sub: tx('ds.sentenceOrder'), ex: 'わたしは たんじょうびに ともだちに ぼうしを もらいました。' },
     { mode: 'being', title: tx('ds.being'), sub: tx('ds.sentenceOrder'), ex: 'あには いしゃです。 えいがは おもしろいです。' },
+    { mode: 'like', title: tx('ds.liking'), sub: tx('ds.sentenceOrder'), ex: 'わたしは ねこが とても すきです。 あには やさいが きらいです。' },
   ];
   el.innerHTML = pages.map(p => {
     const cols = dsColumns(p.mode);
@@ -320,6 +322,21 @@ function showDeskSheets() {
 }
 
 // Desk-sheet / builder columns for Being.
+// LIKING (L4 Lesson 4, 1 Dec 2026): who は, the thing が, とても / あまり, the
+// liking word and です - the order it's said in (slots 1, 2, 3, 6, 7).
+function dsLikeColumns() {
+  const who = { role: tx('part.who'), particle: 'は', note: "Leave it out if it's you", items: dsPick(dsWhoPool(true), ['わたし', 'ともだち', 'はは'], 7) };
+  const things = likeAllThings().map(t => ({ jp: t.jp, ro: t.ro, en: t.en }));
+  const what = { role: tx('part.what'), particle: 'が', note: 'が, not を: すき describes the thing', items: dsPick(things, ['えいが', 'どうぶつ', 'すし', 'ねこ', 'おんがく'], 12) };
+  const degree = { role: tx('part.howMuch'), particle: '–', note: 'とても → です · あまり → じゃありません', items: ['とても', 'あまり'].filter(d => sgW(d)).map(d => ({ jp: d, ro: sgW(d).ro, en: d === 'とても' ? 'really, a lot' : 'not much (+ negative)' })) };
+  const word = { role: tx('part.likeDislike'), particle: '–', note: 'な-words: すきです, すきじゃありません', items: ['すき', 'だいすき', 'きらい', 'だいきらい'].filter(w => sgW(w)).map(w => ({ jp: w, ro: sgW(w).ro, en: LIKE_WORD_EN[w] })) };
+  const verb = { role: 'です', particle: '。/か', note: 'です and its endings · か for a question', lead: [{ jp: 'です', ro: 'desu', en: 'is / am / are' }],
+    ends: [['です', 'like(s)'], ['じゃありません', "don't / doesn't"], ['でした', 'did (past)'], ['じゃありませんでした', "didn't (past)"]] };
+  const cols = [who, what, degree, word, verb];
+  [1, 2, 3, 6, 7].forEach((slot, i) => { cols[i].slot = slot; });
+  return cols;
+}
+
 function dsBeingColumns(who) {
   const things = [...new Set(BEING_THINGS.flatMap(g => g.objs))].filter(o => sgW(o)).map(o => dsItem(o, beingTopicEn(o)));
   const whoCol = { role: tx('part.whoWhat'), particle: 'は', note: 'a person, a place, or a thing to describe', items: dsPick(dsWhoPool(true), ['わたし', 'ともだち', 'はは'], 6).concat(dsPick(things, ['マンチェスター'], 6)) };
@@ -332,7 +349,7 @@ function dsBeingColumns(who) {
   const jobs = dsPick(beingJobs().map(j => ({ jp: j.jp, ro: j.romaji, en: beingEnWord(j) })), ['がくせい', 'いしゃ', 'かいしゃいん'], 8);
   const nations = dsPick(beingNations(), ['イギリスじん', 'にほんじん'], 4);
   const adjs = dsPick(allAdjs.map(adjCard), ['おもしろい', 'きれい', 'しずか', 'むずかしい'], 10);
-  const nouns = ['ひと', 'まち', 'やま', 'かさ', 'シャツ'].filter(n => sgW(n)).map(n => dsItem(n));
+  const nouns = ['ひと', 'まち', 'ところ', 'やま', 'かさ', 'シャツ'].filter(n => sgW(n)).map(n => dsItem(n));
   const what = { role: tx('part.whatTheyAre'), particle: '–', note: 'then です — い-words change their own ending: おもしろくないです', wide: true,
     groups: [{ verb: { jp: 'しごと', ro: 'shigoto', en: 'jobs' }, items: jobs }, { verb: { jp: '〜じん', ro: '~jin', en: 'nationality' }, items: nations },
       { verb: { jp: 'どんな？', ro: 'donna', en: 'describing' }, items: adjs }, { verb: { jp: 'ひと・まち…', ro: 'hito, machi…', en: 'a noun to describe' }, items: nouns }].filter(g => g.items.length) };

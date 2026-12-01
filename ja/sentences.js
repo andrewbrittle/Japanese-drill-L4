@@ -122,7 +122,8 @@ const SG_OBJECT_VERBS = [
   { v: 'たべます', en: 'eat', list: true, objs: [['ごはん', 'rice'], ['さかな', 'fish'], ['にく', 'meat'], ['やさい', 'vegetables'], ['ラーメン', 'ramen'], ['パスタ', 'pasta'], ['すし', 'sushi'], ['カレー', 'curry'], ['てんぷら', 'tempura'], ['ピザ', 'pizza'],
     ['ステーキ', 'steak'], ['ぎょうざ', 'gyoza'], ['ぶたにく', 'pork'], ['ぎゅうにく', 'beef'], ['とりにく', 'chicken'], ['えび', 'prawns'], ['たこ', 'octopus'], ['いか', 'squid']], places: ['うち', 'レストラン', 'しょくどう'], futHave: true },
   { v: 'たべます', en: 'eat', list: true, objs: [['りんご', 'apples'], ['バナナ', 'bananas'], ['シリアル', 'cereal'], ['ヨーグルト', 'yoghurt'], ['なっとう', 'natto']], places: ['うち'], futHave: true },
-  { v: 'のみます', en: 'drink', list: true, objs: [['コーヒー', 'coffee'], ['アイスコーヒー', 'iced coffee'], ['おちゃ', 'green tea'], ['にほんちゃ', 'Japanese tea'], ['こうちゃ', 'black tea'], ['ジュース', 'juice'], ['ぎゅうにゅう', 'milk'], ['みず', 'water']], places: ['うち', 'カフェ', 'きっさてん', 'レストラン'], futHave: true },
+  { v: 'たべます', en: 'eat', list: true, objs: [['チョコレート', 'chocolate'], ['ドーナッツ', 'doughnuts'], ['マカロン', 'macarons'], ['ビスケット', 'biscuits']], places: ['うち', 'カフェ', 'きっさてん'] },
+  { v: 'のみます', en: 'drink', list: true, objs: [['コーヒー', 'coffee'], ['アイスコーヒー', 'iced coffee'], ['おちゃ', 'green tea'], ['にほんちゃ', 'Japanese tea'], ['こうちゃ', 'black tea'], ['まっちゃ', 'matcha'], ['ハーブティー', 'herbal tea'], ['ジュース', 'juice'], ['ぎゅうにゅう', 'milk'], ['みず', 'water']], places: ['うち', 'カフェ', 'きっさてん', 'レストラン'], futHave: true },
   { v: 'のみます', en: 'drink', objs: [['スポーツドリンク', 'sports drinks', 'a sports drink']], places: ['ジム', 'うち'], futHave: true },
   { v: 'のみます', en: 'drink', list: true, objs: [['ビール', 'beer'], ['ワイン', 'wine']], places: ['うち', 'レストラン', 'バー', 'パブ'], futHave: true, adult: true, noMorning: true },
   { v: 'のみます', en: 'drink', objs: [['おさけ', 'alcohol']], places: ['うち', 'レストラン', 'バー', 'パブ'], adult: true, noMorning: true },
@@ -136,8 +137,10 @@ const SG_OBJECT_VERBS = [
   { v: 'かいます', en: 'buy', objs: [['カメラ', 'cameras', 'a camera']], places: ['カメラや', 'デパート'], once: true },
   { v: 'みます', en: 'watch', objs: [['テレビ', 'TV', 'TV'], ['ニュース', 'the news', 'the news'], ['ドラマ', 'dramas', 'a drama'], ['スポーツ', 'sport', 'sport'], ['ビデオ', 'videos', 'a video']], places: ['うち', 'いま'] },
   { v: 'みます', en: 'watch', objs: [['えいが', 'films', 'a film']], places: ['うち', 'えいがかん'] },
+  // L4 Lesson 4 (1 Dec 2026): the things the class asked どんな about.
+  { v: 'みます', en: 'watch', objs: [['アニメ', 'anime', 'an anime'], ['すもう', 'sumo', 'sumo']], places: ['うち', 'いま'] },
   { v: 'みます', en: 'watch', objs: [['おしばい', 'plays', 'a play']], places: [], outing: true, noLunch: true },
-  { v: 'ききます', en: 'listen to', objs: [['おんがく', 'music', 'music'], ['ラジオ', 'the radio', 'the radio'], ['ポップス', 'pop music', 'pop music'], ['オペラ', 'opera', 'opera']], places: ['うち', 'へや', 'いま'] },
+  { v: 'ききます', en: 'listen to', objs: [['おんがく', 'music', 'music'], ['ラジオ', 'the radio', 'the radio'], ['ポップス', 'pop music', 'pop music'], ['Jポップ', 'J-pop', 'J-pop'], ['オペラ', 'opera', 'opera']], places: ['うち', 'へや', 'いま'] },
   { v: 'よみます', en: 'read', objs: [['ほん', 'books', 'a book'], ['しんぶん', 'the newspaper', 'the newspaper'], ['ざっし', 'magazines', 'a magazine']], places: ['うち', 'へや', 'しんしつ', 'カフェ', 'きっさてん', 'としょかん', 'こうえん'] },
   { v: 'かきます', en: 'write', objs: [['メール', 'emails', 'an email'], ['てがみ', 'letters', 'a letter'], ['レポート', 'reports', 'a report']], places: ['うち', 'かいしゃ', 'じむしょ'] },
   { v: 'とります', en: 'take', objs: [['しゃしん', 'photos', 'photos'], ['セルフィー', 'selfies', 'selfies']], places: ['こうえん', 'うみ', 'やま', 'いなか', 'どうぶつえん'] },
@@ -166,6 +169,8 @@ const SG_OBJECT_VERBS = [
   { v: 'します', phrase: true, objs: [['しゅくだい', 'do the homework']], places: ['うち', 'へや', 'としょかん'] },
   { v: 'します', phrase: true, objs: [['さんぽ', 'go for a walk']], places: ['こうえん', 'いなか'] },
   { v: 'します', phrase: true, objs: [['かいもの', 'go shopping']], places: ['デパート', 'スーパー'] },
+  { v: 'します', phrase: true, objs: [['ウインドーショッピング', 'go window shopping']], places: ['デパート'], outing: true },
+  { v: 'します', phrase: true, objs: [['つり', 'go fishing']], places: ['うみ'], outing: true, dayOnly: true, noLunch: true },
   { v: 'します', phrase: true, objs: [['しごと', 'work']], places: ['うち', 'かいしゃ', 'じむしょ'], workObj: true },
   { v: 'します', phrase: true, objs: [['カラオケ', 'do karaoke']], places: [], outing: true, noLunch: true },
   { v: 'します', phrase: true, objs: [['ダンス', 'dance']], places: [] },
@@ -874,6 +879,262 @@ function sgButSentence() {
     en: sgCap(`${topicEn} ${be} ${beingThingAdjEn(a1, o)}, but ${pron} ${be} ${beingThingAdjEn(a2, o)}.`) }];
 }
 
+// ==== LIKES AND DISLIKES (L4 Lesson 4, 1 Dec 2026) ====
+// "わたしは ねこが すきです": who は, the thing が, とても / あまり, the liking word
+// (すき, だいすき, きらい, だいきらい - な-words) and です or じゃありません. One
+// engine for the builder's Liking mode, its Answer it, the desk sheet and
+// the daily sentences: likePick chooses the words, likeBuild lays them out
+// (slots 0 who, 1 thing, 2 how much, 5 liking word, 6 the ending - the
+// order the sentence is said in).
+// LIKE_THINGS: the class's どんな categories, each with its members as
+// [kana, English as a liked thing ("I like ___")]; a category can itself be
+// liked. LIKE_SINGLES: other things to like or not. Only taught words show.
+const LIKE_THINGS = [
+  { cat: ['えいが', 'films'], items: [['アニメ', 'anime'], ['ホラー', 'horror films'], ['アクション', 'action films'], ['ロマンス', 'romantic films'], ['ファンタジー', 'fantasy films'], ['スパイ', 'spy films'], ['ミュージカル', 'musicals'], ['ドラマ', 'dramas']] },
+  { cat: ['どうぶつ', 'animals'], items: [['いぬ', 'dogs'], ['ねこ', 'cats'], ['パンダ', 'pandas'], ['ぞう', 'elephants'], ['ライオン', 'lions'], ['うさぎ', 'rabbits'], ['きりん', 'giraffes'], ['うま', 'horses'], ['とら', 'tigers'], ['ハムスター', 'hamsters']] },
+  { cat: ['はな', 'flowers'], items: [['さくら', 'cherry blossom'], ['ばら', 'roses'], ['ゆり', 'lilies'], ['ひまわり', 'sunflowers'], ['すみれ', 'violets']] },
+  { cat: ['おちゃ', 'tea'], items: [['にほんちゃ', 'Japanese tea'], ['こうちゃ', 'black tea'], ['まっちゃ', 'matcha'], ['ハーブティー', 'herbal tea']] },
+  { cat: ['おかし', 'sweets'], items: [['チョコレート', 'chocolate'], ['マカロン', 'macarons'], ['ビスケット', 'biscuits'], ['ドーナッツ', 'doughnuts'], ['ケーキ', 'cake']] },
+  { cat: ['スポーツ', 'sport'], items: [['テニス', 'tennis'], ['サッカー', 'football'], ['ゴルフ', 'golf'], ['じゅうどう', 'judo'], ['すもう', 'sumo'], ['スキー', 'skiing']] },
+  { cat: ['おんがく', 'music'], items: [['Jポップ', 'J-pop'], ['ポップス', 'pop music'], ['オペラ', 'opera']] },
+  { cat: ['のりもの', 'vehicles'], items: [['ひこうき', 'planes'], ['くるま', 'cars'], ['でんしゃ', 'trains'], ['ふね', 'boats'], ['せんすいかん', 'submarines'], ['じてんしゃ', 'bikes']] },
+  { cat: ['りょうり', 'food (cooking)'], items: [['すし', 'sushi'], ['ラーメン', 'ramen'], ['カレー', 'curry'], ['てんぷら', 'tempura'], ['ピザ', 'pizza'], ['やきとり', 'yakitori']] },
+];
+
+const LIKE_SINGLES = [['やさい', 'vegetables'], ['にく', 'meat'], ['さかな', 'fish'], ['くだもの', 'fruit'], ['おさけ', 'alcohol', 'adult'], ['コーヒー', 'coffee'],
+  ['さんぽ', 'going for walks'], ['つり', 'fishing'], ['カラオケ', 'karaoke'], ['ダンス', 'dancing'], ['ゲーム', 'games'], ['まつり', 'festivals'],
+  ['ウインドーショッピング', 'window shopping'], ['かいもの', 'shopping'], ['にほんご', 'Japanese'], ['べんきょう', 'studying'], ['しごと', 'my work', 'me'],
+  ['なつ', 'summer'], ['ふゆ', 'winter'], ['なつやすみ', 'the summer holidays']];
+
+// The scale (the handout's A-G), as [liking word, how much, negative]:
+// だいすき, とても すき, すき, すきじゃ ありません, あまり すきじゃ ありません,
+// きらい, だいきらい.
+const LIKE_SCALE = [['だいすき', null, false], ['すき', 'とても', false], ['すき', null, false], ['すき', null, true], ['すき', 'あまり', true], ['きらい', null, false], ['だいきらい', null, false]];
+
+const LIKE_WORD_EN = { すき: 'like', だいすき: 'love', きらい: 'dislike', だいきらい: 'hate' };
+
+function likeAllThings() {
+  const seen = new Set(), out = [];
+  const add = (jp, en, cat, flag) => { if (!seen.has(jp) && sgW(jp)) { seen.add(jp); out.push({ jp, ro: sgW(jp).ro, en, cat, adult: flag === 'adult', meOnly: flag === 'me' }); } };
+  LIKE_THINGS.forEach(c => { add(c.cat[0], c.cat[1], null); c.items.forEach(([jp, en]) => add(jp, en, c.cat[0])); });
+  LIKE_SINGLES.forEach(([jp, en, f]) => add(jp, en, null, f));
+  return out;
+}
+
+// The liked thing's English, wherever it came from.
+function likeThingEn(jp) {
+  const t = likeAllThings().find(x => x.jp === jp);
+  if (t) return t.en;
+  const it = l3TaughtItem(jp);
+  return it ? beingEnWord(it) : jp;
+}
+
+// opts.me: the subject is you (Answer it); opts.thing / opts.cat: a given
+// thing, or one from a category; opts.level: a point on the scale.
+function likePick(opts = {}) {
+  if (!['すき', 'きらい'].every(w => sgW(w))) return null;
+  const subj = opts.me ? { segs: [], en: 'I', me: true, third: false } : sgSubject({ noTeacher: true });
+  if (!subj) return null;
+  let pool = likeAllThings().filter(t => !(t.adult && subj.child) && !(t.meOnly && !subj.me));
+  if (opts.cat) pool = pool.filter(t => t.cat === opts.cat);
+  const thing = opts.thing ? pool.find(t => t.jp === opts.thing) : sgPick(pool);
+  if (!thing) return null;
+  const scale = LIKE_SCALE.filter(s => sgW(s[0]) && (!s[1] || sgW(s[1])));
+  const lv = opts.level || sgPick(scale);
+  if (!lv) return null;
+  return { subj, thing, word: lv[0], degree: lv[1], neg: lv[2], tense: 'hab', q: !!opts.q };
+}
+
+// The ending's index in BEING_ENDS: です 0, じゃありません 1, でした 2, じゃありませんでした 3.
+const likeEndIdx = w => (w.tense === 'past' ? 2 : 0) + (w.neg ? 1 : 0);
+
+// English, slot-coloured: "I mk6(don't) mk5(like) mk1(cats) mk2(much)".
+function likeEnglish(S, me, you, third, word, degree, neg, past, thingEn, q) {
+  const base = LIKE_WORD_EN[word] || 'like';
+  const really = degree === 'とても' ? mk(2, 'really') + ' ' : '';
+  const much = degree === 'あまり' ? ' ' + mk(2, 'much') : '';
+  const T = mk(1, thingEn);
+  const s3 = v => v + 's'; // like, love, hate, dislike: all just add s
+  if (q) {
+    const aux = past ? (neg ? "Didn't" : 'Did') : third ? (neg ? "Doesn't" : 'Does') : (neg ? "Don't" : 'Do');
+    return `${mk(6, aux)} ${S} ${really}${mk(5, base)} ${T}${much}?`;
+  }
+  let v;
+  if (neg) v = mk(6, past ? "didn't" : third ? "doesn't" : "don't") + ' ' + really + mk(5, base);
+  else v = really + mk(5, past ? base.replace(/e$/, '') + 'ed' : third ? s3(base) : base);
+  return l3cCap(`${S} ${v} ${T}${much}.`);
+}
+
+function likeBuild(w, opts = {}) {
+  const parts = [];
+  if (w.subj.segs.length && !opts.noTopic) w.subj.segs.forEach(sg => parts.push({ slot: 0, jp: sg.jp, ro: sg.ro }));
+  if (!opts.noThing) { const s = sgSeg(w.thing.jp, 'が', 'ga'); parts.push({ slot: 1, jp: s.jp, ro: s.ro }); }
+  if (w.degree) parts.push({ slot: 2, jp: w.degree, ro: sgW(w.degree).ro });
+  const lw = sgW(w.word);
+  parts.push({ slot: 5, jp: lw.jp, ro: lw.ro });
+  const endIdx = likeEndIdx(w), e = BEING_ENDS[endIdx];
+  parts.push({ slot: 6, jp: e[0] + (w.q ? ' か' : ''), ro: e[1] + (w.q ? ' ka' : '') });
+  const me = !!w.subj.me, you = me && w.q;
+  const S = you ? 'you' : me ? 'I' : w.subj.en;
+  const enM = likeEnglish(w.subj.segs.length && !opts.noTopic && !me ? mk(0, S) : S, me && !you, you, !!w.subj.third, w.word, w.degree, w.neg, w.tense === 'past', w.thing.en, w.q);
+  const jp = parts.map(x => x.jp).join(' ') + '。';
+  return { parts, endIdx, q: w.q, jp: w.q ? jp.replace(/ か。$/, ' か。') : jp, romaji: sgCap(parts.map(x => x.ro).join(' ')) + (w.q ? '?' : '.'), enM };
+}
+
+const likeLine = ex => ({ jp: ex.jp, ro: ex.romaji, en: l3cEnPlain(ex.enM) });
+
+// The daily sentence: someone likes (or doesn't) something.
+function sgLikeSentence() {
+  const w = likePick();
+  return w ? [likeLine(likeBuild(w))] : null;
+}
+
+// 〜が すきですか - answered on the scale; a category is followed up with
+// どんな 〜が すきですか, answered with a name (the handout's れい).
+function sgLikeQA() {
+  const w = likePick({ me: true });
+  if (!w) return null;
+  const q = Object.assign({}, w, { word: 'すき', degree: null, neg: false, q: true });
+  const qx = likeBuild(q);
+  // The answer leaves the thing out (はい、すきです), so its English says "it".
+  const a = likeBuild(Object.assign({}, w, { thing: Object.assign({}, w.thing, { en: 'it' }) }), { noThing: true });
+  const yes = !w.neg && ['すき', 'だいすき'].includes(w.word);
+  const lineA = { jp: (yes ? 'はい、' : 'いいえ、') + a.jp, ro: (yes ? 'Hai, ' : 'Iie, ') + a.romaji.charAt(0).toLowerCase() + a.romaji.slice(1), en: (yes ? 'Yes, ' : 'No, ') + l3cEnPlain(a.enM) };
+  const out = [likeLine(qx), lineA];
+  const cat = LIKE_THINGS.find(c => c.cat[0] === w.thing.jp);
+  if (yes && cat && sgW('どんな')) {
+    const m = sgPick(cat.items.filter(([jp]) => sgW(jp)));
+    if (m) {
+      out.push({ jp: `どんな ${sgSeg(w.thing.jp, 'が', 'ga').jp} すき です か。`, ro: `Donna ${sgW(w.thing.jp).ro} ga suki desu ka?`, en: `What kind of ${w.thing.en} do you like?` });
+      out.push({ jp: `${sgSeg(m[0], 'が', 'ga').jp} すき です。`, ro: sgCap(`${sgW(m[0]).ro} ga suki desu.`), en: `I like ${m[1]}.` });
+    }
+  }
+  return out;
+}
+
+// 〜から: a reason, then what follows from it. Three kinds: liking something
+// and so doing it often (or not), the class's everyday reasons, and どうして
+// ですか answered with から.
+// LIKE_DOING: a liked thing -> doing it, from the activity lists (the thing
+// as an object of みます, ききます, たべます, のみます or します).
+function likeDoing(jp) {
+  const V = SG_OBJECT_VERBS.find(V => sgW(V.v) && !V.workObj && !V.routine && V.objs.some(o => o[0] === jp));
+  if (!V) return null;
+  const o = V.objs.find(o => o[0] === jp);
+  return { V, o };
+}
+
+// Everyday reasons and what follows (written for the app, not taken from the
+// handout): [reason segs, reason English, result segs, result English].
+// Words are checked as taught when used.
+const KARA_PAIRS = [
+  [['きょう は', 'あめ です'], "it's raining today", ['うち で', 'べんきょう します'], "I'll study at home"],
+  [['きょう は', 'あめ です'], "it's raining today", ['こうえん へ', 'いきません'], "I'm not going to the park"],
+  [['いそがしい です'], "I'm busy", ['ともだち に', 'あいません'], "I won't see my friends"],
+  [['あした は', 'しけん です'], "I've got an exam tomorrow", ['こんばん', 'べんきょう します'], "I'm studying tonight"],
+  [['あした は', 'ひま です'], "I'm free tomorrow", ['えいが を', 'みます'], "I'll watch a film"],
+  [['きょう は', 'さむい です'], "it's cold today", ['うち に', 'います'], "I'm staying at home"],
+  [['きょう は', 'わたし の', 'たんじょうび です'], "it's my birthday today", ['ケーキ を', 'たべます'], "I'm having cake"],
+  [['ちかてつ は', 'べんり です'], 'the underground is convenient', ['くるま を', 'かいません'], "I'm not buying a car"],
+  [['ベジタリアン です'], "I'm vegetarian", ['にく を', 'たべません'], "I don't eat meat"],
+  [['さいふ を', 'わすれました'], 'I forgot my wallet', ['なに も', 'かいませんでした'], "I didn't buy anything"],
+  [['にほんご が', 'すき です'], 'I like Japanese', ['まいにち', 'べんきょう します'], 'I study every day'],
+  [['ともだち の', 'うち は', 'とおい です'], "my friend's house is far", ['でんしゃ で', 'いきます'], "I'll go by train"],
+];
+
+function karaPairOk(segs) {
+  return segs.every(s => s.split(' ').every(x => sgW(x) || ['は', 'が', 'を', 'に', 'で', 'へ', 'の', 'も', 'です', 'します'].includes(x) || /^[^぀-ヿ]/.test(x) || sgW(x.replace(/です$/, ''))));
+}
+
+const karaRo = segs => segs.join(' ').split(' ').map(x => sgW(x) ? sgW(x).ro : ({ は: 'wa', が: 'ga', を: 'o', に: 'ni', で: 'de', へ: 'e', の: 'no', も: 'mo', です: 'desu', します: 'shimasu' })[x] || x).join(' ');
+
+function sgKaraSentence() {
+  if (!sgW('〜から')) return null;
+  const r = sgRand();
+  if (r < 0.45) {
+    // Liking -> doing (or not): "えいがが すきですから、よく えいがを みます。"
+    const things = likeAllThings().filter(t => likeDoing(t.jp) && !t.adult);
+    const t = sgPick(things);
+    if (!t) return null;
+    const { V, o } = likeDoing(t.jp);
+    const like = sgChance(0.7);
+    const word = like ? sgPick(['すき', 'だいすき'].filter(x => sgW(x))) : sgPick(['きらい', 'だいきらい'].filter(x => sgW(x)));
+    const adv = like ? 'よく' : sgPick(['あまり', 'ぜんぜん'].filter(x => sgW(x)));
+    if (!word || !adv || !sgW(adv)) return null;
+    const vo = V.phrase ? sgSeg(o[0], 'を', 'o') : sgSeg(o[0], 'を', 'o');
+    const vb = sgVerb(V.v, 'hab', !like);
+    const jp = `${sgSeg(t.jp, 'が', 'ga').jp} ${word} です から、 ${adv} ${vo.jp} ${vb.jp}。`;
+    const ro = sgCap(`${t.ro} ga ${sgW(word).ro} desu kara, ${sgW(adv).ro} ${vo.ro} ${vb.ro}.`);
+    const act = V.phrase ? o[1] : `${V.en} ${o[1]}`;
+    const en = like ? `I ${LIKE_WORD_EN[word]} ${t.en}, so I often ${act}.` : `I ${LIKE_WORD_EN[word]} ${t.en}, so I ${adv === 'ぜんぜん' ? 'never' : "don't often"} ${act}.`;
+    return [{ jp, ro, en }];
+  }
+  const pairs = KARA_PAIRS.filter(p => karaPairOk(p[0]) && karaPairOk(p[2]));
+  const p = sgPick(pairs);
+  if (!p) return null;
+  const reason = p[0].join(' '), result = p[2].join(' ');
+  if (r < 0.75 || !sgW('どうして')) {
+    return [{ jp: `${reason} から、 ${result}。`, ro: sgCap(`${karaRo(p[0])} kara, ${karaRo(p[2])}.`), en: sgCap(`${p[1]}, so ${p[3]}.`) }];
+  }
+  // A: (the result) - B: どうして ですか - A: (the reason) から。
+  return [{ jp: `${result}。`, ro: sgCap(`${karaRo(p[2])}.`), en: sgCap(`${p[3]}.`) },
+    { jp: 'どうして です か。', ro: 'Doushite desu ka?', en: 'Why is that?' },
+    { jp: `${reason} から。`, ro: sgCap(`${karaRo(p[0])} kara.`), en: sgCap(`because ${p[1]}.`) }];
+}
+
+// から or が: the same start, once each way (written for the app).
+const KARA_GA = [
+  [['あした は', 'ひま です'], "I'm free tomorrow", ['ともだち に', 'あいます'], "I'll see a friend", ['どこ も', 'いきません'], "I'm not going anywhere"],
+  [['この レストラン は', 'たかい です'], 'this restaurant is expensive', ['あまり', 'いきません'], "I don't often go", ['おいしい です'], "it's good"],
+  [['きょう は', 'さむい です'], "it's cold today", ['うち に', 'います'], "I'm staying at home", ['さんぽ を', 'します'], "I'm going for a walk"],
+  [['にほんご は', 'むずかしい です'], 'Japanese is difficult', ['まいにち', 'べんきょう します'], 'I study every day', ['おもしろい です'], "it's interesting"],
+  [['わたし は', 'ねこ が', 'すき です'], 'I like cats', ['ねこ を', 'かいます'], "I'm getting a cat", ['いぬ は', 'あまり', 'すき じゃ ありません'], "I'm not so keen on dogs"],
+];
+
+function sgKaraGaPair() {
+  if (!sgW('〜から') || !sgW('〜が')) return null;
+  const p = sgPick(KARA_GA.filter(x => [x[0], x[2], x[4]].every(karaPairOk)));
+  if (!p) return null;
+  const st = p[0].join(' '), stRo = karaRo(p[0]);
+  return [{ jp: `${st} から、 ${p[2].join(' ')}。`, ro: sgCap(`${stRo} kara, ${karaRo(p[2])}.`), en: sgCap(`${p[1]}, so ${p[3]}.`) },
+    { jp: `${st} が、 ${p[4].join(' ')}。`, ro: sgCap(`${stRo} ga, ${karaRo(p[4])}.`), en: sgCap(`${p[1]}, but ${p[5]}.`) }];
+}
+
+// Saying no to an invitation (the handout's role play, the app's own
+// words): the invitation, then "Saturday? It's a shame, but Saturday is
+// work." - and "Ah, another time, then."
+const DECLINE_REASONS = [['しごと', "I've got work"], ['しけん', "I've got an exam"], ['しゅっちょう', "I'm away on business"], ['ひっこし', "I'm moving house"], ['セミナー', "I've got a seminar"], ['めんせつ', "I've got a job interview"]];
+
+function sgDeclineQA() {
+  if (!['ざんねんですが', 'じゃあ また こんど'].every(w => sgW(w))) return null;
+  const ex = sgInviteQA();
+  if (!ex || !ex[0].time) return null;
+  const t = ex[0].time, tj = t.seg.jp.replace(/ に$/, ''), tro = t.seg.ro.replace(/ ni$/, '');
+  if (/まい|いつも/.test(tj)) return null;
+  const why = sgPick(DECLINE_REASONS.filter(([jp]) => sgW(jp)));
+  if (!why) return null;
+  const when = t.en.replace(/^on /, '');
+  const no = { jp: `${tj} です か。 ざんねんですが、 ${tj} は ${why[0]} です。`, ro: sgCap(`${tro} desu ka? Zannen desu ga, ${tro} wa ${sgW(why[0]).ro} desu.`), en: `${sgCap(when)}? It's a shame, but ${t.en} ${why[1]}.` };
+  const bye = { jp: 'そう です か。 じゃあ また こんど。', ro: 'Sou desu ka. Jaa mata kondo.', en: 'Oh, I see. Another time, then.' };
+  return [ex[0], no, bye];
+}
+
+// Visiting someone (L4 Lessons 1 and 3): the host offers another, and the
+// guest says it's time to go.
+function sgVisitQA() {
+  const opts = [];
+  if (sgOk('もう いっぱい', 'いかがですか', 'けっこうです')) opts.push([
+    { jp: 'もう いっぱい いかが です か。', ro: 'Mou ippai ikaga desu ka?', en: 'Would you like another cup?' },
+    { jp: 'いいえ、 けっこう です。', ro: 'Iie, kekkou desu.', en: "No, I'm fine, thank you." }]);
+  if (sgOk('もう ひとつ', 'いかがですか', 'けっこうです')) opts.push([
+    { jp: 'もう ひとつ いかが です か。', ro: 'Mou hitotsu ikaga desu ka?', en: 'Would you like another one?' },
+    { jp: 'いいえ、 けっこう です。', ro: 'Iie, kekkou desu.', en: "No, I'm fine, thank you." }]);
+  if (sgOk('そろそろ しつれいします', 'また いらっしゃって ください')) opts.push([
+    { jp: 'そろそろ しつれい します。', ro: 'Sorosoro shitsurei shimasu.', en: 'I should be going.' },
+    { jp: 'そう です か。 また いらっしゃって ください。', ro: 'Sou desu ka. Mata irasshatte kudasai.', en: 'Oh, I see. Please come again.' }]);
+  return opts.length ? sgPick(opts) : null;
+}
+
 function sgQA() {
   const kind = sgPick(['what', 'what', 'where', 'where', 'who', 'who', 'when', 'freq', 'freq', 'whattime']);
   const tense = sgPick(['fut', 'past', 'hab']);
@@ -953,7 +1214,7 @@ function sgInviteQA() {
   if (!['ええ', 'いいですね', 'ちょっと'].every(w => sgW(w))) return null;
   const together = sgChance(0.5) && sgW('いっしょに');
   const segs = [];
-  let phrase, placeEn = '', verbJp, thing, timeEn;
+  let phrase, placeEn = '', verbJp, thing, timeEn, usedTime = null; // usedTime: for sgDeclineQA's "Saturday? ..."
   if (sgChance(0.6)) {
     // Only things you'd actually invite someone to: not reading/writing/
     // everyday shopping, and not things that only happen at home (breakfast,
@@ -972,7 +1233,7 @@ function sgInviteQA() {
     if (places.length && sgChance(0.5)) { const p = sgPick(places); segs.push(sgSeg(p, 'で', 'de')); placeEn = sgPlaceEn(p); }
     segs.push(sgSeg(o[0], 'を', 'o'));
     phrase = sgActPhrase(V, o, 'fut'); verbJp = V.v; thing = o[0];
-    timeEn = time.en;
+    timeEn = time.en; usedTime = time;
   } else {
     // Everyday destinations only where you'd go together (not the supermarket or station).
     const ok = Object.entries(SG_DEST).filter(([jp, v]) => sgW(jp) && (['outing', 'daytrip', 'event', 'bar'].includes(v[1])
@@ -986,11 +1247,12 @@ function sgInviteQA() {
     if (together) segs.push(sgSeg('いっしょに'));
     segs.push(sgSeg(dest, 'に', 'ni'));
     phrase = 'go ' + destEn; verbJp = 'いきます'; thing = dest;
-    timeEn = time.en;
+    timeEn = time.en; usedTime = time;
   }
   const v = sgW(verbJp);
   segs.push({ jp: v.jp.replace(/ます$/, 'ません'), ro: v.ro.replace(/masu$/, 'masen') });
   const q = sgJoin(segs, null, true);
+  q.time = usedTime;
   q.en = `Why don't we ${[phrase, together && 'together', placeEn, timeEn].filter(Boolean).join(' ')}?`;
   const r = sgRand();
   let a;
@@ -1186,6 +1448,15 @@ const BEING_THINGS = [
   { objs: ['ほっかいどう'], adjs: ['さむい', 'おおきい', 'きれい', 'ゆうめい'], place: true },
   { objs: ['きゅうりょう'], adjs: ['たかい', 'やすい', 'いい'] },
   { objs: ['ペット'], adjs: ['かわいい', 'おおきい', 'ちいさい', 'げんき'] },
+  // Catching up L4 Lessons 1-3 (1 Dec 2026): words the class met that no
+  // sentence used yet.
+  { objs: ['さくら', 'にじ'], adjs: ['きれい', 'すてき', 'すごい'], adjNoun: true },
+  { objs: ['パンダ', 'ハムスター'], adjs: ['かわいい', 'おおきい', 'ちいさい', 'げんき'], adjNoun: true },
+  { objs: ['ケース'], adjs: ['かわいい', 'かっこいい', 'すてき', 'あたらしい', 'ふるい', 'たかい', 'やすい'], adjNoun: true, colours: true },
+  { objs: ['デザイン'], adjs: ['いい', 'すてき', 'かっこいい', 'おもしろい', 'あたらしい', 'ふるい'] },
+  { objs: ['ゆめ'], adjs: ['おもしろい', 'すてき', 'すごい'] },
+  { objs: ['れんきゅう'], adjs: ['ながい', 'みじかい', 'たのしい'] },
+  { objs: ['なら'], adjs: ['きれい', 'ゆうめい', 'しずか', 'ふるい'], place: true },
 ];
 
 const BEING_PEOPLE_ADJS = ['おもしろい', 'かっこいい', 'きれい', 'すてき', 'かわいい', 'すごい', 'しんせつ', 'げんき', 'ひま', 'いそがしい', 'ハンサム', 'ゆうめい'];
@@ -1205,7 +1476,7 @@ const BEING_DEGREE = { とても: { ro: 'totemo', en: 'very' }, あまり: { ro:
 
 // English for an adjective (first meaning, before any comma or slash).
 // Topics whose English isn't "the" + the word list's first meaning.
-const BEING_TOPIC_EN = { にほんご: 'Japanese', えいご: 'English', しごと: 'work', しゅくだい: 'the homework', まち: 'the town', ふじさん: 'Mount Fuji', くに: 'the country', きゅうりょう: 'the salary', りょうり: 'the food', せいかつ: 'life', りょう: 'the dormitory' };
+const BEING_TOPIC_EN = { ケース: 'the phone case', れんきゅう: 'the holidays', にほんご: 'Japanese', えいご: 'English', しごと: 'work', しゅくだい: 'the homework', まち: 'the town', ふじさん: 'Mount Fuji', くに: 'the country', きゅうりょう: 'the salary', りょうり: 'the food', せいかつ: 'life', りょう: 'the dormitory' };
 
 function beingTopicEn(o) {
   if (BEING_TOPIC_EN[o]) return BEING_TOPIC_EN[o];
@@ -1304,13 +1575,15 @@ function beingPick(opts = {}) {
   } else if (kind === 'adjnoun') {
     // A person (+ ひと or their job) or a city (+ まち).
     if (!opts.person && sgChance(0.35) && sgW('まち')) {
-      const cities = ['とうきょう', 'きょうと', 'おおさか', 'ロンドン', 'マンチェスター'].filter(c => sgW(c));
+      // ところ (a place) as well as まち (1 Dec 2026, catching up L4 Lesson 1).
+      const noun = sgW('ところ') && sgChance(0.4) ? ['ところ', 'place'] : ['まち', 'town'];
+      const cities = ['とうきょう', 'きょうと', 'おおさか', 'ロンドン', 'マンチェスター', 'なら'].filter(c => sgW(c));
       const c = sgPick(cities), a = sgPick(BEING_ADJ_NOUN_PLACES.filter(x => sgW(x) && beingAdjFits(c, x)));
       if (!c || !a) return null;
       topicWord = c; topicEn = beingEnWord(l3TaughtItem(c)).replace('UK / England', 'the UK');
       subj = { segs: [sgSeg(c, 'は', 'wa')], en: topicEn, third: true, thing: true };
       adj = { jp: a, ro: sgW(a).ro, en: beingAdjEn(a) };
-      comp = { jp: 'まち', ro: sgW('まち').ro, en: 'town', noun: true };
+      comp = { jp: noun[0], ro: sgW(noun[0]).ro, en: noun[1], noun: true };
     } else {
       subj = sgSubject({ noTeacher: true });
       const useJob = sgChance(0.35) && !subj.child;
@@ -1432,7 +1705,9 @@ function beingCompEn(w) {
 function sgGenerate() {
   const makers = [[sgObjectSentence, 4], [sgMotionSentence, 3], [sgRoutineSentence, 1], [sgJobProfile, 1], [sgMeetSentence, 1], [sgQA, 3],
     [sgDonnaQA, 1.5], [sgWhereDeQA, 1.5], [sgWhatAtQA, 1.5], [sgInviteQA, 1.5], [sgMeetPlanQA, 1], [sgGiftQA, 0.75],
-    [sgGiveSentence, 2], [sgGiveQA, 1], [sgMouQA, 2], [sgAdjSentence, 3], [sgButSentence, 1.5]];
+    [sgGiveSentence, 2], [sgGiveQA, 1], [sgMouQA, 2], [sgAdjSentence, 3], [sgButSentence, 1.5],
+    // L4 Lesson 4 (1 Dec 2026): likes, reasons, saying no; and visiting (Lessons 1 and 3).
+    [sgLikeSentence, 2], [sgLikeQA, 1.5], [sgKaraSentence, 2], [sgKaraGaPair, 1], [sgDeclineQA, 1], [sgVisitQA, 0.75]];
   const total = makers.reduce((a, m) => a + m[1], 0);
   for (let tries = 0; tries < 50; tries++) {
     let r = sgRand() * total, fn = makers[0][0];
