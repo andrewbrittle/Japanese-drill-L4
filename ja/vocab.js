@@ -3217,6 +3217,7 @@ window.JP_DRILL_GROUPS = {
     show: 'groups',
     label: 'Verbs',
     chars: 'たべます いきます みます…',
+    rows: 'verbs',   // related verbs side by side (APP.rowGroupers.verbs)
     tagQuery: { any: ['verbs-l2', 'verbs-l3', 'verbs-l4'] },
   },
   'theme-adjectives': {

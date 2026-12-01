@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-01e-L4',
+  latestChangelog: '2026-12-01f-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -65,6 +65,29 @@ window.APP = {
       sokuon: { items: () => sokuonScoreItems(), swatch: 'random-sokuon-swatch', start: () => startSokuonDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
     }),
   untestedCount: () => jaUntestedCount(),
+  // The Verbs group (1 Dec 2026, Andrew: "related groups feels like it makes
+  // more sense" - but one list, no headings): related verbs side by side,
+  // the sets in rows of their own (like the adjectives' opposites), then
+  // the rest in a related order; a verb not listed here goes on the end,
+  // alphabetically. Level dividers dropped.
+  rowGroupers: {
+    verbs: items => {
+      const sets = [
+        ['いきます', 'きます', 'かえります'], ['おきます', 'ねます'], ['はたらきます', 'やすみます'], ['たべます', 'のみます'],
+        ['みます', 'ききます'], ['よみます', 'かきます'], ['あげます', 'もらいます'], ['かします', 'かります', 'かえします'],
+        ['おしえます', 'ならいます'], ['ほんやくします', 'つうやくします'],
+      ];
+      const after = ['はいります', 'べんきょうします', 'おわります', 'すいます', 'かいます', 'します', 'うんどうします', 'およぎます',
+        'うたいます', 'とります', 'あいます', 'かけます', 'おくります', 'けします', 'きります', 'わすれます'];
+      const plain = items.map(i => { const c = Object.assign({}, i); delete c.dividerGroup; return c; });
+      const by = jp => plain.find(i => i.jp === jp);
+      const out = [], rows = [];
+      sets.forEach(s => { const got = s.map(by).filter(Boolean); if (got.length > 1) { out.push(...got); rows.push(got.length); } });
+      after.concat(sets.flat()).forEach(jp => { const i = by(jp); if (i && !out.includes(i)) out.push(i); });
+      out.push(...sortItemsAlphabetically(plain.filter(i => !out.includes(i))));
+      return { items: out, rows };
+    },
+  },
   // The Vocab page's level pills and their lists (see jaPickMatchLevel).
   matchLevel: { pick: l => jaPickMatchLevel(l), pills: l => jaMatchLevelPills(l), lists: ['l12', 1, 2, 3, 4, 'untaught', 'tourist'], list: (c, l) => jaLevelList(c, l) },
   // Word lists: Latest words defaults to the last week; Groups sorted by
