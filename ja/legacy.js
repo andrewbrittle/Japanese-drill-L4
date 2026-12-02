@@ -274,6 +274,19 @@ function tileRomajiFontSize(romaji) {
 // Strokes app) are drawn stroke by stroke instead, with romaji and stroke
 // count; contracted kana (きゃ) are two characters side by side. Returns the
 // drawing to start once the bubble is placed.
+// The bubble's notes (2 Dec 2026, when Study left the word lists - these
+// were what only Study showed): how it's normally written, its opposite,
+// and for an adjective how it joins a noun. Plus any usage note.
+function jaPeekNotes(item) {
+  const lines = [];
+  if (item.altForm && item.altIsStandard) lines.push(tx('q.normallyShownAs', { w: markSmallKana(item.altForm) }));
+  else if (item.altForm && item.altAfterAnswer) lines.push(tx('q.alsoSeenAs', { w: markSmallKana(item.altForm) }));
+  if (item.opp) { const o = oppositeNote(item); if (o) lines.push(escapeHtmlText(o)); }
+  const kind = typeof jaAdjKind === 'function' ? jaAdjKind(item) : null;
+  if (kind) lines.push(tx('q.adjKind', { k: kind === 'na' ? 'な' : 'い' }) + ' ' + markSmallKana(jaAdjExample(item.jp, kind)));
+  if (item.note) lines.push(escapeHtmlText(item.note));
+  return lines.length ? `<div class="peek-notes">${lines.join('<br>')}</div>` : '';
+}
 function jaPeekFill(b, item) {
   const verbHint = isVerbItem(item) ? '<div class="peek-hint"><span class="peek-arrow">↑</span> slide here for all forms</div>' : '';
   if (item.glyphs) {
@@ -283,7 +296,7 @@ function jaPeekFill(b, item) {
     b.innerHTML = `<svg class="peek-svg" viewBox="0 0 ${lay.width} 109" style="width:${Math.round(84 * lay.width / 109)}px" aria-hidden="true"></svg><div class="peek-kana-text"><div class="peek-romaji">${item.romaji}</div><div class="peek-en">${total} stroke${total === 1 ? '' : 's'}</div></div>`;
     return () => playPeekStrokes(b.querySelector('.peek-svg'), item.glyphs, lay);
   }
-  b.innerHTML = `<div class="peek-jp">${markSmallKana(item.jp)}</div><div class="peek-romaji">${item.romaji}</div><div class="peek-en">${item.en}</div>${verbHint}`;
+  b.innerHTML = `<div class="peek-jp">${markSmallKana(item.jp)}</div><div class="peek-romaji">${item.romaji}</div><div class="peek-en">${item.en}</div>${jaPeekNotes(item)}${verbHint}`;
   const wordStrip = peekWordStrip(item);
   if (wordStrip) { b.insertBefore(wordStrip.svg, b.querySelector('.peek-hint')); return () => playPeekWord(wordStrip); }
   return null;
