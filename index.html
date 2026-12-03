@@ -304,6 +304,15 @@
      (regular, non-theme categories) it's removed from the flex flow entirely,
      so Select all naturally reclaims the full row on its own. */
   .tile-select-actions-row { display: flex; gap: 0.75rem; }
+  /* Word pictures (3 Dec 2026): a cream card, so the white-backed pictures
+     sit on the dark theme as printed cards rather than glaring squares. */
+  .word-pic { display: inline-block; background: #f4f0e8; border-radius: 12px; padding: 5px; box-shadow: 0 0 0 1px var(--border); line-height: 0; }
+  .word-pic img { width: 120px; height: 120px; border-radius: 9px; display: block; }
+  .word-pic.big img { width: min(230px, 60vw); height: min(230px, 60vw); }
+  .word-pic.peek img { width: 92px; height: 92px; }
+  .answer-pic { text-align: center; margin-top: 10px; }
+  .answer-pic:empty { display: none; }
+  .peek-pic { text-align: center; margin-bottom: 6px; }
   .peek-notes { font-size: 12px; line-height: 1.4; color: var(--text-muted); margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
   /* 2 Dec 2026 (Andrew): Random 20 / Select all are the main actions on a
      word list - outlined in the accent; Play through is the quieter button. */
@@ -1809,7 +1818,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261202.002</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261203.001</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -2253,6 +2262,7 @@
       <div class="prompt" id="q-prompt" data-t="page.what-is-this-character"></div>
       <div class="options" id="q-options"></div>
       <div class="feedback" id="q-feedback"></div>
+      <div class="answer-pic" id="q-picture"></div>
     </div>
     <div class="context-card" id="q-context-card" style="display:none;">
       <div class="context-card-label" data-t="page.context-seen-in"></div>
@@ -2559,6 +2569,14 @@
         </div>
         <div class="cat-bar" id="random-adjforms-swatch"></div>
       </div>
+      <!-- See it, say it (3 Dec 2026) - ja/pictures.js. -->
+      <div class="group-card cat-tile" data-random-key="pics" onclick="selectRandomChoice('pics')" style="cursor:pointer;">
+        <div class="cat-tile-top cat-tile-top-stack">
+          <div class="group-name" data-t="page.see-it-say-it"></div>
+          <div class="random-choice-desc" data-t="page.see-it-say-it-desc"></div>
+        </div>
+        <div class="cat-bar" id="random-pics-swatch"></div>
+      </div>
       <!-- Adjective opposites (1 Dec 2026) - see buildAdjOppDeck. -->
       <div class="group-card cat-tile" data-random-key="adjopps" onclick="selectRandomChoice('adjopps')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
@@ -2787,37 +2805,38 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=261202.002"></script>
-<script src="ja/grammar.js?v=261202.002"></script>
-<script src="ja/kana-strokes.js?v=261202.002"></script>
+<script src="ja/vocab.js?v=261203.001"></script>
+<script src="ja/grammar.js?v=261203.001"></script>
+<script src="ja/kana-strokes.js?v=261203.001"></script>
 <script type="module">
-import ja from './lang/ja.js?v=261202.002';
+import ja from './lang/ja.js?v=261203.001';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=261202.002"></script>
-<script defer src="ja/text-en.js?v=261202.002"></script>
-<script defer src="core/text.js?v=261202.002"></script>
-<script defer src="ja/app.js?v=261202.002"></script>
-<script defer src="core/core.js?v=261202.002"></script>
-<script defer src="core/playthrough.js?v=261202.002"></script>
-<script defer src="core/progress.js?v=261202.002"></script>
-<script defer src="core/picker.js?v=261202.002"></script>
-<script defer src="core/questions.js?v=261202.002"></script>
-<script defer src="ja/numbers.js?v=261202.002"></script>
-<script defer src="ja/forms.js?v=261202.002"></script>
-<script defer src="ja/notes.js?v=261202.002"></script>
-<script defer src="ja/reading.js?v=261202.002"></script>
-<script defer src="ja/sentences.js?v=261202.002"></script>
-<script defer src="core/builder.js?v=261202.002"></script>
-<script defer src="ja/builder.js?v=261202.002"></script>
-<script defer src="ja/daily.js?v=261202.002"></script>
-<script defer src="ja/readit.js?v=261202.002"></script>
-<script defer src="ja/guides.js?v=261202.002"></script>
-<script defer src="ja/kana.js?v=261202.002"></script>
-<script defer src="ja/kanji-500.js?v=261202.002"></script>
-<script defer src="ja/kanji-seen.js?v=261202.002"></script>
-<script defer src="ja/kanji.js?v=261202.002"></script>
-<script defer src="ja/legacy.js?v=261202.002"></script>
-<script defer src="ja/questions.js?v=261202.002"></script>
+<script defer src="ui/en.js?v=261203.001"></script>
+<script defer src="ja/text-en.js?v=261203.001"></script>
+<script defer src="core/text.js?v=261203.001"></script>
+<script defer src="ja/app.js?v=261203.001"></script>
+<script defer src="core/core.js?v=261203.001"></script>
+<script defer src="core/playthrough.js?v=261203.001"></script>
+<script defer src="core/progress.js?v=261203.001"></script>
+<script defer src="core/picker.js?v=261203.001"></script>
+<script defer src="core/questions.js?v=261203.001"></script>
+<script defer src="ja/numbers.js?v=261203.001"></script>
+<script defer src="ja/forms.js?v=261203.001"></script>
+<script defer src="ja/notes.js?v=261203.001"></script>
+<script defer src="ja/reading.js?v=261203.001"></script>
+<script defer src="ja/sentences.js?v=261203.001"></script>
+<script defer src="core/builder.js?v=261203.001"></script>
+<script defer src="ja/builder.js?v=261203.001"></script>
+<script defer src="ja/daily.js?v=261203.001"></script>
+<script defer src="ja/readit.js?v=261203.001"></script>
+<script defer src="ja/pictures.js?v=261203.001"></script>
+<script defer src="ja/guides.js?v=261203.001"></script>
+<script defer src="ja/kana.js?v=261203.001"></script>
+<script defer src="ja/kanji-500.js?v=261203.001"></script>
+<script defer src="ja/kanji-seen.js?v=261203.001"></script>
+<script defer src="ja/kanji.js?v=261203.001"></script>
+<script defer src="ja/legacy.js?v=261203.001"></script>
+<script defer src="ja/questions.js?v=261203.001"></script>
 </body>
 </html>
