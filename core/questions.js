@@ -175,6 +175,7 @@ function renderQuestion() {
 
   document.getElementById('q-feedback').textContent = '';
   document.getElementById('q-feedback').className = 'feedback';
+  { const pic = document.getElementById('q-picture'); if (pic) pic.innerHTML = ''; }
   document.getElementById('next-btn').style.visibility = 'hidden';
   answered = false;
   hintUsedThisQuestion = false;
@@ -192,7 +193,7 @@ function renderQuestion() {
   charDisplay.style.fontFamily = '';
   const container = document.getElementById('q-options');
   container.innerHTML = '';
-  container.classList.remove('long-options');
+  container.classList.remove('long-options', 'pic-options');
   const promptEl = document.getElementById('q-prompt');
 
   // Anything without a registered type is drawn as a word, as before.
@@ -243,13 +244,16 @@ function cardBackHtml(q, type) {
 function renderCardQuestion(q, type, ui) {
   const { charDisplay, container, promptEl } = ui;
   q.cardRated = null;
-  if (type.cardFront) type.cardFront(q, ui);
+  // A question may bring its own front (q.frontHtml - Japanese's See it,
+  // say it: the word's picture) and prompt (q.cardPrompt).
+  if (q.frontHtml) { charDisplay.style.fontSize = ''; charDisplay.innerHTML = q.frontHtml; }
+  else if (type.cardFront) type.cardFront(q, ui);
   else {
     const f = cardFrontText(q);
     charDisplay.style.fontSize = promptFontSize(f.text);
     if (f.target) charDisplay.innerHTML = displayWordHtml(f.text); else charDisplay.textContent = f.text;
   }
-  promptEl.textContent = q.cardMode === 'study' ? '' : tx('cards.prompt');
+  promptEl.textContent = q.cardMode === 'study' ? '' : (q.cardPrompt || tx('cards.prompt'));
   const speakBtn = document.getElementById('speak-btn');
   const showBack = () => {
     revealQuestion(q);
@@ -265,7 +269,7 @@ function renderCardQuestion(q, type, ui) {
   // Hidden until revealed unless the front is the word itself, read forward:
   // hearing a kanji's reading, or the target word for an English front,
   // would give the answer away.
-  const frontIsWord = !type.cardFront && (type === QUESTION_TYPES.word || q.disp === 'word') && !vocabReversed;
+  const frontIsWord = !q.frontHtml && !type.cardFront && (type === QUESTION_TYPES.word || q.disp === 'word') && !vocabReversed;
   if (speakBtn && !frontIsWord) speakBtn.style.display = 'none';
   container.innerHTML = `<button type="button" class="start-btn say-reveal-btn" id="say-reveal-btn">${tx('say.showAnswer')}<span class="kbd-hint">${tx('drill.keySpace')}</span></button>`;
   document.getElementById('say-reveal-btn').onclick = () => {
@@ -338,6 +342,9 @@ function renderWordQuestion(q, ui) {
 }
 
 function finishAnswer() {
+  // The word's picture once answered, if the app has one (APP.answerPicture
+  // - Japanese's word pictures, 3 Dec 2026) and the page a place for it.
+  { const pic = document.getElementById('q-picture'); if (pic && APP.answerPicture) pic.innerHTML = APP.answerPicture(deck[current]) || ''; }
   document.getElementById('stat-correct').textContent = score;
   document.getElementById('stat-wrong').textContent = wrong;
   const nextBtn = document.getElementById('next-btn');

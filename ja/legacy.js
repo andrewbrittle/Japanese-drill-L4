@@ -296,7 +296,8 @@ function jaPeekFill(b, item) {
     b.innerHTML = `<svg class="peek-svg" viewBox="0 0 ${lay.width} 109" style="width:${Math.round(84 * lay.width / 109)}px" aria-hidden="true"></svg><div class="peek-kana-text"><div class="peek-romaji">${item.romaji}</div><div class="peek-en">${total} stroke${total === 1 ? '' : 's'}</div></div>`;
     return () => playPeekStrokes(b.querySelector('.peek-svg'), item.glyphs, lay);
   }
-  b.innerHTML = `<div class="peek-jp">${markSmallKana(item.jp)}</div><div class="peek-romaji">${item.romaji}</div><div class="peek-en">${item.en}</div>${jaPeekNotes(item)}${verbHint}`;
+  const pic = typeof wordPictureHtml === 'function' ? wordPictureHtml(item.jp, item.en, 'peek') : '';
+  b.innerHTML = `${pic ? `<div class="peek-pic">${pic}</div>` : ''}<div class="peek-jp">${markSmallKana(item.jp)}</div><div class="peek-romaji">${item.romaji}</div><div class="peek-en">${item.en}</div>${jaPeekNotes(item)}${verbHint}`;
   const wordStrip = peekWordStrip(item);
   if (wordStrip) { b.insertBefore(wordStrip.svg, b.querySelector('.peek-hint')); return () => playPeekWord(wordStrip); }
   return null;

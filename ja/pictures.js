@@ -1,0 +1,482 @@
+// WORD PICTURES (3 Dec 2026). Andrew had a picture made for every taught
+// verb and adjective (Gemini, his prompts; the full-size originals are in
+// the git-ignored images/ folder beside the apps). Here at 400 px, WebP, in
+// ja/images/ (published as images/). Keyed by the word, or word|meaning
+// where two words share their kana (あつい, かります); a list is two
+// pictures for one word's two meanings (たかい: tall, expensive) - one is
+// picked each time. しろい's backdrop is grey so the white T-shirt shows.
+// Used: the picture after each answer (APP.answerPicture), in the bubble
+// (jaPeekFill), and See it, say it (flashcards with the picture as the
+// front - startPictureCards). A new word's picture: drop the WebP in
+// ja/images/ and add a line here (HANDOVER: images for new verbs and
+// adjectives).
+// やさしい has none on purpose (easy / kind - it overlaps かんたん and しんせつ).
+const WORD_PICTURES = {
+  "あたらしい": "atarashii",
+  "ふるい": "furui",
+  "ながい": "nagai",
+  "みじかい": "mijikai",
+  "おおきい": "ookii",
+  "ちいさい": "chiisai",
+  "たかい": ["takai-tall", "takai-expensive"],
+  "ひくい": "hikui",
+  "やすい": "yasui",
+  "むずかしい": "muzukashii",
+  "かんたん": "kantan",
+  "いい": "ii",
+  "わるい": "warui",
+  "おもしろい": "omoshiroi",
+  "つまらない": "tsumaranai",
+  "きれい": "kirei",
+  "きたない": "kitanai",
+  "しずか": "shizuka",
+  "にぎやか": "nigiyaka",
+  "いそがしい": "isogashii",
+  "ひま": "hima",
+  "べんり": "benri",
+  "ふべん": "fuben",
+  "おいしい": "oishii",
+  "まずい": "mazui",
+  "あつい|hot (to the touch)": "atsui-touch",
+  "あつい|hot (weather)": "atsui-weather",
+  "つめたい": "tsumetai",
+  "さむい": "samui",
+  "くろい": "kuroi",
+  "しろい": "shiroi",
+  "あおい": "aoi",
+  "あかい": "akai",
+  "きいろい": "kiiroi",
+  "ちゃいろい": "chairoi",
+  "すき": "suki",
+  "だいすき": "daisuki",
+  "きらい": "kirai",
+  "だいきらい": "daikirai",
+  "うれしい": "ureshii",
+  "かなしい": "kanashii",
+  "かわいい": "kawaii",
+  "かっこいい": "kakkoii",
+  "すてき": "suteki",
+  "すごい": "sugoi",
+  "ハンサム": "hansamu",
+  "ゆうめい": "yuumei",
+  "しんせつ": "shinsetsu",
+  "げんき": "genki",
+  "たのしい": "tanoshii",
+  "たいへん": "taihen",
+  "あいます": "aimasu",
+  "あげます": "agemasu",
+  "はいります": "hairimasu",
+  "はたらきます": "hatarakimasu",
+  "かえします": "kaeshimasu",
+  "かります|to borrow": "karimasu",
+  "かります|to hunt / to pick (もみじがり, いちごがり)": "karimasu-pick",
+  "かします": "kashimasu",
+  "もらいます": "moraimasu",
+  "おくります": "okurimasu",
+  "おわります": "owarimasu",
+  "します": "shimasu",
+  "わすれます": "wasuremasu",
+  "やすみます": "yasumimasu",
+  "べんきょうします": "benkyoushimasu",
+  "ほんやくします": "honyakushimasu",
+  "いきます": "ikimasu",
+  "かえります": "kaerimasu",
+  "かいます": "kaimasu",
+  "かけます": "kakemasu",
+  "かきます": "kakimasu",
+  "けします": "keshimasu",
+  "ききます": "kikimasu",
+  "きます": "kimasu",
+  "きります": "kirimasu",
+  "みます": "mimasu",
+  "ならいます": "naraimasu",
+  "ねます": "nemasu",
+  "のみます": "nomimasu",
+  "おきます": "okimasu",
+  "おしえます": "oshiemasu",
+  "およぎます": "oyogimasu",
+  "すいます": "suimasu",
+  "たべます": "tabemasu",
+  "とります": "torimasu",
+  "つうやくします": "tsuuyakushimasu",
+  "うんどうします": "undoushimasu",
+  "うたいます": "utaimasu",
+  "よみます": "yomimasu",
+};
+
+function wordPictureName(jp, en) {
+  const v = WORD_PICTURES[jp + '|' + en] || WORD_PICTURES[jp];
+  if (!v) return null;
+  return Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v;
+}
+function wordPictureHtml(jp, en, cls) {
+  const n = wordPictureName(jp, en);
+  return n ? `<span class="word-pic${cls ? ' ' + cls : ''}"><img src="images/${n}.webp" alt="" loading="lazy"></span>` : '';
+}
+
+// The picture after an answer: word questions only (not a picture card,
+// whose front already was it).
+APP.answerPicture = q => (q && (q.disp === 'word' || !q.disp) && !q.picFront) ? wordPictureHtml(q.char, q.answerEn || q.hint || '') : '';
+
+// SEE IT, SAY IT - flashcards whose front is the picture: say the Japanese
+// out loud, Show answer, rate yourself (the core's Flashcards: scored as
+// they are). scope: 'verbs', 'adjectives' or 'all'.
+function pictureCardItems(scope) {
+  const seen = new Set(), out = [];
+  Object.values(VOCAB).forEach(cat => (cat.items || []).forEach(i => {
+    const t = i.tags || [], key = i.jp + '|' + i.en;
+    if (seen.has(key) || !(t.includes('taught') || t.includes('extra'))) return;
+    const verb = t.some(x => /^verbs-l\d$/.test(x)), adj = t.includes('adjectives');
+    if (scope === 'verbs' && !verb) return;
+    if (scope === 'adjectives' && !adj) return;
+    if (!verb && !adj) return;
+    if (!wordPictureName(i.jp, i.en)) return;
+    seen.add(key); out.push(i);
+  }));
+  return out;
+}
+function buildPictureCards(scope) {
+  const items = pictureCardItems(scope);
+  const picks = weightedSampleWithoutReplacement(items, Math.min(20, items.length),
+    it => selectionWeight(decayedScore(kanaScores[it.jp + '|' + it.en])));
+  return picks.map(item => {
+    const q = buildWordQuestion(item, items, scope === 'verbs' ? 'theme-verbs' : scope === 'adjectives' ? 'theme-adjectives' : 'pictures');
+    q.cardMode = 'cards'; q.picFront = true;
+    q.frontHtml = wordPictureHtml(item.jp, item.en, 'big');
+    q.cardPrompt = tx('pics.prompt');
+    return q;
+  });
+}
+function startPictureCards(scope, back) {
+  if (pictureCardItems(scope).length < 4) return;
+  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
+  lastSettingsScreen = back || 'match-settings';
+  startDrill(buildPictureCards(scope), () => buildPictureCards(scope));
+}
+function pictureCardScoreItems() {
+  return pictureCardItems('all').map(i => ({ jp: i.jp, en: i.en }));
+}
+
+// HEAR IT, PICK THE PICTURE (3 Dec 2026) - the word is said (or, with
+// sound off, shown in kana) and four pictures are the choices: listening
+// with no English. The wrong pictures are other verbs or adjectives from
+// the same set, its opposite more often than not (the hardest to tell
+// apart). Scored on the word, like its other drills. Type 'picpick'
+// (registered in ja/questions.js).
+const picKey = i => i.jp + '|' + i.en;
+function buildPicPickQuestion(item, pool) {
+  const others = pool.filter(i => i.jp !== item.jp);
+  const opp = item.opp ? others.find(i => i.jp === item.opp) : null;
+  const wrong = [];
+  if (opp && Math.random() < 0.6) wrong.push(opp);
+  shuffle([...others]).forEach(i => { if (wrong.length < 3 && !wrong.includes(i)) wrong.push(i); });
+  const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, pic: wordPictureName(i.jp, i.en) }));
+  return { disp: 'picpick', char: item.jp, answer: picKey(item), answerEn: item.en, answerRomaji: item.romaji, speakAs: item.speakAs,
+    options: choices, groupKey: 'pictures', scoreKey: picKey(item) };
+}
+function buildPicPickDeck(scope) {
+  const items = pictureCardItems(scope);
+  const picks = weightedSampleWithoutReplacement(items, Math.min(20, items.length),
+    it => selectionWeight(decayedScore(kanaScores[picKey(it)])));
+  return picks.map(item => buildPicPickQuestion(item, items));
+}
+function startPicPick(scope, back) {
+  if (pictureCardItems(scope).length < 4) return;
+  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
+  lastSettingsScreen = back || 'match-settings';
+  startDrill(buildPicPickDeck(scope), () => buildPicPickDeck(scope));
+}
+function renderPicPickQuestion(q, ui) {
+  const { charDisplay, container } = ui;
+  const sound = soundAllowed();
+  const say = () => speakTarget(q.speakAs || q.char);
+  if (sound) {
+    charDisplay.innerHTML = `<button type="button" class="listen-play" aria-label="Play again">${LISTEN_ICON}</button>`;
+    charDisplay.querySelector('.listen-play').onclick = say;
+    setTimeout(() => { if (deck[current] === q && !answered) say(); }, 120);
+  } else {
+    charDisplay.style.fontSize = promptFontSize(q.char);
+    charDisplay.innerHTML = markSmallKana(q.char);
+  }
+  document.getElementById('q-prompt').textContent = sound ? tx('pics.hearPrompt') : tx('pics.readPrompt');
+  const speakBtn = document.getElementById('speak-btn'); if (speakBtn) speakBtn.style.display = 'none';
+  const romajiBtn = document.getElementById('romaji-btn'); if (romajiBtn) romajiBtn.style.display = 'none';
+  container.classList.add('pic-options');
+  q.options.forEach((o, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt pic-opt';
+    btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="word-pic"><img src="images/${o.pic}.webp" alt=""></span><span class="pic-opt-word" style="display:none">${markSmallKana(o.jp)}<small>${escapeHtmlText(o.en)}</small></span>`;
+    btn.dataset.value = o.value;
+    btn.onclick = () => choose(btn, o.value, q.answer, q.char);
+    container.appendChild(btn);
+  });
+}
+
+// PICTURE SENTENCES (3 Dec 2026, Andrew: making something up in class was
+// the hard part) - a picture and a few word chips (who, when, what; "not",
+// "past"); say a whole sentence out loud, Show answer for the app's own
+// version (said for you), then rate yourself. Flashcards underneath, like
+// See it, say it (type 'picsent', registered in ja/questions.js); scored on
+// psent:<word>|sentence, its own key.
+// Verbs: built here from PSENT_VERBS - who (わたし / ともだち / はは / ちち),
+// when (まいにち / あした / きのう: the tense), maybe a thing (only taught
+// words), maybe not. Adjectives: the describing-sentence engine's own parts
+// (BEING_THINGS for things, BEING_PEOPLE_ADJS / BEING_FEELINGS for people);
+// the few it has no sentence for use PSENT_ADJ_FIXED.
+const PSENT_VERBS = {
+  // jp: [English base, past, he/she form], things [jp, English, particle, own English forms], options
+  'いきます': [['go', 'went', 'goes'], [['がっこう', 'to school', 'に'], ['えき', 'to the station', 'に'], ['スーパー', 'to the supermarket', 'に']]],
+  'きます': [['come', 'came', 'comes'], [['がっこう', 'to school', 'に']]],
+  'かえります': [['go home', 'went home', 'goes home'], []],
+  'はいります': [['have a bath', 'had a bath', 'has a bath'], [['おふろ', '', 'に']], { needThing: true }],
+  'おきます': [['get up', 'got up', 'gets up'], []],
+  'ねます': [['go to bed', 'went to bed', 'goes to bed'], []],
+  'はたらきます': [['work', 'worked', 'works'], [['かいしゃ', 'at the company', 'で']]],
+  'やすみます': [['rest', 'rested', 'rests'], []],
+  'たべます': [['eat', 'ate', 'eats'], [['パン', 'bread'], ['すし', 'sushi'], ['ラーメン', 'ramen'], ['りんご', 'apples']]],
+  'のみます': [['drink', 'drank', 'drinks'], [['コーヒー', 'coffee'], ['おちゃ', 'green tea'], ['みず', 'water'], ['ジュース', 'juice']]],
+  'みます': [['watch', 'watched', 'watches'], [['テレビ', 'TV'], ['ニュース', 'the news']]],
+  'ききます': [['listen to', 'listened to', 'listens to'], [['おんがく', 'music'], ['ラジオ', 'the radio']], { needThing: true }],
+  'よみます': [['read', 'read', 'reads'], [['ほん', 'a book'], ['しんぶん', 'the newspaper']]],
+  'かきます': [['write', 'wrote', 'writes'], [['てがみ', 'a letter'], ['メール', 'an email']]],
+  'あげます': [['give', 'gave', 'gives'], [['プレゼント', 'a present']], { needThing: true }],
+  'もらいます': [['get', 'got', 'gets'], [['プレゼント', 'a present']], { needThing: true }],
+  'かします': [['lend', 'lent', 'lends'], [['ほん', 'a book'], ['かさ', 'an umbrella']], { needThing: true }],
+  'かります': [['borrow', 'borrowed', 'borrows'], [['ほん', 'a book'], ['かさ', 'an umbrella']], { needThing: true, en: 'to borrow' }],
+  'かえします': [['give', 'gave', 'gives'], [['ほん', 'the book back'], ['かさ', 'the umbrella back']], { needThing: true }],
+  'おしえます': [['teach', 'taught', 'teaches'], [['えいご', 'English']], { needThing: true }],
+  'ならいます': [['learn', 'learned', 'learns'], [['にほんご', 'Japanese'], ['ピアノ', 'the piano']], { needThing: true }],
+  'べんきょうします': [['study', 'studied', 'studies'], [['にほんご', 'Japanese']]],
+  'ほんやくします': [['translate', 'translated', 'translates'], [['メール', 'emails'], ['てがみ', 'letters']], { needThing: true }],
+  'つうやくします': [['interpret', 'interpreted', 'interprets'], []],
+  'おわります': [['finish', 'finished', 'finishes'], [], { topics: [['しごと', 'Work', 'shigoto']] }],
+  'すいます': [['smoke', 'smoked', 'smokes'], [['たばこ', '']]],
+  'かいます': [['buy', 'bought', 'buys'], [['パン', 'bread'], ['くつ', 'shoes'], ['ほん', 'a book']], { needThing: true }],
+  'します': [['do', 'did', 'does'], [['テニス', 'tennis', 'を', ['play', 'played', 'plays']], ['しゅくだい', 'homework']], { needThing: true }],
+  'うんどうします': [['exercise', 'exercised', 'exercises'], []],
+  'およぎます': [['swim', 'swam', 'swims'], []],
+  'うたいます': [['sing', 'sang', 'sings'], [['うた', 'songs']]],
+  'とります': [['take', 'took', 'takes'], [['しゃしん', 'photos']], { needThing: true }],
+  'あいます': [['meet', 'met', 'meets'], [['せんせい', 'the teacher', 'に']], { needThing: true }],
+  'かけます': [['phone someone', 'phoned someone', 'phones someone'], [['でんわ', '', 'を', ['make a phone call', 'made a phone call', 'makes a phone call']]], { needThing: true }],
+  'おくります': [['send', 'sent', 'sends'], [['メール', 'an email'], ['てがみ', 'a letter']], { needThing: true }],
+  'けします': [['rub out', 'rubbed out', 'rubs out'], [['なまえ', 'my name'], ['テレビ', 'the TV', 'を', ['turn off', 'turned off', 'turns off']]], { needThing: true }],
+  'きります': [['cut', 'cut', 'cuts'], [['パン', 'the bread'], ['かみ', 'the paper']], { needThing: true }],
+  'わすれます': [['forget', 'forgot', 'forgets'], [['かさ', 'the umbrella'], ['しゅくだい', 'the homework']], { needThing: true }],
+};
+const PSENT_WHO = [['わたし', 'watashi', 'I', true], ['ともだち', 'tomodachi', 'My friend'], ['はは', 'haha', 'My mother'], ['ちち', 'chichi', 'My father']];
+const PSENT_WHEN = [['まいにち', 'mainichi', 'every day', 'hab'], ['あした', 'ashita', 'tomorrow', 'fut'], ['きのう', 'kinou', 'yesterday', 'past']];
+const PSENT_PART_RO = { を: 'o', に: 'ni', で: 'de' };
+// The words the engine has no sentence for (not in its lists, or not
+// taught - うれしい): [chip, Japanese, romaji, English].
+const PSENT_ADJ_FIXED = {
+  'すき': [['ねこ', 'わたし は ねこ が すき です。', 'Watashi wa neko ga suki desu.', 'I like cats.']],
+  'だいすき': [['すし', 'わたし は すし が だいすき です。', 'Watashi wa sushi ga daisuki desu.', 'I love sushi.']],
+  'きらい': [['なっとう', 'わたし は なっとう が きらい です。', 'Watashi wa nattou ga kirai desu.', "I don't like natto."]],
+  'だいきらい': [['しゅくだい', 'わたし は しゅくだい が だいきらい です。', 'Watashi wa shukudai ga daikirai desu.', 'I hate homework.']],
+  'ふべん': [['まち', 'この まち は ふべん です。', 'Kono machi wa fuben desu.', 'This town is inconvenient.']],
+  'きたない': [['へや', 'へや は きたない です。', 'Heya wa kitanai desu.', 'The room is dirty.']],
+  'まずい': [['ラーメン', 'この ラーメン は まずい です。', 'Kono raamen wa mazui desu.', 'This ramen tastes awful.']],
+  'かんたん': [['しゅくだい', 'しゅくだい は かんたん です。', 'Shukudai wa kantan desu.', 'The homework is easy.']],
+  'うれしい': [['わたし', 'わたし は うれしい です。', 'Watashi wa ureshii desu.', "I'm happy."]],
+  'あつい|hot (to the touch)': [['コーヒー', 'コーヒー は あつい です。', 'Koohii wa atsui desu.', 'The coffee is hot.']],
+};
+const psentCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function psentVerb(item) {
+  const d = PSENT_VERBS[item.jp];
+  if (!d || (d[2] && d[2].en && d[2].en !== item.en)) return null;
+  if (item.en !== 'to borrow' && item.jp === 'かります') return null;
+  const [forms, things, o = {}] = d;
+  const okThings = things.filter(t => sgW(t[0]));
+  if (o.needThing && !okThings.length) return null;
+  const when = sgPick(PSENT_WHEN.filter(w => sgW(w[0])));
+  const who = o.topics ? o.topics[0] : sgPick(PSENT_WHO.filter(w => sgW(w[0]) && !(item.jp === 'あいます' && w[0] === 'せんせい')));
+  if (!when || !who) return null;
+  const thing = okThings.length && (o.needThing || sgChance(0.75)) ? sgPick(okThings) : null;
+  const neg = sgChance(0.3);
+  const stem = item.jp.replace(/ます$/, ''), rstem = item.romaji.replace(/masu$/, '');
+  const tense = when[3];
+  const end = tense === 'past' ? (neg ? ['ませんでした', 'masen deshita'] : ['ました', 'mashita']) : (neg ? ['ません', 'masen'] : ['ます', 'masu']);
+  const part = thing ? (thing[2] || 'を') : null;
+  const whoRo = o.topics ? who[2] : who[1];
+  const jp = `${who[0]} は ${when[0]} ${thing ? thing[0] + ' ' + part + ' ' : ''}${stem}${end[0]}。`;
+  const ro = psentCap(`${whoRo} wa ${when[1]} ${thing ? sgW(thing[0]).ro + ' ' + PSENT_PART_RO[part] + ' ' : ''}${rstem}${end[1]}.`);
+  const f = thing && thing[3] ? thing[3] : forms, third = !who[3];
+  const vEn = tense === 'past' ? (neg ? "didn't " + f[0] : f[1])
+    : tense === 'fut' ? (neg ? "won't " : 'will ') + f[0]
+    : neg ? (third ? "doesn't " : "don't ") + f[0] : (third ? f[2] : f[0]);
+  const obj = thing && thing[1] ? ' ' + thing[1] : '';
+  const en = `${who[2]} ${vEn}${obj} ${when[2]}.`;
+  const chips = [who[0], when[0]].concat(thing ? [thing[0]] : []);
+  return { jp, ro, en, chips, neg, past: false };
+}
+function psentAdj(item) {
+  const key = item.jp + '|' + item.en;
+  const fixed = PSENT_ADJ_FIXED[key] || PSENT_ADJ_FIXED[item.jp];
+  const a = item.jp;
+  if (!fixed && sgW(a)) {
+    const things = BEING_THINGS.map(g => ({ g, objs: g.objs.filter(o => sgW(o) && beingAdjFits(o, a)) })).filter(x => x.g.adjs.includes(a) && x.objs.length);
+    const people = BEING_PEOPLE_ADJS.includes(a), feel = BEING_FEELINGS.includes(a);
+    let w = null;
+    if (things.length && !(people && sgChance(0.5))) {
+      const x = sgPick(things), o = sgPick(x.objs), topicEn = beingTopicEn(o);
+      w = { subj: { segs: [sgSeg(o, 'は', 'wa')], en: topicEn, third: true, thing: true, now: !!x.g.noun }, topicWord: o, topicEn, comp: { jp: a, ro: sgW(a).ro, en: beingThingAdjEn(a, o) }, chip: o };
+    } else if (people || feel) {
+      let subj = null;
+      for (let k = 0; k < 30 && !subj; k++) { const s = sgSubject({ noTeacher: true }); if (!feel || s.me) subj = s; }
+      if (subj) w = { subj, comp: { jp: a, ro: sgW(a).ro, en: beingAdjEn(a, true) }, chip: subj.segs.length ? subj.segs.map(sg => l3cJp(sg)).join(' ') : 'わたし' };
+    }
+    if (w) {
+      const colour = ['あかい', 'あおい', 'しろい', 'くろい', 'きいろい', 'ちゃいろい'].includes(a);
+      const degree = !colour && sgChance(0.25) ? sgPick(['とても', 'あまり']) : null;
+      const neg = degree ? !!BEING_DEGREE[degree].neg : sgChance(0.25);
+      const tense = w.subj.now ? 'hab' : sgChance(0.25) ? 'past' : 'hab';
+      const full = Object.assign({ mode: 'being', kind: 'adj', adj: null, degree, time: null, tense, neg, isI: beingIsI(a), topicWord: null, topicEn: null }, w);
+      const L = sgBeingToLine(beingBuild(full, ['on', 'off', degree ? 'on' : 'off', 'off', 'off', 'on', 'stmt']));
+      const chip = (w.chip || '').replace(/\s*は$/, '');
+      return { jp: L.jp, ro: L.ro, en: L.en, chips: [chip].concat(degree ? [degree] : []), neg, past: tense === 'past' };
+    }
+  }
+  if (!fixed) return null;
+  const f = sgPick(fixed);
+  return { jp: f[1], ro: f[2], en: f[3], chips: [f[0]], neg: false, past: false };
+}
+function psentFor(item) {
+  const t = item.tags || [];
+  for (let k = 0; k < 6; k++) {
+    const s = t.some(x => /^verbs-l\d$/.test(x)) ? psentVerb(item) : psentAdj(item);
+    if (s) return s;
+  }
+  return null;
+}
+function picSentItems(scope) { return pictureCardItems(scope).filter(i => !(i.jp === 'かります' && i.en !== 'to borrow')); }
+function picSentScoreItems() { return picSentItems('all').map(i => ({ jp: 'psent:' + i.jp, en: 'sentence' })); }
+function buildPicSentDeck(scope) {
+  const items = picSentItems(scope);
+  const picks = weightedSampleWithoutReplacement(items, Math.min(30, items.length),
+    it => selectionWeight(decayedScore(kanaScores['psent:' + it.jp + '|sentence'])));
+  const deck = [];
+  picks.forEach(item => {
+    if (deck.length >= 20) return;
+    const s = psentFor(item);
+    if (!s) return;
+    // たかい: the picture that fits the sentence (tall or expensive).
+    let pic = wordPictureHtml(item.jp, item.en, 'big');
+    if (item.jp === 'たかい') pic = `<span class="word-pic big"><img src="images/${/expensive/.test(s.en) ? 'takai-expensive' : 'takai-tall'}.webp" alt=""></span>`;
+    const marks = (s.past ? [`<span class="psent-chip psent-mark">${tx('psent.past')}</span>`] : []).concat(s.neg ? [`<span class="psent-chip psent-mark">${tx('psent.not')}</span>`] : []);
+    const chips = s.chips.map(c => `<span class="psent-chip">${markSmallKana(c)}</span>`).concat(marks).join('');
+    deck.push({
+      disp: 'picsent', char: item.jp, answer: s.jp, answerEn: item.en, answerRomaji: item.romaji, sentence: s,
+      cardMode: 'cards', picFront: true, cardPrompt: tx('psent.prompt'),
+      frontHtml: `${pic}<div class="psent-chips">${chips}</div>`,
+      scoreKey: 'psent:' + item.jp + '|sentence', groupKey: 'pictures',
+    });
+  });
+  return deck;
+}
+function startPicSent(scope, back) {
+  if (picSentItems(scope).length < 4) return;
+  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
+  lastSettingsScreen = back || 'match-settings';
+  startDrill(buildPicSentDeck(scope), () => buildPicSentDeck(scope));
+}
+
+// SEE IT, PICK THE WORD (3 Dec 2026) - Hear it, pick the picture turned
+// round: the picture is the question, four words in kana the choices
+// (reading and meaning shown once answered). Type 'picword'.
+function buildPicWordDeck(scope) {
+  return buildPicPickDeck(scope).map(q => Object.assign(q, { disp: 'picword', frontHtml: wordPictureHtml(q.char, q.answerEn, 'big') }));
+}
+function startPicWord(scope, back) {
+  if (pictureCardItems(scope).length < 4) return;
+  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
+  lastSettingsScreen = back || 'match-settings';
+  startDrill(buildPicWordDeck(scope), () => buildPicWordDeck(scope));
+}
+function renderPicWordQuestion(q, ui) {
+  const { charDisplay, container } = ui;
+  charDisplay.style.fontSize = '';
+  charDisplay.innerHTML = q.frontHtml;
+  document.getElementById('q-prompt').textContent = tx('pics.wordPrompt');
+  const speakBtn = document.getElementById('speak-btn'); if (speakBtn) speakBtn.style.display = 'none';
+  const romajiBtn = document.getElementById('romaji-btn'); if (romajiBtn) romajiBtn.style.display = 'none';
+  q.options.forEach((o, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.jp)}px">${markSmallKana(o.jp)}</span><span class="opt-en picword-en" style="display:none">${escapeHtmlText(o.ro)} · ${escapeHtmlText(o.en)}</span>`;
+    btn.dataset.value = o.value;
+    btn.onclick = () => choose(btn, o.value, q.answer, q.char);
+    container.appendChild(btn);
+  });
+}
+
+// OPPOSITES WITH PICTURES (3 Dec 2026) - Adjective opposites in pictures:
+// the adjective's picture is the question; three pictures and "No clear
+// opposite" the choices. Its opposites and wrong choices are the
+// Adjective opposites drill's (adjOppPool), kept to words with a picture.
+// Type 'picopp'; key picopp:<word>|opposite.
+function picOppPool() {
+  const pool = adjOppPool();
+  [...pool.keys()].forEach(jp => { if (!picOppPictureFor(jp, null)) pool.delete(jp); });
+  // A word whose only opposites have no picture can't be asked (やさしい's).
+  pool.forEach(e => { e.picOpps = [...e.opps].filter(o => pool.has(o)); e.askable = !e.opps.size || e.picOpps.length > 0; });
+  return pool;
+}
+function picOppScoreItems() { return [...picOppPool().values()].filter(e => e.askable).map(e => ({ jp: 'picopp:' + e.jp, en: 'opposite', w: e.jp })); }
+// The picture for a word, given the other word of the pair in play: あつい
+// is hot weather opposite さむい but hot to the touch opposite つめたい;
+// たかい is expensive opposite やすい, tall opposite ひくい.
+function picOppPictureFor(jp, partner) {
+  if (jp === 'あつい') return partner === 'つめたい' ? 'atsui-touch' : 'atsui-weather';
+  if (jp === 'たかい') return partner === 'やすい' ? 'takai-expensive' : partner === 'ひくい' ? 'takai-tall' : sgPick(['takai-tall', 'takai-expensive']);
+  const v = WORD_PICTURES[jp];
+  return Array.isArray(v) ? v[0] : v || null;
+}
+function buildPicOppDeck() {
+  const pool = picOppPool(), words = [...pool.keys()];
+  const picks = weightedSampleWithoutReplacement(picOppScoreItems(), 20,
+    it => selectionWeight(decayedScore(kanaScores[it.jp + '|' + it.en])));
+  return picks.map(({ w }) => {
+    const e = pool.get(w), opps = e.picOpps;
+    const answer = opps.length ? opps[Math.floor(Math.random() * opps.length)] : ADJ_OPP_NONE;
+    const cands = words.filter(x => x !== w && !e.opps.has(x));
+    const weighted = cands.flatMap(x => pool.get(x).opps.size ? [x, x] : [x]);
+    const wrongs = [];
+    while (wrongs.length < (opps.length ? 2 : 3) && weighted.length) {
+      const x = weighted[Math.floor(Math.random() * weighted.length)];
+      if (!wrongs.includes(x)) wrongs.push(x);
+      for (let k = weighted.length - 1; k >= 0; k--) if (weighted[k] === x) weighted.splice(k, 1);
+    }
+    const choices = shuffle((answer === ADJ_OPP_NONE ? [] : [answer]).concat(wrongs))
+      .map(x => ({ value: x, en: pool.get(x).ens.join(' / '), pic: picOppPictureFor(x, x === answer ? w : null) }))
+      .concat([{ value: ADJ_OPP_NONE, en: '' }]);
+    return { disp: 'picopp', groupKey: 'pictures', char: w, answer, options: choices, meaning: e.ens.join(' / '),
+      frontHtml: `<span class="word-pic big"><img src="images/${picOppPictureFor(w, answer)}.webp" alt=""></span>`,
+      scoreKey: 'picopp:' + w + '|opposite' };
+  });
+}
+function startPicOpp(back) {
+  if (picOppScoreItems().length < 5) return;
+  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
+  lastSettingsScreen = back || 'match-settings';
+  startDrill(buildPicOppDeck(), () => buildPicOppDeck());
+}
+function renderPicOppQuestion(q, ui) {
+  const { charDisplay, container } = ui;
+  charDisplay.style.fontSize = '';
+  charDisplay.innerHTML = q.frontHtml;
+  document.getElementById('q-prompt').textContent = tx('opp.prompt');
+  const speakBtn = document.getElementById('speak-btn'); if (speakBtn) speakBtn.style.display = 'none';
+  const romajiBtn = document.getElementById('romaji-btn'); if (romajiBtn) romajiBtn.style.display = 'none';
+  container.classList.add('pic-options');
+  q.options.forEach((o, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt pic-opt';
+    btn.innerHTML = o.value === ADJ_OPP_NONE
+      ? `<span class="opt-num">${idx + 1}</span><span class="opt-rd pic-opt-none">${tx('opp.none')}</span>`
+      : `<span class="opt-num">${idx + 1}</span><span class="word-pic"><img src="images/${o.pic}.webp" alt=""></span><span class="pic-opt-word" style="display:none">${markSmallKana(o.value)}<small>${escapeHtmlText(o.en)}</small></span>`;
+    btn.dataset.value = o.value;
+    btn.onclick = () => choose(btn, o.value, q.answer, q.char);
+    container.appendChild(btn);
+  });
+}

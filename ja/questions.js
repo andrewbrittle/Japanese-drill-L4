@@ -37,13 +37,13 @@ function jaAdjNoteHtml(q) {
 }
 function jaBadge(q) {
   if (q.disp === 'word' && q.adjKind) return q.adjKind === 'na' ? 'な-adjective' : 'い-adjective';
-  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
+  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : ['picpick', 'picsent', 'picword'].includes(q.disp) ? 'pictures' : q.disp === 'picopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
 }
 function jaBadgeClass(q) {
   if (q.disp === 'diacritic') return 'diacritic';
   if (q.disp === 'kanji') return 'kanji';
   if (q.disp === 'survival') return 'survival';
-  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp') return 'kanji';
+  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp' || ['picpick', 'picsent', 'picword', 'picopp'].includes(q.disp)) return 'kanji';
   return 'base';
 }
 
@@ -237,6 +237,11 @@ registerJaType({
   // A flashcard's back (14 Nov 2026): the other side and the reading, with
   // the notes an answer brings (normally written, the な / い example).
   cardBack: q => {
+    // A picture card (See it, say it): the back is the word, then its meaning.
+    if (q.picFront) {
+      const alt = q.altForm && q.altIsStandard ? `<div class="feedback-standard-note">${tx('q.normallyWritten', { w: markSmallKana(q.altForm) })}</div>` : '';
+      return `<div class="say-answer jp-font">${markSmallKana(q.char)}</div><div class="card-reading">${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}</div>` + alt + jaAdjNoteHtml(q);
+    }
     const main = vocabReversed
       ? `<div class="say-answer jp-font">${markSmallKana(q.char)}</div>`
       : `<div class="say-answer">${escapeHtmlText(q.answerEn)}</div>`;
@@ -367,6 +372,45 @@ registerJaType({
 });
 // After answering, the word is shown with its reading and meaning (tap to
 // hear it again).
+// Picture sentences (ja/pictures.js): flashcards only - the front is the
+// picture and its chips, the back the app's sentence (said for you).
+registerJaType({
+  id: 'picsent', scoreKey: q => q.scoreKey,
+  speechText: q => sayParticles(q.sentence.jp),
+  render: (q, ui) => renderCardQuestion(q, QUESTION_TYPES.picsent, ui),
+  cardBack: q => `<div class="say-answer jp-font psent-jp">${markSmallKana(q.sentence.jp)}</div><div class="card-reading">${escapeHtmlText(q.sentence.ro)}</div><div class="psent-en">${escapeHtmlText(q.sentence.en)}</div>`,
+  feedbackExtra: () => '',
+});
+
+// See it, pick the word and Opposites with pictures (ja/pictures.js).
+registerJaType({
+  id: 'picword', scoreKey: q => q.scoreKey,
+  speechText: q => q.speakAs || q.char,
+  render: (q, ui) => renderPicWordQuestion(q, ui),
+  reveal: () => document.querySelectorAll('.opt .picword-en').forEach(s => { s.style.display = ''; }),
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
+  answerHtml: (q, a) => markSmallKana(q.char),
+});
+registerJaType({
+  id: 'picopp', scoreKey: q => q.scoreKey,
+  speechText: q => q.char,
+  render: (q, ui) => renderPicOppQuestion(q, ui),
+  reveal: () => document.querySelectorAll('.pic-opt .pic-opt-word').forEach(s => { s.style.display = ''; }),
+  feedbackExtra: q => ` — ${markSmallKana(q.char)} = ${escapeHtmlText(q.meaning)}`,
+  answerHtml: (q, a) => a === ADJ_OPP_NONE ? tx('opp.none') : markSmallKana(a),
+});
+
+// Hear it, pick the picture (ja/pictures.js): after answering, every
+// picture shows its word.
+registerJaType({
+  id: 'picpick', scoreKey: q => q.scoreKey,
+  speechText: q => q.speakAs || q.char,
+  render: (q, ui) => renderPicPickQuestion(q, ui),
+  reveal: () => document.querySelectorAll('.pic-opt .pic-opt-word').forEach(s => { s.style.display = ''; }),
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
+  answerHtml: (q, a) => markSmallKana(q.char),
+});
+
 // Adjective opposites (ja/forms.js): after answering, every choice shows
 // its meaning, and the word itself is named in the feedback.
 registerJaType({
@@ -407,7 +451,8 @@ registerJaType({
 // ---- Shown with every question (APP.beforeQuestion) ----------------------------
 
 function jaBeforeQuestion(q, ui) {
-  const reversedWordItem = q.disp === 'word' && vocabReversed;
+  // A picture card (See it, say it) counts as reversed: the word is the answer.
+  const reversedWordItem = q.disp === 'word' && (vocabReversed || q.picFront);
   // "also written:" - held back for altIsStandard (it becomes "Normally
   // shown as" after answering, so it isn't shown twice), for altAfterAnswer
   // (loanwords now in katakana keep the early hiragana spelling, which would
@@ -429,7 +474,7 @@ function jaBeforeQuestion(q, ui) {
   // carry over from the previous question.
   const romajiBtn = document.getElementById('romaji-btn');
   if (romajiBtn) {
-    const eligible = q.disp === 'word' && !vocabReversed && q.answerRomaji;
+    const eligible = q.disp === 'word' && !vocabReversed && !q.picFront && q.answerRomaji;
     romajiBtn.style.display = eligible ? 'inline-flex' : 'none';
     const hasKanji = eligible && KANJI_CHAR_RE.test(q.char);
     romajiBtn.disabled = hasKanji && !q.kanjiReading && !q.kanjiReadingBlocked;
