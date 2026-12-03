@@ -334,12 +334,14 @@ function psentAdj(item) {
       const full = Object.assign({ mode: 'being', kind: 'adj', adj: null, degree, time: null, tense, neg, isI: beingIsI(a), topicWord: null, topicEn: null }, w);
       const L = sgBeingToLine(beingBuild(full, ['on', 'off', degree ? 'on' : 'off', 'off', 'off', 'on', 'stmt']));
       const chip = (w.chip || '').replace(/\s*は$/, '');
+      // Every chip is in the answer: an implied "I" is said out loud.
+      if (chip === 'わたし' && !/^わたし/.test(L.jp)) { L.jp = 'わたし は ' + L.jp; L.ro = 'Watashi wa ' + L.ro.charAt(0).toLowerCase() + L.ro.slice(1); }
       return { jp: L.jp, ro: L.ro, en: L.en, chips: [chip].concat(degree ? [degree] : []), neg, past: tense === 'past' };
     }
   }
   if (!fixed) return null;
   const f = sgPick(fixed);
-  return { jp: f[1], ro: f[2], en: f[3], chips: [f[0]], neg: false, past: false };
+  return { jp: f[1], ro: f[2], en: f[3], chips: (/^わたし/.test(f[1]) ? ['わたし'] : []).concat([(/^この /.test(f[1]) ? 'この ' : '') + f[0]]), neg: false, past: false };
 }
 function psentFor(item) {
   const t = item.tags || [];
