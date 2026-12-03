@@ -319,9 +319,15 @@
   .psent-en { font-size: 14px; color: var(--text-muted); margin-top: 4px; text-align: center; }
   /* Hear it, pick the picture: four pictures as the choices. */
   .options.pic-options .pic-opt { padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .pic-opt .word-pic img { width: min(130px, 34vw); height: min(130px, 34vw); }
+  .pic-opt .word-pic img { width: min(118px, 30vw); height: min(118px, 30vw); }
+  .listen-play.pic-listen { width: 68px; height: 68px; }
+  .char-display:has(.pic-listen) { font-size: 0; line-height: 0; margin-bottom: 0.25rem; }
+  .options.pic-options { gap: 8px; }
+  .card:has(.pic-options) { padding-top: 1.5rem; padding-bottom: 1.25rem; }
+  .listen-play.pic-listen svg { width: 30px; height: 30px; }
   .pic-opt-word { font-size: 15px; line-height: 1.2; }
-  .pic-opt-none { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 15px; min-height: min(130px, 34vw); }
+  /* No clear opposite: its text in the middle of the button (Andrew, 3 Dec). */
+  .opt.opt-none-centre { display: flex; align-items: center; justify-content: center; }
   .pic-opt-word small { display: block; font-size: 11px; color: var(--text-muted); }
   .answer-pic:empty { display: none; }
   .peek-pic { text-align: center; margin-bottom: 6px; }
@@ -1830,7 +1836,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261203.003</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261203.006</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -2848,38 +2854,38 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=261203.003"></script>
-<script src="ja/grammar.js?v=261203.003"></script>
-<script src="ja/kana-strokes.js?v=261203.003"></script>
+<script src="ja/vocab.js?v=261203.006"></script>
+<script src="ja/grammar.js?v=261203.006"></script>
+<script src="ja/kana-strokes.js?v=261203.006"></script>
 <script type="module">
-import ja from './lang/ja.js?v=261203.003';
+import ja from './lang/ja.js?v=261203.006';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=261203.003"></script>
-<script defer src="ja/text-en.js?v=261203.003"></script>
-<script defer src="core/text.js?v=261203.003"></script>
-<script defer src="ja/app.js?v=261203.003"></script>
-<script defer src="core/core.js?v=261203.003"></script>
-<script defer src="core/playthrough.js?v=261203.003"></script>
-<script defer src="core/progress.js?v=261203.003"></script>
-<script defer src="core/picker.js?v=261203.003"></script>
-<script defer src="core/questions.js?v=261203.003"></script>
-<script defer src="ja/numbers.js?v=261203.003"></script>
-<script defer src="ja/forms.js?v=261203.003"></script>
-<script defer src="ja/notes.js?v=261203.003"></script>
-<script defer src="ja/reading.js?v=261203.003"></script>
-<script defer src="ja/sentences.js?v=261203.003"></script>
-<script defer src="core/builder.js?v=261203.003"></script>
-<script defer src="ja/builder.js?v=261203.003"></script>
-<script defer src="ja/daily.js?v=261203.003"></script>
-<script defer src="ja/readit.js?v=261203.003"></script>
-<script defer src="ja/pictures.js?v=261203.003"></script>
-<script defer src="ja/guides.js?v=261203.003"></script>
-<script defer src="ja/kana.js?v=261203.003"></script>
-<script defer src="ja/kanji-500.js?v=261203.003"></script>
-<script defer src="ja/kanji-seen.js?v=261203.003"></script>
-<script defer src="ja/kanji.js?v=261203.003"></script>
-<script defer src="ja/legacy.js?v=261203.003"></script>
-<script defer src="ja/questions.js?v=261203.003"></script>
+<script defer src="ui/en.js?v=261203.006"></script>
+<script defer src="ja/text-en.js?v=261203.006"></script>
+<script defer src="core/text.js?v=261203.006"></script>
+<script defer src="ja/app.js?v=261203.006"></script>
+<script defer src="core/core.js?v=261203.006"></script>
+<script defer src="core/playthrough.js?v=261203.006"></script>
+<script defer src="core/progress.js?v=261203.006"></script>
+<script defer src="core/picker.js?v=261203.006"></script>
+<script defer src="core/questions.js?v=261203.006"></script>
+<script defer src="ja/numbers.js?v=261203.006"></script>
+<script defer src="ja/forms.js?v=261203.006"></script>
+<script defer src="ja/notes.js?v=261203.006"></script>
+<script defer src="ja/reading.js?v=261203.006"></script>
+<script defer src="ja/sentences.js?v=261203.006"></script>
+<script defer src="core/builder.js?v=261203.006"></script>
+<script defer src="ja/builder.js?v=261203.006"></script>
+<script defer src="ja/daily.js?v=261203.006"></script>
+<script defer src="ja/readit.js?v=261203.006"></script>
+<script defer src="ja/pictures.js?v=261203.006"></script>
+<script defer src="ja/guides.js?v=261203.006"></script>
+<script defer src="ja/kana.js?v=261203.006"></script>
+<script defer src="ja/kanji-500.js?v=261203.006"></script>
+<script defer src="ja/kanji-seen.js?v=261203.006"></script>
+<script defer src="ja/kanji.js?v=261203.006"></script>
+<script defer src="ja/legacy.js?v=261203.006"></script>
+<script defer src="ja/questions.js?v=261203.006"></script>
 </body>
 </html>

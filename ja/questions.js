@@ -395,7 +395,7 @@ registerJaType({
   id: 'picopp', scoreKey: q => q.scoreKey,
   speechText: q => q.char,
   render: (q, ui) => renderPicOppQuestion(q, ui),
-  reveal: () => document.querySelectorAll('.pic-opt .pic-opt-word').forEach(s => { s.style.display = ''; }),
+  reveal: () => document.querySelectorAll('.opt .picopp-en').forEach(s => { s.style.display = ''; }),
   feedbackExtra: q => ` — ${markSmallKana(q.char)} = ${escapeHtmlText(q.meaning)}`,
   answerHtml: (q, a) => a === ADJ_OPP_NONE ? tx('opp.none') : markSmallKana(a),
 });

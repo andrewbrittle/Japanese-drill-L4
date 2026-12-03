@@ -191,7 +191,7 @@ function renderPicPickQuestion(q, ui) {
   const sound = soundAllowed();
   const say = () => speakTarget(q.speakAs || q.char);
   if (sound) {
-    charDisplay.innerHTML = `<button type="button" class="listen-play" aria-label="Play again">${LISTEN_ICON}</button>`;
+    charDisplay.innerHTML = `<button type="button" class="listen-play pic-listen" aria-label="Play again">${LISTEN_ICON}</button>`;
     charDisplay.querySelector('.listen-play').onclick = say;
     setTimeout(() => { if (deck[current] === q && !answered) say(); }, 120);
   } else {
@@ -293,7 +293,7 @@ function psentVerb(item) {
   const who = o.topics ? o.topics[0] : sgPick(PSENT_WHO.filter(w => sgW(w[0]) && !(item.jp === 'あいます' && w[0] === 'せんせい')));
   if (!when || !who) return null;
   const thing = okThings.length && (o.needThing || sgChance(0.75)) ? sgPick(okThings) : null;
-  const neg = sgChance(0.3);
+  const neg = false; // the picture shows it happening, so no negatives
   const stem = item.jp.replace(/ます$/, ''), rstem = item.romaji.replace(/masu$/, '');
   const tense = when[3];
   const end = tense === 'past' ? (neg ? ['ませんでした', 'masen deshita'] : ['ました', 'mashita']) : (neg ? ['ません', 'masen'] : ['ます', 'masu']);
@@ -328,8 +328,8 @@ function psentAdj(item) {
     }
     if (w) {
       const colour = ['あかい', 'あおい', 'しろい', 'くろい', 'きいろい', 'ちゃいろい'].includes(a);
-      const degree = !colour && sgChance(0.25) ? sgPick(['とても', 'あまり']) : null;
-      const neg = degree ? !!BEING_DEGREE[degree].neg : sgChance(0.25);
+      const degree = !colour && sgChance(0.25) ? 'とても' : null;
+      const neg = false; // the picture shows the quality, so no negatives
       const tense = w.subj.now ? 'hab' : sgChance(0.25) ? 'past' : 'hab';
       const full = Object.assign({ mode: 'being', kind: 'adj', adj: null, degree, time: null, tense, neg, isI: beingIsI(a), topicWord: null, topicEn: null }, w);
       const L = sgBeingToLine(beingBuild(full, ['on', 'off', degree ? 'on' : 'off', 'off', 'off', 'on', 'stmt']));
@@ -411,8 +411,9 @@ function renderPicWordQuestion(q, ui) {
 }
 
 // OPPOSITES WITH PICTURES (3 Dec 2026) - Adjective opposites in pictures:
-// the adjective's picture is the question; three pictures and "No clear
-// opposite" the choices. Its opposites and wrong choices are the
+// the adjective's picture is the question; three words in kana and "No
+// clear opposite" the choices (Andrew, the same evening: pictures as the
+// choices gave it away - the matched scenes pair up by look, not meaning). Its opposites and wrong choices are the
 // Adjective opposites drill's (adjOppPool), kept to words with a picture.
 // Type 'picopp'; key picopp:<word>|opposite.
 function picOppPool() {
@@ -468,13 +469,12 @@ function renderPicOppQuestion(q, ui) {
   document.getElementById('q-prompt').textContent = tx('opp.prompt');
   const speakBtn = document.getElementById('speak-btn'); if (speakBtn) speakBtn.style.display = 'none';
   const romajiBtn = document.getElementById('romaji-btn'); if (romajiBtn) romajiBtn.style.display = 'none';
-  container.classList.add('pic-options');
   q.options.forEach((o, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'opt pic-opt';
+    btn.className = 'opt' + (o.value === ADJ_OPP_NONE ? ' opt-none-centre' : '');
     btn.innerHTML = o.value === ADJ_OPP_NONE
-      ? `<span class="opt-num">${idx + 1}</span><span class="opt-rd pic-opt-none">${tx('opp.none')}</span>`
-      : `<span class="opt-num">${idx + 1}</span><span class="word-pic"><img src="images/${o.pic}.webp" alt=""></span><span class="pic-opt-word" style="display:none">${markSmallKana(o.value)}<small>${escapeHtmlText(o.en)}</small></span>`;
+      ? `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${tx('opp.none')}</span>`
+      : `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.value)}px">${markSmallKana(o.value)}</span><span class="opt-en picopp-en" style="display:none">(${escapeHtmlText(o.en)})</span>`;
     btn.dataset.value = o.value;
     btn.onclick = () => choose(btn, o.value, q.answer, q.char);
     container.appendChild(btn);

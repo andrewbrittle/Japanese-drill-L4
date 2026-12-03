@@ -712,7 +712,7 @@ function renderAdjOppQuestion(q, charDisplay, container) {
   document.getElementById('q-prompt').textContent = tx('opp.prompt');
   q.options.forEach((o, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'opt';
+    btn.className = 'opt' + (o.value === ADJ_OPP_NONE ? ' opt-none-centre' : '');
     btn.innerHTML = o.value === ADJ_OPP_NONE
       ? `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${tx('opp.none')}</span>`
       : `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.value)}px">${markSmallKana(o.value)}</span><span class="opt-en adjopp-en" style="display:none">(${o.en})</span>`;
