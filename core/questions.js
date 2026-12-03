@@ -253,7 +253,7 @@ function renderCardQuestion(q, type, ui) {
     charDisplay.style.fontSize = promptFontSize(f.text);
     if (f.target) charDisplay.innerHTML = displayWordHtml(f.text); else charDisplay.textContent = f.text;
   }
-  promptEl.textContent = q.cardMode === 'study' ? '' : (q.cardPrompt || tx('cards.prompt'));
+  promptEl.textContent = q.cardMode === 'study' ? '' : (q.cardPrompt != null ? q.cardPrompt : tx('cards.prompt'));
   const speakBtn = document.getElementById('speak-btn');
   const showBack = () => {
     revealQuestion(q);

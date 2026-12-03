@@ -367,8 +367,10 @@ function buildPicSentDeck(scope) {
     const chips = s.chips.map(c => `<span class="psent-chip">${markSmallKana(c)}</span>`).concat(marks).join('');
     deck.push({
       disp: 'picsent', char: item.jp, answer: s.jp, answerEn: item.en, answerRomaji: item.romaji, sentence: s,
-      cardMode: 'cards', picFront: true, cardPrompt: tx('psent.prompt'),
-      frontHtml: `${pic}<div class="psent-chips">${chips}</div>`,
+      cardMode: 'cards', picFront: true, cardPrompt: '',
+      // Words first, then the picture as the verb or adjective to use - so
+      // the picture reads as "this word", not as the scene to describe.
+      frontHtml: `<div class="psent-lead">${tx(s.chips.length > 1 ? 'psent.withWords' : 'psent.withWord')}</div><div class="psent-chips">${chips}</div><div class="psent-lead">${tx((item.tags || []).some(x => /^verbs-l\d$/.test(x)) ? 'psent.andVerb' : 'psent.andAdj')}</div>${pic}`,
       scoreKey: 'psent:' + item.jp + '|sentence', groupKey: 'pictures',
     });
   });
