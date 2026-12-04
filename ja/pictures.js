@@ -1,107 +1,109 @@
 // WORD PICTURES (3 Dec 2026). Andrew had a picture made for every taught
 // verb and adjective (Gemini, his prompts; the full-size originals are in
-// the git-ignored images/ folder beside the apps). Here at 400 px, WebP, in
-// ja/images/ (published as images/). Keyed by the word, or word|meaning
-// where two words share their kana (あつい, かります); a list is two
-// pictures for one word's two meanings (たかい: tall, expensive) - one is
-// picked each time. しろい's backdrop is grey so the white T-shirt shows.
+// the git-ignored images/ folder beside the apps). Since 4 Dec they're the
+// SHARED pictures - pictures/<category>/<concept>.webp at the top of the
+// folder, named in English by what they show, for any language to use
+// (pictures/README.md). Keyed here by the word, or word|meaning where two
+// words share their kana (あつい, かります); a list is two pictures for one
+// word's two meanings (たかい: tall, expensive) - one is picked each time.
+// publish.sh copies just the pictures named in ja/*.js, to images/.
 // Used: the picture after each answer (APP.answerPicture), in the bubble
 // (jaPeekFill), and See it, say it (flashcards with the picture as the
-// front - startPictureCards). A new word's picture: drop the WebP in
-// ja/images/ and add a line here (HANDOVER: images for new verbs and
+// front - startPictureCards). A new word's picture: tools/pictures/convert.py
+// into pictures/, then a line here (HANDOVER: images for new verbs and
 // adjectives).
 // やさしい has none on purpose (easy / kind - it overlaps かんたん and しんせつ).
 const WORD_PICTURES = {
-  "あたらしい": "atarashii",
-  "ふるい": "furui",
-  "ながい": "nagai",
-  "みじかい": "mijikai",
-  "おおきい": "ookii",
-  "ちいさい": "chiisai",
-  "たかい": ["takai-tall", "takai-expensive"],
-  "ひくい": "hikui",
-  "やすい": "yasui",
-  "むずかしい": "muzukashii",
-  "かんたん": "kantan",
-  "いい": "ii",
-  "わるい": "warui",
-  "おもしろい": "omoshiroi",
-  "つまらない": "tsumaranai",
-  "きれい": "kirei",
-  "きたない": "kitanai",
-  "しずか": "shizuka",
-  "にぎやか": "nigiyaka",
-  "いそがしい": "isogashii",
-  "ひま": "hima",
-  "べんり": "benri",
-  "ふべん": "fuben",
-  "おいしい": "oishii",
-  "まずい": "mazui",
-  "あつい|hot (to the touch)": "atsui-touch",
-  "あつい|hot (weather)": "atsui-weather",
-  "つめたい": "tsumetai",
-  "さむい": "samui",
-  "くろい": "kuroi",
-  "しろい": "shiroi",
-  "あおい": "aoi",
-  "あかい": "akai",
-  "きいろい": "kiiroi",
-  "ちゃいろい": "chairoi",
-  "すき": "suki",
-  "だいすき": "daisuki",
-  "きらい": "kirai",
-  "だいきらい": "daikirai",
-  "うれしい": "ureshii",
-  "かなしい": "kanashii",
-  "かわいい": "kawaii",
-  "かっこいい": "kakkoii",
-  "すてき": "suteki",
-  "すごい": "sugoi",
-  "ハンサム": "hansamu",
-  "ゆうめい": "yuumei",
-  "しんせつ": "shinsetsu",
-  "げんき": "genki",
-  "たのしい": "tanoshii",
-  "たいへん": "taihen",
-  "あいます": "aimasu",
-  "あげます": "agemasu",
-  "はいります": "hairimasu",
-  "はたらきます": "hatarakimasu",
-  "かえします": "kaeshimasu",
-  "かります|to borrow": "karimasu",
-  "かります|to hunt / to pick (もみじがり, いちごがり)": "karimasu-pick",
-  "かします": "kashimasu",
-  "もらいます": "moraimasu",
-  "おくります": "okurimasu",
-  "おわります": "owarimasu",
-  "します": "shimasu",
-  "わすれます": "wasuremasu",
-  "やすみます": "yasumimasu",
-  "べんきょうします": "benkyoushimasu",
-  "ほんやくします": "honyakushimasu",
-  "いきます": "ikimasu",
-  "かえります": "kaerimasu",
-  "かいます": "kaimasu",
-  "かけます": "kakemasu",
-  "かきます": "kakimasu",
-  "けします": "keshimasu",
-  "ききます": "kikimasu",
-  "きます": "kimasu",
-  "きります": "kirimasu",
-  "みます": "mimasu",
-  "ならいます": "naraimasu",
-  "ねます": "nemasu",
-  "のみます": "nomimasu",
-  "おきます": "okimasu",
-  "おしえます": "oshiemasu",
-  "およぎます": "oyogimasu",
-  "すいます": "suimasu",
-  "たべます": "tabemasu",
-  "とります": "torimasu",
-  "つうやくします": "tsuuyakushimasu",
-  "うんどうします": "undoushimasu",
-  "うたいます": "utaimasu",
-  "よみます": "yomimasu",
+  "あたらしい": "adjectives/new",
+  "ふるい": "adjectives/old",
+  "ながい": "adjectives/long",
+  "みじかい": "adjectives/short",
+  "おおきい": "adjectives/big",
+  "ちいさい": "adjectives/small",
+  "たかい": ["adjectives/tall", "adjectives/expensive"],
+  "ひくい": "adjectives/low",
+  "やすい": "adjectives/cheap",
+  "むずかしい": "adjectives/difficult",
+  "かんたん": "adjectives/easy",
+  "いい": "adjectives/good",
+  "わるい": "adjectives/bad",
+  "おもしろい": "adjectives/interesting",
+  "つまらない": "adjectives/boring",
+  "きれい": "adjectives/clean",
+  "きたない": "adjectives/dirty",
+  "しずか": "adjectives/quiet",
+  "にぎやか": "adjectives/lively",
+  "いそがしい": "adjectives/busy",
+  "ひま": "adjectives/free-time",
+  "べんり": "adjectives/convenient",
+  "ふべん": "adjectives/inconvenient",
+  "おいしい": "adjectives/delicious",
+  "まずい": "adjectives/tastes-bad",
+  "あつい|hot (to the touch)": "adjectives/hot-to-touch",
+  "あつい|hot (weather)": "adjectives/hot-weather",
+  "つめたい": "adjectives/cold-to-touch",
+  "さむい": "adjectives/cold-weather",
+  "くろい": "adjectives/black",
+  "しろい": "adjectives/white",
+  "あおい": "adjectives/blue",
+  "あかい": "adjectives/red",
+  "きいろい": "adjectives/yellow",
+  "ちゃいろい": "adjectives/brown",
+  "すき": "adjectives/like",
+  "だいすき": "adjectives/love",
+  "きらい": "adjectives/dislike",
+  "だいきらい": "adjectives/hate",
+  "うれしい": "adjectives/happy",
+  "かなしい": "adjectives/sad",
+  "かわいい": "adjectives/cute",
+  "かっこいい": "adjectives/cool",
+  "すてき": "adjectives/lovely",
+  "すごい": "adjectives/amazing",
+  "ハンサム": "adjectives/handsome",
+  "ゆうめい": "adjectives/famous",
+  "しんせつ": "adjectives/kind",
+  "げんき": "adjectives/energetic",
+  "たのしい": "adjectives/fun",
+  "たいへん": "adjectives/tough",
+  "あいます": "verbs/meet",
+  "あげます": "verbs/give",
+  "はいります": "verbs/enter",
+  "はたらきます": "verbs/work",
+  "かえします": "verbs/give-back",
+  "かります|to borrow": "verbs/borrow",
+  "かります|to hunt / to pick (もみじがり, いちごがり)": "verbs/pick-fruit",
+  "かします": "verbs/lend",
+  "もらいます": "verbs/receive",
+  "おくります": "verbs/send",
+  "おわります": "verbs/finish",
+  "します": "verbs/play",
+  "わすれます": "verbs/forget",
+  "やすみます": "verbs/rest",
+  "べんきょうします": "verbs/study",
+  "ほんやくします": "verbs/translate",
+  "いきます": "verbs/go",
+  "かえります": "verbs/go-home",
+  "かいます": "verbs/buy",
+  "かけます": "verbs/phone",
+  "かきます": "verbs/write",
+  "けします": "verbs/erase",
+  "ききます": "verbs/listen",
+  "きます": "verbs/come",
+  "きります": "verbs/cut",
+  "みます": "verbs/watch",
+  "ならいます": "verbs/learn",
+  "ねます": "verbs/sleep",
+  "のみます": "verbs/drink",
+  "おきます": "verbs/get-up",
+  "おしえます": "verbs/teach",
+  "およぎます": "verbs/swim",
+  "すいます": "verbs/smoke",
+  "たべます": "verbs/eat",
+  "とります": "verbs/take-photo",
+  "つうやくします": "verbs/interpret",
+  "うんどうします": "verbs/exercise",
+  "うたいます": "verbs/sing",
+  "よみます": "verbs/read",
 };
 
 function wordPictureName(jp, en) {
@@ -169,7 +171,11 @@ function buildPicPickQuestion(item, pool) {
   const opp = item.opp ? others.find(i => i.jp === item.opp) : null;
   const wrong = [];
   if (opp && Math.random() < 0.6) wrong.push(opp);
-  shuffle([...others]).forEach(i => { if (wrong.length < 3 && !wrong.includes(i)) wrong.push(i); });
+  // Same kind as the answer (verb or adjective) first, so the odd one out
+  // never gives it away; the other kind only if a group runs short.
+  const isVerb = i => (i.tags || []).some(t => /^verbs-l\d$/.test(t));
+  const same = others.filter(i => isVerb(i) === isVerb(item)), rest = others.filter(i => isVerb(i) !== isVerb(item));
+  shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i)) wrong.push(i); });
   const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, pic: wordPictureName(i.jp, i.en) }));
   return { disp: 'picpick', char: item.jp, answer: picKey(item), answerEn: item.en, answerRomaji: item.romaji, speakAs: item.speakAs,
     options: choices, groupKey: 'pictures', scoreKey: picKey(item) };
@@ -364,7 +370,7 @@ function buildPicSentDeck(scope) {
     if (!s) return;
     // たかい: the picture that fits the sentence (tall or expensive).
     let pic = wordPictureHtml(item.jp, item.en, 'big');
-    if (item.jp === 'たかい') pic = `<span class="word-pic big"><img src="images/${/expensive/.test(s.en) ? 'takai-expensive' : 'takai-tall'}.webp" alt=""></span>`;
+    if (item.jp === 'たかい') pic = `<span class="word-pic big"><img src="images/${/expensive/.test(s.en) ? 'adjectives/expensive' : 'adjectives/tall'}.webp" alt=""></span>`;
     const marks = (s.past ? [`<span class="psent-chip psent-mark">${tx('psent.past')}</span>`] : []).concat(s.neg ? [`<span class="psent-chip psent-mark">${tx('psent.not')}</span>`] : []);
     const chips = s.chips.map(c => `<span class="psent-chip">${markSmallKana(c)}</span>`).concat(marks).join('');
     deck.push({
@@ -432,8 +438,8 @@ function picOppScoreItems() { return [...picOppPool().values()].filter(e => e.as
 // is hot weather opposite さむい but hot to the touch opposite つめたい;
 // たかい is expensive opposite やすい, tall opposite ひくい.
 function picOppPictureFor(jp, partner) {
-  if (jp === 'あつい') return partner === 'つめたい' ? 'atsui-touch' : 'atsui-weather';
-  if (jp === 'たかい') return partner === 'やすい' ? 'takai-expensive' : partner === 'ひくい' ? 'takai-tall' : sgPick(['takai-tall', 'takai-expensive']);
+  if (jp === 'あつい') return partner === 'つめたい' ? 'adjectives/hot-to-touch' : 'adjectives/hot-weather';
+  if (jp === 'たかい') return partner === 'やすい' ? 'adjectives/expensive' : partner === 'ひくい' ? 'adjectives/tall' : sgPick(['adjectives/tall', 'adjectives/expensive']);
   const v = WORD_PICTURES[jp];
   return Array.isArray(v) ? v[0] : v || null;
 }

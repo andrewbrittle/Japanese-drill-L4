@@ -179,6 +179,9 @@ function riPickSentence() {
   for (let k = 0; k < 40; k++) {
     const lines = sgGenerate();
     if (!lines || lines[0].jp === last) continue;
+    // The sentence mix is heavy on question-and-answer pairs (~43%); typed
+    // every time they feel repetitive, so keep under half of them (~25%).
+    if (k < 30 && lines.some(l => /か[。？]?$/.test(l.jp.trim())) && Math.random() > 0.45) continue;
     const units = riUnits(lines);
     if (!units || !units.length || units.length > READIT_MAX_UNITS) continue;
     // A safety check: the kana read this way must spell the sentence's own
