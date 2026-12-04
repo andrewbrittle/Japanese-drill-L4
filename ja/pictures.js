@@ -255,7 +255,7 @@ const PSENT_VERBS = {
   'べんきょうします': [['study', 'studied', 'studies'], [['にほんご', 'Japanese']]],
   'ほんやくします': [['translate', 'translated', 'translates'], [['メール', 'emails'], ['てがみ', 'letters']], { needThing: true }],
   'つうやくします': [['interpret', 'interpreted', 'interprets'], []],
-  'おわります': [['finish', 'finished', 'finishes'], [], { topics: [['しごと', 'Work', 'shigoto']] }],
+  'おわります': [['finish', 'finished', 'finishes'], [], { topics: [['しごと', 'shigoto', 'Work']] }],
   'すいます': [['smoke', 'smoked', 'smokes'], [['たばこ', '']]],
   'かいます': [['buy', 'bought', 'buys'], [['パン', 'bread'], ['くつ', 'shoes'], ['ほん', 'a book']], { needThing: true }],
   'します': [['do', 'did', 'does'], [['テニス', 'tennis', 'を', ['play', 'played', 'plays']], ['しゅくだい', 'homework']], { needThing: true }],
@@ -304,7 +304,7 @@ function psentVerb(item) {
   const tense = when[3];
   const end = tense === 'past' ? (neg ? ['ませんでした', 'masen deshita'] : ['ました', 'mashita']) : (neg ? ['ません', 'masen'] : ['ます', 'masu']);
   const part = thing ? (thing[2] || 'を') : null;
-  const whoRo = o.topics ? who[2] : who[1];
+  const whoRo = who[1]; // topics are [jp, romaji, English] like PSENT_WHO
   const jp = `${who[0]} は ${when[0]} ${thing ? thing[0] + ' ' + part + ' ' : ''}${stem}${end[0]}。`;
   const ro = psentCap(`${whoRo} wa ${when[1]} ${thing ? sgW(thing[0]).ro + ' ' + PSENT_PART_RO[part] + ' ' : ''}${rstem}${end[1]}.`);
   const f = thing && thing[3] ? thing[3] : forms, third = !who[3];
