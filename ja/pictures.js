@@ -140,7 +140,78 @@ const WORD_PICTURES = {
   "コーヒー": "food/coffee",
   "にく": "food/meat",
   "いえ": "places/house",
-  "うち": "places/house"
+  "うち": "places/house",
+  // Food and drink (5 Dec 2026: Z-Image, the three sandwiches by Gemini)
+  "りんご": "food/apple",
+  "ラーメン": "food/ramen",
+  "ビール": "food/beer",
+  "サンドイッチ": "food/sandwich",
+  "すいか": "food/watermelon",
+  "ごはん": "food/rice",
+  "しょうゆ": "food/soy-sauce",
+  "みず": "food/water",
+  "パン": "food/bread",
+  "たまご": "food/egg",
+  "くだもの": "food/fruit",
+  "シリアル": "food/cereal",
+  "トースト": "food/toast",
+  "おさけ": "food/sake",
+  "ワイン": "food/wine",
+  "ピザ": "food/pizza",
+  "パンケーキ": "food/pancakes",
+  "なっとう": "food/natto",
+  "バナナ": "food/banana",
+  "ヨーグルト": "food/yoghurt",
+  "パスタ": "food/pasta",
+  "カレー": "food/curry",
+  "ステーキ": "food/steak",
+  "オムレツ": "food/omelette",
+  "スープ": "food/soup",
+  "やさい": "food/vegetables",
+  "さかな": "food/fish",
+  "かい|shellfish": "food/shellfish",
+  "ジュース": "food/juice",
+  "スポーツドリンク": "food/sports-drink",
+  "にほんちゃ": "food/green-tea",
+  "おちゃ": "food/green-tea",
+  "こうちゃ": "food/black-tea",
+  "ぎゅうにゅう": "food/milk",
+  "のみもの": "food/drinks",
+  "みそ": "food/miso",
+  "とんこつ": "food/tonkotsu",
+  "たまごサンド": "food/egg-sandwich",
+  "ツナサンド": "food/tuna-sandwich",
+  "ハムサンド": "food/ham-sandwich",
+  "アイスコーヒー": "food/iced-coffee",
+  "スパゲッティ": "food/spaghetti",
+  "ポテトチップス": "food/crisps",
+  "ハンバーガー": "food/hamburger",
+  "ぶどう": "food/grapes",
+  "コロッケ": "food/croquette",
+  "シュークリーム": "food/cream-puff",
+  "ソフトクリーム": "food/soft-serve",
+  "ショートケーキ": "food/strawberry-shortcake",
+  "マシュマロ": "food/marshmallows",
+  "ケーキ": "food/cake",
+  "しお": "food/salt",
+  "こしょう": "food/pepper",
+  "たべもの": "food/food",
+  "そば": "food/soba",
+  "すし": "food/sushi",
+  "てんぷら": "food/tempura",
+  "うどん": "food/udon",
+  "ぎゅうにく": "food/beef",
+  "とりにく": "food/chicken",
+  "ぎょうざ": "food/gyoza",
+  "たこ": "food/octopus",
+  "おにぎり": "food/onigiri",
+  "ぶたにく": "food/pork",
+  "えび": "food/prawn",
+  "いか": "food/squid",
+  "やきとり": "food/yakitori",
+  "サラダ": "food/salad",
+  "フライドポテト": "food/french-fries",
+  "チョコ": "food/chocolate"
 };
 
 function wordPictureName(jp, en) {
@@ -534,8 +605,33 @@ function renderPicOppQuestion(q, ui) {
   });
 }
 
-// The Pictures pill's tiles (5 Dec 2026): tap to start, no switches.
+// The Pictures pill's tiles (5 Dec 2026): tap to start, no switches. The
+// row above them picks the words: All, or one kind (Andrew: "I can focus on
+// my specific weaknesses"). Picture sentences take verbs and adjectives
+// only, Opposites in pictures adjectives only - a tile that can't use the
+// chosen kind fades.
+let picPillScope = 'all';
+try { picPillScope = localStorage.getItem('jpL4PicScope') || 'all'; } catch (e) {}
+const PIC_PILL_FITS = { picsent: ['all', 'verbs', 'adjectives'], picopp: ['all', 'adjectives'] };
+function setPicPillScope(scope) {
+  picPillScope = scope;
+  try { localStorage.setItem('jpL4PicScope', scope); } catch (e) {}
+  refreshPicPillScope();
+}
+function refreshPicPillScope() {
+  document.querySelectorAll('#pic-scope-row [data-pic-scope]').forEach(b => b.classList.toggle('active', b.dataset.picScope === picPillScope));
+  document.querySelectorAll('#match-pictures-view [data-pic-key]').forEach(t => {
+    const fits = PIC_PILL_FITS[t.dataset.picKey];
+    t.classList.toggle('dimmed', !!fits && !fits.includes(picPillScope));
+  });
+}
 function startPicturePill(key) {
-  const d = (APP.randomDrills || {})[key];
-  if (d && d.start) d.start();
+  const fits = PIC_PILL_FITS[key];
+  if (fits && !fits.includes(picPillScope)) return;
+  const s = picPillScope;
+  if (key === 'pics') startPictureCards(s);
+  else if (key === 'picpick') startPicPick(s);
+  else if (key === 'picword') startPicWord(s);
+  else if (key === 'picsent') startPicSent(s);
+  else if (key === 'picopp') startPicOpp();
 }
