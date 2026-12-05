@@ -87,6 +87,9 @@ window.APP = {
       particles: { items: () => particleScoreItems(), swatch: 'random-particles-swatch', start: () => startParticleDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       sokuon: { items: () => sokuonScoreItems(), swatch: 'random-sokuon-swatch', start: () => startSokuonDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
     }),
+  // The Pictures pill (5 Dec 2026): the picture drills in a view of their
+  // own; its score bars are the dice page's (refreshRandomView fills them).
+  matchViews: { pictures: { view: 'match-pictures-view', pill: 'level-pill-pictures', onShow: () => refreshRandomView() } },
   untestedCount: () => jaUntestedCount(),
   // The Verbs group (1 Dec 2026, Andrew: "related groups feels like it makes
   // more sense" - but one list, no headings): related verbs side by side,

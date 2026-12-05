@@ -533,3 +533,9 @@ function renderPicOppQuestion(q, ui) {
     container.appendChild(btn);
   });
 }
+
+// The Pictures pill's tiles (5 Dec 2026): tap to start, no switches.
+function startPicturePill(key) {
+  const d = (APP.randomDrills || {})[key];
+  if (d && d.start) d.start();
+}

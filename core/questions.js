@@ -526,6 +526,14 @@ function setMatchLevel(level) {
   document.getElementById('match-vocab-view').style.display = (SECTION_KEYS.includes(level) || (ML && ML.lists.includes(level))) ? 'flex' : 'none';
   document.getElementById('match-theme-view').style.display = level === 'theme' ? 'flex' : 'none';
   document.getElementById('match-random-view').style.display = level === 'random' ? 'flex' : 'none';
+  // An app's own views beside the lists (APP.matchViews - Japanese's
+  // Pictures pill): its view and pill shown when it's the level.
+  const views = APP.matchViews || {};
+  Object.entries(views).forEach(([k, v]) => {
+    const el = document.getElementById(v.view); if (el) el.style.display = level === k ? 'flex' : 'none';
+    const pill = document.getElementById(v.pill); if (pill) pill.classList.toggle('active', level === k);
+  });
+  if (views[level]) { if (views[level].onShow) views[level].onShow(); return; }
   if (level === 'theme') refreshThemeCategorySwatches();
   if (level === 'theme') return;
   if (level === 'random') { refreshRandomView(); return; }
