@@ -252,10 +252,22 @@ function pictureCardItems(scope) {
   }));
   return out;
 }
+// Words that share a picture (おちゃ and にほんちゃ, いえ and うち, スマホ and
+// けいたい...) count as one picture: never two of them among one question's
+// choices, nor in one drill (5 Dec 2026 - Andrew got green tea, house, green
+// tea).
+function picGroup(i) { return String(WORD_PICTURES[i.jp + '|' + i.en] || WORD_PICTURES[i.jp]); }
+function pickPictureDeck(items, keyOf) {
+  // Weighted order (as weightedSampleWithoutReplacement), then the first 20
+  // with a picture not yet used.
+  const all = items.map(it => ({ it, k: Math.pow(Math.random(), 1 / Math.max(selectionWeight(decayedScore(kanaScores[keyOf(it)])), 0.0001)) }))
+    .sort((a, b) => b.k - a.k).map(x => x.it);
+  const used = new Set();
+  return shuffle(all.filter(it => { const g = picGroup(it); if (used.has(g)) return false; used.add(g); return true; }).slice(0, 20));
+}
 function buildPictureCards(scope) {
   const items = pictureCardItems(scope);
-  const picks = weightedSampleWithoutReplacement(items, Math.min(20, items.length),
-    it => selectionWeight(decayedScore(kanaScores[it.jp + '|' + it.en])));
+  const picks = pickPictureDeck(items, it => it.jp + '|' + it.en);
   return picks.map(item => {
     const q = buildWordQuestion(item, items, scope === 'verbs' ? 'theme-verbs' : scope === 'adjectives' ? 'theme-adjectives' : 'pictures');
     q.cardMode = 'cards'; q.picFront = true;
@@ -282,23 +294,21 @@ function pictureCardScoreItems() {
 // (registered in ja/questions.js).
 const picKey = i => i.jp + '|' + i.en;
 function buildPicPickQuestion(item, pool) {
-  const others = pool.filter(i => i.jp !== item.jp);
+  const others = pool.filter(i => i.jp !== item.jp && picGroup(i) !== picGroup(item));
   const opp = item.opp ? others.find(i => i.jp === item.opp) : null;
   const wrong = [];
   if (opp && Math.random() < 0.6) wrong.push(opp);
   // Same kind as the answer (verb, adjective or thing) first, so the odd
   // one out never gives it away; other kinds only if a group runs short.
   const same = others.filter(i => pictureKind(i) === pictureKind(item)), rest = others.filter(i => pictureKind(i) !== pictureKind(item));
-  shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i)) wrong.push(i); });
+  shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i) && !wrong.some(w => picGroup(w) === picGroup(i))) wrong.push(i); });
   const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, pic: wordPictureName(i.jp, i.en) }));
   return { disp: 'picpick', char: item.jp, answer: picKey(item), answerEn: item.en, answerRomaji: item.romaji, speakAs: item.speakAs,
     options: choices, groupKey: 'pictures', scoreKey: picKey(item) };
 }
 function buildPicPickDeck(scope) {
   const items = pictureCardItems(scope);
-  const picks = weightedSampleWithoutReplacement(items, Math.min(20, items.length),
-    it => selectionWeight(decayedScore(kanaScores[picKey(it)])));
-  return picks.map(item => buildPicPickQuestion(item, items));
+  return pickPictureDeck(items, picKey).map(item => buildPicPickQuestion(item, items));
 }
 function startPicPick(scope, back) {
   if (pictureCardItems(scope).length < 4) return;

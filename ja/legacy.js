@@ -1325,7 +1325,10 @@ populateCounterToolPills();
 updateCounterTool();
 populateMoneyRate();
 setMoneyDirection(moneyDirection);
-tryRestoreDrillSession();
+// After every script has loaded (5 Dec 2026): ja/questions.js comes after
+// this file, and a resumed question drawn before it existed broke halfway -
+// Andrew saw every resumed drill show the placeholder あ.
+document.addEventListener('DOMContentLoaded', () => tryRestoreDrillSession());
 maybeShowDailyCard();
 
 // Keyboard shortcuts for the drill screen, for anyone on a laptop/desktop:
