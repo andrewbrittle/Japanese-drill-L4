@@ -104,6 +104,43 @@ const WORD_PICTURES = {
   "うんどうします": "verbs/exercise",
   "うたいます": "verbs/sing",
   "よみます": "verbs/read",
+  // Things (5 Dec 2026: Draw Things - Flux, then Z-Image - and Gemini for the fiddly ones)
+  "かさ": "objects/umbrella",
+  "かぎ": "objects/key",
+  "えんぴつ": "objects/pencil",
+  "ボールペン": "objects/ballpoint-pen",
+  "しんぶん": "objects/newspaper",
+  "かばん": "objects/bag",
+  "ほん": "objects/book",
+  "めいし": "objects/business-card",
+  "カード": "objects/card",
+  "いす": "objects/chair",
+  "たばこ": "objects/cigarettes",
+  "コンピューター": "objects/computer",
+  "つくえ": "objects/desk",
+  "じしょ": "objects/dictionary",
+  "ざっし": "objects/magazine",
+  "ちず": "objects/map",
+  "シャープペンシル": "objects/mechanical-pencil",
+  "シャーペン": "objects/mechanical-pencil",
+  "けいたい": "objects/mobile-phone",
+  "スマホ": "objects/mobile-phone",
+  "ノート": "objects/notebook",
+  "ペン": "objects/pen",
+  "てちょう": "objects/pocket-diary",
+  "さいふ": "objects/wallet",
+  "ラジオ": "objects/radio",
+  "テレビ": "objects/television",
+  "とけい": "objects/watch",
+  "ぼうし": "objects/hat",
+  "ジーンズ": "objects/jeans",
+  "ネクタイ": "objects/necktie",
+  "くつ": "objects/shoes",
+  "チョコレート": "food/chocolate",
+  "コーヒー": "food/coffee",
+  "にく": "food/meat",
+  "いえ": "places/house",
+  "うち": "places/house"
 };
 
 function wordPictureName(jp, en) {
@@ -123,6 +160,10 @@ APP.answerPicture = q => (q && (q.disp === 'word' || !q.disp) && !q.picFront) ? 
 // SEE IT, SAY IT - flashcards whose front is the picture: say the Japanese
 // out loud, Show answer, rate yourself (the core's Flashcards: scored as
 // they are). scope: 'verbs', 'adjectives' or 'all'.
+function pictureKind(i) {
+  const t = i.tags || [];
+  return t.some(x => /^verbs-l\d$/.test(x)) ? 'verb' : t.includes('adjectives') ? 'adj' : 'thing';
+}
 function pictureCardItems(scope) {
   const seen = new Set(), out = [];
   Object.values(VOCAB).forEach(cat => (cat.items || []).forEach(i => {
@@ -131,7 +172,10 @@ function pictureCardItems(scope) {
     const verb = t.some(x => /^verbs-l\d$/.test(x)), adj = t.includes('adjectives');
     if (scope === 'verbs' && !verb) return;
     if (scope === 'adjectives' && !adj) return;
-    if (!verb && !adj) return;
+    // Things (nouns) only in the mixed drills ('all') or on their own
+    // ('things'); Picture sentences and the opposites stay verbs and adjectives.
+    if (scope === 'things' && (verb || adj)) return;
+    if (!verb && !adj && scope !== 'all' && scope !== 'things') return;
     if (!wordPictureName(i.jp, i.en)) return;
     seen.add(key); out.push(i);
   }));
@@ -171,10 +215,9 @@ function buildPicPickQuestion(item, pool) {
   const opp = item.opp ? others.find(i => i.jp === item.opp) : null;
   const wrong = [];
   if (opp && Math.random() < 0.6) wrong.push(opp);
-  // Same kind as the answer (verb or adjective) first, so the odd one out
-  // never gives it away; the other kind only if a group runs short.
-  const isVerb = i => (i.tags || []).some(t => /^verbs-l\d$/.test(t));
-  const same = others.filter(i => isVerb(i) === isVerb(item)), rest = others.filter(i => isVerb(i) !== isVerb(item));
+  // Same kind as the answer (verb, adjective or thing) first, so the odd
+  // one out never gives it away; other kinds only if a group runs short.
+  const same = others.filter(i => pictureKind(i) === pictureKind(item)), rest = others.filter(i => pictureKind(i) !== pictureKind(item));
   shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i)) wrong.push(i); });
   const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, pic: wordPictureName(i.jp, i.en) }));
   return { disp: 'picpick', char: item.jp, answer: picKey(item), answerEn: item.en, answerRomaji: item.romaji, speakAs: item.speakAs,
@@ -357,7 +400,7 @@ function psentFor(item) {
   }
   return null;
 }
-function picSentItems(scope) { return pictureCardItems(scope).filter(i => !(i.jp === 'かります' && i.en !== 'to borrow')); }
+function picSentItems(scope) { return pictureCardItems(scope).filter(i => pictureKind(i) !== 'thing' && !(i.jp === 'かります' && i.en !== 'to borrow')); }
 function picSentScoreItems() { return picSentItems('all').map(i => ({ jp: 'psent:' + i.jp, en: 'sentence' })); }
 function buildPicSentDeck(scope) {
   const items = picSentItems(scope);

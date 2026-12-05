@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261204-004';
+const CACHE_VERSION = 'jpl4-v261205-001';
 
 const PRECACHE_URLS = [
   './',
@@ -113,6 +113,39 @@ const PRECACHE_URLS = [
   './images/adjectives/tough.webp',
   './images/adjectives/white.webp',
   './images/adjectives/yellow.webp',
+  './images/food/chocolate.webp',
+  './images/food/coffee.webp',
+  './images/food/meat.webp',
+  './images/objects/bag.webp',
+  './images/objects/ballpoint-pen.webp',
+  './images/objects/book.webp',
+  './images/objects/business-card.webp',
+  './images/objects/card.webp',
+  './images/objects/chair.webp',
+  './images/objects/cigarettes.webp',
+  './images/objects/computer.webp',
+  './images/objects/desk.webp',
+  './images/objects/dictionary.webp',
+  './images/objects/hat.webp',
+  './images/objects/jeans.webp',
+  './images/objects/key.webp',
+  './images/objects/magazine.webp',
+  './images/objects/map.webp',
+  './images/objects/mechanical-pencil.webp',
+  './images/objects/mobile-phone.webp',
+  './images/objects/necktie.webp',
+  './images/objects/newspaper.webp',
+  './images/objects/notebook.webp',
+  './images/objects/pen.webp',
+  './images/objects/pencil.webp',
+  './images/objects/pocket-diary.webp',
+  './images/objects/radio.webp',
+  './images/objects/shoes.webp',
+  './images/objects/television.webp',
+  './images/objects/umbrella.webp',
+  './images/objects/wallet.webp',
+  './images/objects/watch.webp',
+  './images/places/house.webp',
   './images/verbs/borrow.webp',
   './images/verbs/buy.webp',
   './images/verbs/come.webp',
