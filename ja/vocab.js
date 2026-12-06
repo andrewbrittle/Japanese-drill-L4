@@ -459,6 +459,16 @@ window.JP_DRILL_VOCAB = {
       {jp:'いぬ', romaji:'inu', en:'dog', tags:['L2','animals-l2','taught'], altForm:'犬', altIsStandard:true, dateAdded:'2026-08-01'},
       {jp:'いのしし', romaji:'inoshishi', en:'boar / wild pig', tags:['L2','animals-l2','taught'], altForm:'猪', altIsStandard:true, dateAdded:'2026-08-01'},
       {jp:'ねこ', romaji:'neko', en:'cat', tags:['L2','animals-l2','taught'], altForm:'猫', altIsStandard:true, dateAdded:'2026-08-01'},
+      // Andrew's own (6 Dec 2026), 'extra' not 'taught': common animals the
+      // course just hasn't reached, added with the animal pictures. ぶた makes
+      // sense of ぶたにく; にわとり is the bird (とりにく the meat); しか for
+      // Nara. After the zodiac and the cat, so the zodiac order stands.
+      {jp:'ぶた', romaji:'buta', en:'pig', tags:['L2','animals-l2','extra'], altForm:'豚', altIsStandard:true, dateAdded:'2026-12-06'},
+      {jp:'にわとり', romaji:'niwatori', en:'chicken (the bird)', tags:['L2','animals-l2','extra'], altForm:'鶏', altIsStandard:true, dateAdded:'2026-12-06'},
+      {jp:'くま', romaji:'kuma', en:'bear', tags:['L2','animals-l2','extra'], altForm:'熊', altIsStandard:true, dateAdded:'2026-12-06'},
+      {jp:'しか', romaji:'shika', en:'deer', tags:['L2','animals-l2','extra'], altForm:'鹿', altIsStandard:true, dateAdded:'2026-12-06'},
+      // Sounds like かえる (to go home - かえります here); spelled the same in kana.
+      {jp:'かえる', romaji:'kaeru', en:'frog', tags:['L2','animals-l2','extra'], altForm:'蛙', altIsStandard:true, dateAdded:'2026-12-06'},
     ],
   },
   // First adjectives to enter Vocab (kana drilling) - ながい/みじかい and
