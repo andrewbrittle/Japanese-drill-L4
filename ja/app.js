@@ -14,7 +14,7 @@ window.APP = {
   vocabPills: [],
 
   // The app's own settings, with their defaults, beside the core's.
-  settings: { showKanji: true, showExtra: true, showUntaught: true, showTourist: true, gbpJpyRate: 215, tileShowRomaji: false },
+  settings: { meaningFirst: false, showKanji: true, showExtra: true, showUntaught: true, showTourist: true, gbpJpyRate: 215, tileShowRomaji: false },
   // Drill by meaning, beside the core's reversed / type / listen.
   randomModes: { meaning: false },
   // Filled in by ja/legacy.js once its reference pages exist.
@@ -134,8 +134,10 @@ window.APP = {
   // Drill by meaning: options in English instead of romaji. Rules out
   // typing; can't be used reversed or typed. Normally the options show the
   // reading (romaji); reversed, the Japanese.
-  modeCards: [{ id: 'drill-mode-toggle-card', mode: 'meaning', disabledWhen: m => m.reversed || m.type, blocks: ['type'], apply: on => { drillByMeaning = on; } }],
-  tileModeCards: [{ id: 'vocab-tile-drill-mode-card', on: k => !!vocabTileDrillMode[k], off: k => { vocabTileDrillMode[k] = false; }, disabledWhen: s => s.reversed || s.type, blocks: ['type'] }],
+  // Highlight the meaning (6 Dec 2026): one setting in Settings for every word
+  // drill (appSettings.meaningFirst), no longer a switch per page. It has no
+  // card here; this only applies it when the dice page starts a drill.
+  modeCards: [{ id: 'drill-mode-toggle-card', mode: 'meaning', disabledWhen: () => false, blocks: [], apply: () => { drillByMeaning = !!appSettings.meaningFirst && !randomModes.reversed && !randomModes.type; } }],
   optionField: () => vocabReversed ? 'jp' : (drillByMeaning ? 'en' : 'romaji'),
   // Saved with an unfinished drill: drill by meaning, kana direction, and
   // hiragana shown over katakana and kanji.
@@ -184,7 +186,7 @@ window.APP = {
     const modeCard = document.getElementById('vocab-tile-drill-mode-card');
     if (modeCard) modeCard.style.display = cat.noMeaningMode ? 'none' : 'flex';
   },
-  onTileDrill: (key, cat) => { drillByMeaning = cat.noMeaningMode ? false : !!vocabTileDrillMode[key]; },
+  onTileDrill: (key, cat) => { drillByMeaning = !cat.noMeaningMode && !!appSettings.meaningFirst && !vocabTileReversedMode[key] && !vocabTileTypeAnswerMode[key]; },
   // Screens: what happens on leaving one, which tab is lit, the すうじ tab.
   beforeShowScreen: id => { if (typeof sgReaderClose === 'function') sgReaderClose(); jaBeforeShowScreen(id); },
   pillFor: id => jaPillFor(id),
@@ -254,7 +256,7 @@ window.APP = {
   vocabLabel: tx('page.vocabulary'),
   matchLevelLabels: { grammar: tx('page.grammar'), l12: 'L1/L2', 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', tourist: tx('level.tourist'), untaught: tx('level.untaught') },
   // Japanese's own settings, applied with the core's.
-  onApplySettings: [() => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
+  onApplySettings: [() => applyMeaningFirstUI(), () => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
   voiceNotes: {
     fallback: '',
     none: tx('voice.noneJa'),

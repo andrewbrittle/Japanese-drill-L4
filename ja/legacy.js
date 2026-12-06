@@ -62,6 +62,17 @@ const L12_LIST = window.JP_DRILL_L12_LIST || [];
 
 let drillByMeaning = false;
 
+// The Settings switch (6 Dec 2026): Highlight the meaning, for every word drill.
+function toggleMeaningFirst() {
+  appSettings.meaningFirst = !appSettings.meaningFirst;
+  saveSettings();
+  applyMeaningFirstUI();
+}
+function applyMeaningFirstUI() {
+  const c = document.getElementById('meaning-first-toggle-card');
+  if (c) c.classList.toggle('selected', !!appSettings.meaningFirst);
+}
+
 // DICE PAGE SWITCHES (2026-10-11): the dice page keeps its OWN copy of the
 // four switches (randomModes). They used to be the shared globals above,
 // which every category drill overwrites with its own per-category settings -
