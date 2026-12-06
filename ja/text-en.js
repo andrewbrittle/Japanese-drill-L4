@@ -82,7 +82,7 @@ Object.assign(window.UI_TEXT, {
   "page.show-romaji-instead-of-kana": "Show romaji instead of kana",
   "page.turns-this-page-into-a-quick": "Turns this page into a quick phrasebook you can read without kana. Drills still use kana.",
   "page.reads-the-japanese-out-loud-when": "Reads the Japanese out loud when you tap a card, instead of picking it for a drill. Turn off to choose words to drill.",
-  "page.highlight-the-meaning-instead-of-sound": "Highlight the meaning instead of sound",
+  "page.highlight-the-meaning-instead-of-sound": "Highlight English meaning instead of romaji",
   "page.meaning-first-desc": "In the word drills, the choices show the English on top and the romaji underneath. Not when typing or reversed.",
   "page.swaps-which-text-is-prominent-on": "Swaps which text is prominent on the cards — romaji on top by default, English on top when this is on",
   "page.see-the-english-meaning-first-and": "See the English meaning first and pick the matching Japanese, instead of reading Japanese and picking the answer",

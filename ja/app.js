@@ -22,21 +22,12 @@ window.APP = {
   // Andrew: "it feels odd that adjectives are drilled in one place but
   // adjective forms and opposites in another"). Started from here, Back and
   // Change words come back to the list.
-  categoryLinks: {
-    'theme-adjectives': [
-      { get label() { return tx('page.adjective-forms'); }, fn: () => { APP.randomDrills.adjforms.start(); lastSettingsScreen = 'vocab-tile-selection'; } },
-      { get label() { return tx('page.adjective-opposites'); }, fn: () => { APP.randomDrills.adjopps.start(); lastSettingsScreen = 'vocab-tile-selection'; } },
-      { get label() { return tx('page.see-it-say-it'); }, fn: () => startPictureCards('adjectives', 'vocab-tile-selection') },
-      { get label() { return tx('page.hear-it-pick'); }, fn: () => startPicPick('adjectives', 'vocab-tile-selection') },
-      { get label() { return tx('page.picture-sentences'); }, fn: () => startPicSent('adjectives', 'vocab-tile-selection') },
-    ],
-    'theme-verbs': [
-      { get label() { return tx('page.verb-forms'); }, fn: () => { APP.randomDrills.verbforms.start(); lastSettingsScreen = 'vocab-tile-selection'; } },
-      { get label() { return tx('page.see-it-say-it'); }, fn: () => startPictureCards('verbs', 'vocab-tile-selection') },
-      { get label() { return tx('page.hear-it-pick'); }, fn: () => startPicPick('verbs', 'vocab-tile-selection') },
-      { get label() { return tx('page.picture-sentences'); }, fn: () => startPicSent('verbs', 'vocab-tile-selection') },
-    ],
-  },
+  // Drill links under the Verbs and Adjectives lists' headings (2-3 Dec 2026)
+  // taken off 6 Dec (Andrew: five buttons before the words you came for). The
+  // drills are on the dice page (forms, opposites) and in the Pictures pill
+  // (Verbs / Adjectives). Where they belong is part of the navigation rethink
+  // after L4 - see the drill map.
+  categoryLinks: {},
   // L1 blue, L2 orange, L3 teal, L4 purple, Tourist, Untaught, Genki -
   // filled in by ja/legacy.js.
   levelColors: {},
