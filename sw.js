@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261206-006';
+const CACHE_VERSION = 'jpl4-v261207-001';
 
 const PRECACHE_URLS = [
   './',
@@ -119,12 +119,15 @@ const PRECACHE_URLS = [
   './images/adjectives/tough.webp',
   './images/adjectives/white.webp',
   './images/adjectives/yellow.webp',
+  './images/animals/animals-group.webp',
   './images/animals/bear.webp',
   './images/animals/bird.webp',
+  './images/animals/black-kite.webp',
   './images/animals/boar.webp',
   './images/animals/cat.webp',
   './images/animals/chicken.webp',
   './images/animals/cow.webp',
+  './images/animals/crow.webp',
   './images/animals/deer.webp',
   './images/animals/dog.webp',
   './images/animals/dragon.webp',
@@ -133,9 +136,11 @@ const PRECACHE_URLS = [
   './images/animals/giraffe.webp',
   './images/animals/hamster.webp',
   './images/animals/horse.webp',
+  './images/animals/lion.webp',
   './images/animals/monkey.webp',
   './images/animals/mouse.webp',
   './images/animals/panda.webp',
+  './images/animals/pet.webp',
   './images/animals/pig.webp',
   './images/animals/rabbit.webp',
   './images/animals/sheep.webp',
@@ -143,6 +148,7 @@ const PRECACHE_URLS = [
   './images/animals/tiger.webp',
   './images/animals/wolf.webp',
   './images/events/autumn-leaves.webp',
+  './images/events/birthday.webp',
   './images/events/christmas.webp',
   './images/events/easter.webp',
   './images/events/festival.webp',

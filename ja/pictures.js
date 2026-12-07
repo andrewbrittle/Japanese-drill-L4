@@ -407,6 +407,15 @@ const WORD_PICTURES = {
   "レントゲン": "items/x-ray",
   "バイキング": "food/buffet",
   "ハイタッチ": "leisure/high-five",
+  // 7 Dec 2026: animals hiding in other lists, and the old party picture (it read as a birthday)
+  "ライオン": "animals/lion",
+  "どうぶつ": "animals/animals-group",
+  "動物": "animals/animals-group",
+  "ペット": "animals/pet",
+  "カラス": "animals/crow",
+  "トンビ": "animals/black-kite",
+  "シカ": "animals/deer",
+  "たんじょうび": "events/birthday",
 };
 
 function wordPictureName(jp, en) {
