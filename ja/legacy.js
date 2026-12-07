@@ -677,7 +677,11 @@ const SCORE_KEY_RENAMES = [
   ['すーぱー|supermarket', 'スーパー|supermarket'],
   ['しゃーうっどのもり|Sherwood Forest', 'シャーウッドの森|Sherwood Forest'],
   // L4 Lesson 2 (17 Nov 2026): あまり is "not very" with adjectives as well.
-  ['あまり|not often / seldom (+ negative verb)', 'あまり|not very / not often (+ negative)'],
+  ['あまり|not often / seldom (+ negative verb)', 'あまり|not very / not much / not often (+ negative)'],
+  // L4 Lesson 5 (7 Dec 2026): あまり / ぜんぜん + ありません is "not much";
+  // よく with わかります is "well".
+  ['あまり|not very / not often (+ negative)', 'あまり|not very / not much / not often (+ negative)'],
+  ['よく|often', 'よく|often / well (よく わかります)'],
   // L4 Lesson 4 (1 Dec 2026): もう いっぱい was in twice (Lessons 1 and 3);
   // the Lesson 3 copy is gone, its score carried to the one kept.
   ['もう いっぱい|another cup, one more (drink)', 'もう いっぱい|another cup / glass'],

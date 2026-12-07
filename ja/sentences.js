@@ -913,6 +913,57 @@ const LIKE_SCALE = [['だいすき', null, false], ['すき', 'とても', false
 
 const LIKE_WORD_EN = { すき: 'like', だいすき: 'love', きらい: 'dislike', だいきらい: 'hate' };
 
+// ==== GOOD AT, HAVE, UNDERSTAND (L4 Lesson 5, 7 Dec 2026) ====
+// The same shape as liking - who は, the thing が, how much, then the word -
+// so the same engine: likePick picks a kind (w.kind):
+//   like  - すき / だいすき / きらい / だいきらい (Lesson 4)
+//   skill - じょうず / へた: な-words, slot 5, です endings, as すき
+//   know  - わかります: a verb, in slot 6 with ます endings (no slot 5)
+//   have  - あります: a verb, the same
+// The how-much words (slot 2) that go with each:
+//   like, skill: とても (+), あまり (-)
+//   know: よく / だいたい / すこし (+), あまり / ぜんぜん (-)
+//   have: たくさん / すこし (+), あまり / ぜんぜん (-) - only with an amount
+//         (おかね); a car or a passport is had or not.
+// Things: the class's (the じょうず / へた sheet's skills, the わかります
+// sheet's languages, the あります grid's things) and a few the app adds.
+const GA_THINGS = {
+  skill: [['りょうり', 'cooking'], ['え', 'drawing'], ['じ', 'handwriting'], ['うた', 'singing'], ['ピアノ', 'the piano'], ['ダンス', 'dancing'],
+    ['テニス', 'tennis'], ['サッカー', 'football'], ['ゴルフ', 'golf'], ['スキー', 'skiing'], ['カラオケ', 'karaoke'], ['にほんご', 'Japanese'], ['えいご', 'English']],
+  know: [['にほんご', 'Japanese'], ['えいご', 'English'], ['ちゅうごくご', 'Chinese'], ['かんこくご', 'Korean'], ['イタリアご', 'Italian'], ['フランスご', 'French'],
+    ['アラビアご', 'Arabic'], ['スペインご', 'Spanish'], ['カタカナ', 'katakana'], ['かんじ', 'kanji']],
+  have: [['くるま', 'a car'], ['パスポート', 'a passport'], ['クレジットカード', 'a credit card'], ['タブレット', 'a tablet'], ['スマホ', 'a smartphone'],
+    ['とけい', 'a watch'], ['じてんしゃ', 'a bike'], ['パソコン', 'a computer'], ['おかね', 'money', 'amount']],
+};
+const GA_SCALES = {
+  skill: [['じょうず', 'とても', false], ['じょうず', null, false], ['じょうず', 'あまり', true], ['じょうず', null, true], ['へた', null, false], ['へた', 'とても', false]],
+  know: [['わかります', 'よく', false], ['わかります', 'だいたい', false], ['わかります', 'すこし', false], ['わかります', null, false], ['わかります', 'あまり', true], ['わかります', 'ぜんぜん', true], ['わかります', null, true]],
+  have: [['あります', null, false], ['あります', null, true]],
+  haveAmount: [['あります', 'たくさん', false], ['あります', 'すこし', false], ['あります', null, false], ['あります', 'あまり', true], ['あります', 'ぜんぜん', true], ['あります', null, true]],
+};
+// Which how-much words go with which word, and whether with a yes or a no.
+const GA_DEGREES = {
+  like: { とても: false, あまり: true }, skill: { とても: null, あまり: true },
+  know: { よく: false, だいたい: false, すこし: false, あまり: true, ぜんぜん: true },
+  have: { たくさん: false, すこし: false, あまり: true, ぜんぜん: true },
+};
+Object.assign(LIKE_WORD_EN, { じょうず: 'good at', へた: 'bad at', わかります: 'understand', あります: 'have' });
+const gaKind = word => ['じょうず', 'へた'].includes(word) ? 'skill' : word === 'わかります' ? 'know' : word === 'あります' ? 'have' : 'like';
+const gaIsVerb = word => word === 'わかります' || word === 'あります';
+// A yes to "…ですか / …ますか": liking it, good at it, having it, understanding it.
+const gaYes = w => !w.neg && (gaKind(w.word) === 'like' ? ['すき', 'だいすき'].includes(w.word) : w.word !== 'へた');
+
+// The things of a kind that are taught: {jp, ro, en, cat, amount}.
+function gaThings(kind) {
+  if (kind === 'like') return likeAllThings();
+  return (GA_THINGS[kind] || []).filter(([jp]) => sgW(jp)).map(([jp, en, f]) => ({ jp, ro: sgW(jp).ro, en, cat: null, amount: f === 'amount', kind }));
+}
+
+// Which kinds are taught (liking always, when likePick runs at all).
+function gaKinds() {
+  return ['like'].concat(['skill', 'know', 'have'].filter(k => sgW(GA_SCALES[k][0][0]) && gaThings(k).length));
+}
+
 function likeAllThings() {
   const seen = new Set(), out = [];
   const add = (jp, en, cat, flag) => { if (!seen.has(jp) && sgW(jp)) { seen.add(jp); out.push({ jp, ro: sgW(jp).ro, en, cat, adult: flag === 'adult', meOnly: flag === 'me' }); } };
@@ -922,8 +973,8 @@ function likeAllThings() {
 }
 
 // The liked thing's English, wherever it came from.
-function likeThingEn(jp) {
-  const t = likeAllThings().find(x => x.jp === jp);
+function likeThingEn(jp, kind) {
+  const t = (kind && kind !== 'like' ? gaThings(kind) : []).concat(likeAllThings()).find(x => x.jp === jp);
   if (t) return t.en;
   const it = l3TaughtItem(jp);
   return it ? beingEnWord(it) : jp;
@@ -931,8 +982,18 @@ function likeThingEn(jp) {
 
 // opts.me: the subject is you (Answer it); opts.thing / opts.cat: a given
 // thing, or one from a category; opts.level: a point on the scale.
+// opts.kind: like / skill / know / have (else one is picked, unless a
+// category, a thing or a level says it's liking); opts.qLevel: the level a
+// question asks (すき or だいすき, じょうず, わかります, あります).
 function likePick(opts = {}) {
   if (!['すき', 'きらい'].every(w => sgW(w))) return null;
+  let kind = opts.kind || (opts.level ? gaKind(opts.level[0]) : null);
+  if (!kind) {
+    const kinds = gaKinds();
+    kind = opts.cat || opts.thing || kinds.length < 2 ? 'like' : sgChance(0.4) ? 'like' : sgPick(kinds.slice(1));
+  }
+  if (opts.qLevel) opts = Object.assign({}, opts, { level: kind === 'like' ? (sgChance(0.75) ? ['すき', null, false] : ['だいすき', null, false]) : [GA_SCALES[kind][0][0], null, false] });
+  if (kind !== 'like') return gaPick(kind, opts);
   const subj = opts.me ? { segs: [], en: 'I', me: true, third: false } : sgSubject({ noTeacher: true });
   if (!subj) return null;
   let pool = likeAllThings().filter(t => !(t.adult && subj.child) && !(t.meOnly && !subj.me));
@@ -942,7 +1003,20 @@ function likePick(opts = {}) {
   const scale = LIKE_SCALE.filter(s => sgW(s[0]) && (!s[1] || sgW(s[1])));
   const lv = opts.level || sgPick(scale);
   if (!lv) return null;
-  return { subj, thing, word: lv[0], degree: lv[1], neg: lv[2], tense: 'hab', q: !!opts.q };
+  return { kind: 'like', subj, thing, word: lv[0], degree: lv[1], neg: lv[2], tense: 'hab', q: !!opts.q };
+}
+
+function gaPick(kind, opts) {
+  const subj = opts.me ? { segs: [], en: 'I', me: true, third: false } : sgSubject({ noTeacher: true });
+  if (!subj) return null;
+  // A child with a car or a credit card would be odd.
+  const pool = gaThings(kind).filter(t => !(subj.child && ['くるま', 'クレジットカード'].includes(t.jp)));
+  const thing = opts.thing ? pool.find(t => t.jp === opts.thing) : sgPick(pool);
+  if (!thing) return null;
+  const scale = (kind === 'have' && thing.amount ? GA_SCALES.haveAmount : GA_SCALES[kind]).filter(s => sgW(s[0]) && (!s[1] || sgW(s[1])));
+  const lv = opts.level || sgPick(scale);
+  if (!lv) return null;
+  return { kind, subj, thing, word: lv[0], degree: lv[1], neg: lv[2], tense: 'hab', q: !!opts.q };
 }
 
 // The ending's index in BEING_ENDS: です 0, じゃありません 1, でした 2, じゃありませんでした 3.
@@ -950,6 +1024,7 @@ const likeEndIdx = w => (w.tense === 'past' ? 2 : 0) + (w.neg ? 1 : 0);
 
 // English, slot-coloured: "I mk6(don't) mk5(like) mk1(cats) mk2(much)".
 function likeEnglish(S, me, you, third, word, degree, neg, past, thingEn, q) {
+  if (gaKind(word) !== 'like') return gaEnglish(S, me, you, third, word, degree, neg, past, thingEn, q);
   const base = LIKE_WORD_EN[word] || 'like';
   const really = degree === 'とても' ? mk(2, 'really') + ' ' : '';
   const much = degree === 'あまり' ? ' ' + mk(2, 'much') : '';
@@ -965,15 +1040,51 @@ function likeEnglish(S, me, you, third, word, degree, neg, past, thingEn, q) {
   return l3cCap(`${S} ${v} ${T}${much}.`);
 }
 
+// Good at (be + good at), understand and have (verbs, the verb in slot 6),
+// slot-coloured like likeEnglish.
+function gaEnglish(S, me, you, third, word, degree, neg, past, thingEn, q) {
+  const kind = gaKind(word), T = mk(1, thingEn);
+  if (kind === 'skill') {
+    const adj = mk(5, word === 'へた' ? 'bad at' : 'good at'), very = degree ? mk(2, 'very') + ' ' : '';
+    const be = past ? (you || (!me && !third) ? 'were' : 'was') : me && !you ? 'am' : you || !third ? 'are' : 'is';
+    if (q) return `${mk(6, sgCap(be))} ${S} ${very}${adj} ${T}?`;
+    const bn = neg ? (be === 'am' ? 'am not' : be + "n't") : be;
+    return l3cCap(`${S} ${mk(6, bn)} ${very}${adj} ${T}.`);
+  }
+  const forms = kind === 'know' ? ['understand', 'understands', 'understood'] : ['have', 'has', 'had'];
+  let obj = T, pre = '', post = '';
+  if (kind === 'know') {
+    if (degree === 'よく') post = ' ' + mk(2, 'well');
+    if (degree === 'だいたい') pre = mk(2, 'mostly') + ' ';
+    if (degree === 'すこし') { if (thingEn === 'it') post = ' ' + mk(2, 'a little'); else obj = mk(2, 'a little') + ' ' + T; }
+    if (degree === 'あまり') post = ' ' + mk(2, 'very well');
+    if (degree === 'ぜんぜん') post = ' ' + mk(2, 'at all');
+  } else {
+    if (degree === 'たくさん') obj = mk(2, 'a lot of') + ' ' + T;
+    if (degree === 'すこし') obj = mk(2, 'a little') + ' ' + T;
+    if (degree === 'あまり') obj = mk(2, 'much') + ' ' + T;
+    if (degree === 'ぜんぜん') { obj = mk(2, 'any') + ' ' + T; post = ' ' + mk(2, 'at all'); }
+  }
+  if (q) return `${mk(6, past ? 'Did' : third ? 'Does' : 'Do')} ${S} ${pre}${mk(6, forms[0])} ${obj}${post}?`;
+  if (neg) return l3cCap(`${S} ${mk(6, past ? "didn't" : third ? "doesn't" : "don't")} ${pre}${mk(6, forms[0])} ${obj}${post}.`);
+  return l3cCap(`${S} ${pre}${mk(6, past ? forms[2] : third ? forms[1] : forms[0])} ${obj}${post}.`);
+}
+
 function likeBuild(w, opts = {}) {
   const parts = [];
   if (w.subj.segs.length && !opts.noTopic) w.subj.segs.forEach(sg => parts.push({ slot: 0, jp: sg.jp, ro: sg.ro }));
   if (!opts.noThing) { const s = sgSeg(w.thing.jp, 'が', 'ga'); parts.push({ slot: 1, jp: s.jp, ro: s.ro }); }
   if (w.degree) parts.push({ slot: 2, jp: w.degree, ro: sgW(w.degree).ro });
-  const lw = sgW(w.word);
-  parts.push({ slot: 5, jp: lw.jp, ro: lw.ro });
-  const endIdx = likeEndIdx(w), e = BEING_ENDS[endIdx];
-  parts.push({ slot: 6, jp: e[0] + (w.q ? ' か' : ''), ro: e[1] + (w.q ? ' ka' : '') });
+  const endIdx = likeEndIdx(w);
+  if (gaIsVerb(w.word)) {
+    // わかります / あります: the verb itself is the ending's slot.
+    const v = sgVerb(w.word, w.tense, w.neg);
+    parts.push({ slot: 6, jp: v.jp + (w.q ? ' か' : ''), ro: v.ro + (w.q ? ' ka' : '') });
+  } else {
+    const lw = sgW(w.word), e = BEING_ENDS[endIdx];
+    parts.push({ slot: 5, jp: lw.jp, ro: lw.ro });
+    parts.push({ slot: 6, jp: e[0] + (w.q ? ' か' : ''), ro: e[1] + (w.q ? ' ka' : '') });
+  }
   const me = !!w.subj.me, you = me && w.q;
   const S = you ? 'you' : me ? 'I' : w.subj.en;
   const enM = likeEnglish(w.subj.segs.length && !opts.noTopic && !me ? mk(0, S) : S, me && !you, you, !!w.subj.third, w.word, w.degree, w.neg, w.tense === 'past', w.thing.en, w.q);
@@ -989,19 +1100,23 @@ function sgLikeSentence() {
   return w ? [likeLine(likeBuild(w))] : null;
 }
 
+// The answer that leaves the thing out says "it" - or "one" for a car you
+// have, and the thing itself for an amount ("a lot of money").
+const gaItEn = w => w.kind === 'have' ? (w.thing.amount ? w.thing.en : 'one') : 'it';
+
 // 〜が すきですか - answered on the scale; a category is followed up with
 // どんな 〜が すきですか, answered with a name (the handout's れい).
 function sgLikeQA() {
   const w = likePick({ me: true });
   if (!w) return null;
-  const q = Object.assign({}, w, { word: 'すき', degree: null, neg: false, q: true });
+  const q = Object.assign({}, w, { word: w.kind === 'like' ? 'すき' : GA_SCALES[w.kind][0][0], degree: null, neg: false, q: true });
   const qx = likeBuild(q);
   // The answer leaves the thing out (はい、すきです), so its English says "it".
-  const a = likeBuild(Object.assign({}, w, { thing: Object.assign({}, w.thing, { en: 'it' }) }), { noThing: true });
-  const yes = !w.neg && ['すき', 'だいすき'].includes(w.word);
+  const a = likeBuild(Object.assign({}, w, { thing: Object.assign({}, w.thing, { en: gaItEn(w) }) }), { noThing: true });
+  const yes = gaYes(w);
   const lineA = { jp: (yes ? 'はい、' : 'いいえ、') + a.jp, ro: (yes ? 'Hai, ' : 'Iie, ') + a.romaji.charAt(0).toLowerCase() + a.romaji.slice(1), en: (yes ? 'Yes, ' : 'No, ') + l3cEnPlain(a.enM) };
   const out = [likeLine(qx), lineA];
-  const cat = LIKE_THINGS.find(c => c.cat[0] === w.thing.jp);
+  const cat = w.kind === 'like' && LIKE_THINGS.find(c => c.cat[0] === w.thing.jp);
   if (yes && cat && sgW('どんな')) {
     const m = sgPick(cat.items.filter(([jp]) => sgW(jp)));
     if (m) {
@@ -1040,6 +1155,12 @@ const KARA_PAIRS = [
   [['さいふ を', 'わすれました'], 'I forgot my wallet', ['なに も', 'かいませんでした'], "I didn't buy anything"],
   [['にほんご が', 'すき です'], 'I like Japanese', ['まいにち', 'べんきょう します'], 'I study every day'],
   [['ともだち の', 'うち は', 'とおい です'], "my friend's house is far", ['でんしゃ で', 'いきます'], "I'll go by train"],
+  // Lesson 5 (7 Dec 2026): the lesson's new words.
+  [['あつい です'], "it's hot", ['エアコン を', 'つけます'], "I'll turn the air conditioning on"],
+  [['さむい です'], "it's cold", ['まど を', 'しめます'], "I'll close the window"],
+  [['きょう は', 'びょうき です'], "I'm ill today", ['うち で', 'やすみます'], "I'm resting at home"],
+  [['おかね が', 'あまり', 'ありません'], "I haven't got much money", ['レストラン に', 'いきません'], "I'm not going to the restaurant"],
+  [['かんじ が', 'ぜんぜん', 'わかりません'], "I don't understand kanji at all", ['まいにち', 'べんきょう します'], 'I study every day'],
 ];
 
 function karaPairOk(segs) {
@@ -1080,6 +1201,34 @@ function sgKaraSentence() {
   return [{ jp: `${result}。`, ro: sgCap(`${karaRo(p[2])}.`), en: sgCap(`${p[3]}.`) },
     { jp: 'どうして です か。', ro: 'Doushite desu ka?', en: 'Why is that?' },
     { jp: `${reason} から。`, ro: sgCap(`${karaRo(p[0])} kara.`), en: sgCap(`because ${p[1]}.`) }];
+}
+
+// The reason second (Lesson 5's から sheet): say what happens, then the
+// reason as its own sentence ending in から - the way an answer gives one.
+// "エアコンを つけます。 あついですから。"
+function sgKaraAfter() {
+  if (!sgW('〜から')) return null;
+  const p = sgPick(KARA_PAIRS.filter(p => karaPairOk(p[0]) && karaPairOk(p[2])));
+  if (!p) return null;
+  return [{ jp: `${p[2].join(' ')}。 ${p[0].join(' ')} から。`, ro: sgCap(`${karaRo(p[2])}. ${sgCap(karaRo(p[0]))} kara.`), en: sgCap(`${p[3]}. That's because ${p[1]}.`) }];
+}
+
+// The pair work's question (Lesson 5): Xは なにが すきですか / じょうずですか /
+// へたですか / きらいですか - answered with a thing. "What is Tanaka-san good at?"
+function sgNaniGaQA() {
+  if (!sgW('なに')) return null;
+  const kinds = ['like'].concat(sgW('じょうず') ? ['skill'] : []);
+  const kind = sgPick(kinds);
+  const words = kind === 'like' ? ['すき', 'きらい'] : ['じょうず', 'へた'].filter(w => sgW(w));
+  const word = sgPick(words);
+  const w = likePick({ kind, level: [word, null, false] });
+  if (!w || w.subj.me) return null;
+  const subj = w.subj, segs = subj.segs.map(s => s.jp).join(' '), segsRo = subj.segs.map(s => s.ro).join(' ');
+  const S = subj.en, en = LIKE_WORD_EN[word];
+  const qEn = kind === 'like' ? `What does ${S} ${word === 'すき' ? 'like' : 'dislike'}?` : `What is ${S} ${en}?`;
+  const q = { jp: `${segs} なに が ${word} です か。`, ro: sgCap(`${segsRo} nani ga ${sgW(word).ro} desu ka?`), en: sgCap(qEn) };
+  const a = likeBuild(w, { noTopic: true });
+  return [q, { jp: a.jp, ro: a.romaji, en: l3cEnPlain(likeEnglish(S, false, false, !!subj.third, word, null, false, false, w.thing.en, false)) }];
 }
 
 // から or が: the same start, once each way (written for the app).
@@ -1735,7 +1884,7 @@ function sgGenerate() {
     [sgDonnaQA, 1.5], [sgWhereDeQA, 1.5], [sgWhatAtQA, 1.5], [sgInviteQA, 1.5], [sgMeetPlanQA, 1], [sgGiftQA, 0.75],
     [sgGiveSentence, 2], [sgGiveQA, 1], [sgMouQA, 2], [sgAdjSentence, 3], [sgButSentence, 1.5],
     // L4 Lesson 4 (1 Dec 2026): likes, reasons, saying no; and visiting (Lessons 1 and 3).
-    [sgLikeSentence, 2], [sgLikeQA, 1.5], [sgKaraSentence, 2], [sgKaraGaPair, 1], [sgDeclineQA, 1], [sgVisitQA, 0.75], [sgNearQA, 1]];
+    [sgLikeSentence, 2], [sgLikeQA, 1.5], [sgKaraSentence, 2], [sgKaraGaPair, 1], [sgKaraAfter, 1], [sgNaniGaQA, 1], [sgDeclineQA, 1], [sgVisitQA, 0.75], [sgNearQA, 1]];
   const total = makers.reduce((a, m) => a + m[1], 0);
   for (let tries = 0; tries < 50; tries++) {
     let r = sgRand() * total, fn = makers[0][0];

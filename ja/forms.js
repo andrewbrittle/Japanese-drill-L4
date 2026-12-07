@@ -733,8 +733,14 @@ function startAdjOppDrill() {
 }
 
 // Engine-produced particles that are blanked (へ is offered but the engine
-// always writes に, so へ is only ever an accepted alternative).
-const PARTICLE_BLANKABLE = ['は', 'を', 'に', 'で', 'と', 'の'];
+// always writes に, so へ is only ever an accepted alternative). が since
+// 7 Dec 2026: only the particle - the "but" が is always written with its
+// comma (が、 / ですが、), a token of its own that's never blanked.
+const PARTICLE_BLANKABLE = ['は', 'が', 'を', 'に', 'で', 'と', 'の'];
+
+// The words that take が for their thing (Lessons 4-5), as they're written
+// in the sentences: すき です, じょうず じゃありません, わかりません...
+const PARTICLE_GA_WORDS = /^(だい)?(すき|きらい)$|^(じょうず|へた)$|^(あり|わかり)ま(す|せん|した|せんでした)$/;
 
 let particleTimeWords = null;
 
@@ -754,7 +760,21 @@ function isParticleDay(tok) {
   return /ようび$/.test(tok || '');
 }
 
-function particleAlternatives(p, prev, next) {
+// A thing that takes が, in a negative sentence: は is just as natural
+// (ねこは すきじゃありません - "cats, I don't like"), and the English can't
+// tell them apart. ts / ti: the line's words and the blank's place.
+function particleGaWaBoth(ts, ti) {
+  if (!ts) return false;
+  const bare = t => t.replace(/[。、？！]+$/, '');
+  const ahead = ts.slice(ti + 1, ti + 4).map(bare);
+  const k = ahead.findIndex(t => PARTICLE_GA_WORDS.test(t));
+  if (k < 0 || ahead.slice(0, k).some(t => t === 'が' || t === 'は')) return false;
+  // Negative in this clause only: the word itself or the ending just after it.
+  return ts.slice(ti + 1 + k, ti + 1 + k + 3).map(bare).some(t => /ません/.test(t));
+}
+
+function particleAlternatives(p, prev, next, ts, ti) {
+  if ((p === 'が' || p === 'は') && particleGaWaBoth(ts, ti)) return [p === 'が' ? 'は' : 'が'];
   const motion = /^(いき|き|かえり)ま/.test(next || '');
   const meet = /^あいま/.test(next || '') && !isParticleTimeWord(prev);
   if (p === 'に' && motion && !isParticleTimeWord(prev)) return ['へ']; // destination: に or へ
@@ -788,7 +808,7 @@ function buildParticleQuestion(lines, weightOf) {
   ro.forEach((w, i) => { if (roIdx < 0 && w === PARTICLE_ROMAJI[p] && ++seen === nth) roIdx = i; });
   const roLines = lines.map((l, i) => i !== li ? l.ro : ro.map((w, j) => j === roIdx ? '___' : w).join(' '));
   const blankedJp = ts.map((t, j) => j === ti ? '＿' : t).join(' ');
-  const alts = particleAlternatives(p, ts[ti - 1], ts[ti + 1]);
+  const alts = particleAlternatives(p, ts[ti - 1], ts[ti + 1], ts, ti);
   return {
     disp: 'particle', groupKey: 'particles', answer: p, accepted: alts,
     scoreKey: 'particle|' + p,

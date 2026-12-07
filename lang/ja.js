@@ -508,9 +508,11 @@ const adjEnWord = en => String(en || '').split(' / ')[0].split(',')[0].replace(/
 // (particleAlternatives) and the feedback says so.
 // To add a newly taught particle (が, から, まで…): add it to PARTICLE_SET and
 // PARTICLE_ROMAJI. Only particles in PARTICLE_SET are ever blanked.
-const PARTICLE_SET = ['は', 'を', 'に', 'へ', 'で', 'と', 'の'];
+// が joined on 7 Dec 2026 (Lesson 5: すき, じょうず, あります, わかります all take it):
+// eight buttons, two rows of four, は and が side by side.
+const PARTICLE_SET = ['は', 'が', 'を', 'に', 'へ', 'で', 'と', 'の'];
 
-const PARTICLE_ROMAJI = { は: 'wa', を: 'o', に: 'ni', へ: 'e', で: 'de', と: 'to', の: 'no' };
+const PARTICLE_ROMAJI = { は: 'wa', が: 'ga', を: 'o', に: 'ni', へ: 'e', で: 'de', と: 'to', の: 'no' };
 
 export default {
   id: 'ja',

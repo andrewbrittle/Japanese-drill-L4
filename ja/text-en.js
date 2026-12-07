@@ -299,7 +299,7 @@ Object.assign(window.UI_TEXT, {
   "ds.sentenceOrder": "Sentence order",
   "ds.liking": "Liking (X likes Y)",
   "sbpart.like": "Like / dislike",
-  "part.likeDislike": "Like / dislike",
+  "part.likeDislike": "Like / good at",
   "ds.eg": "e.g. {ex}",
   // Sentence builder parts
   "sbpart.who": "Who は",

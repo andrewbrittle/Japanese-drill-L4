@@ -327,11 +327,15 @@ function showDeskSheets() {
 function dsLikeColumns() {
   const who = { role: tx('part.who'), particle: 'は', note: "Leave it out if it's you", items: dsPick(dsWhoPool(true), ['わたし', 'ともだち', 'はは'], 7) };
   const things = likeAllThings().map(t => ({ jp: t.jp, ro: t.ro, en: t.en }));
-  const what = { role: tx('part.what'), particle: 'が', note: 'が, not を: すき describes the thing', items: dsPick(things, ['えいが', 'どうぶつ', 'すし', 'ねこ', 'おんがく'], 12) };
-  const degree = { role: tx('part.howMuch'), particle: '–', note: 'とても → です · あまり → じゃありません', items: ['とても', 'あまり'].filter(d => sgW(d)).map(d => ({ jp: d, ro: sgW(d).ro, en: d === 'とても' ? 'really, a lot' : 'not much (+ negative)' })) };
-  const word = { role: tx('part.likeDislike'), particle: '–', note: 'な-words: すきです, すきじゃありません', items: ['すき', 'だいすき', 'きらい', 'だいきらい'].filter(w => sgW(w)).map(w => ({ jp: w, ro: sgW(w).ro, en: LIKE_WORD_EN[w] })) };
-  const verb = { role: 'です', particle: '。/か', note: 'です and its endings · か for a question', lead: [{ jp: 'です', ro: 'desu', en: 'is / am / are' }],
-    ends: [['です', 'like(s)'], ['じゃありません', "don't / doesn't"], ['でした', 'did (past)'], ['じゃありませんでした', "didn't (past)"]] };
+  // Lesson 5 (7 Dec 2026): skills, languages and things you have join them.
+  const more = ['skill', 'know', 'have'].flatMap(k => gaThings(k)).filter((t, i, a) => a.findIndex(x => x.jp === t.jp) === i && !things.some(x => x.jp === t.jp)).map(t => ({ jp: t.jp, ro: t.ro, en: t.en }));
+  const what = { role: tx('part.what'), particle: 'が', note: 'が, not を: すき, じょうず, あります and わかります all take が', items: dsPick(things, ['えいが', 'どうぶつ', 'すし', 'ねこ', 'おんがく'], more.length ? 8 : 12).concat(dsPick(more, ['りょうり', 'くるま', 'にほんご'], 5)) };
+  const degEn = { とても: 'really, a lot', あまり: 'not much (+ negative)', よく: 'well (わかります)', だいたい: 'mostly (わかります)', すこし: 'a little', たくさん: 'a lot (あります)', ぜんぜん: 'not at all (+ negative)' };
+  const degree = { role: tx('part.howMuch'), particle: '–', note: 'とても → です · あまり / ぜんぜん → negative', items: Object.keys(degEn).filter(d => sgW(d)).map(d => ({ jp: d, ro: sgW(d).ro, en: degEn[d] })) };
+  const word = { role: tx('part.likeDislike'), particle: '–', note: 'な-words: すきです, じょうずじゃありません', items: ['すき', 'だいすき', 'きらい', 'だいきらい', 'じょうず', 'へた'].filter(w => sgW(w)).map(w => ({ jp: w, ro: sgW(w).ro, en: LIKE_WORD_EN[w] })) };
+  const verbs = ['あります', 'わかります'].filter(v => sgW(v)).map(v => ({ jp: v, ro: sgW(v).ro, en: LIKE_WORD_EN[v] }));
+  const verb = { role: verbs.length ? 'です / ます' : 'です', particle: '。/か', note: verbs.length ? 'です after a な-word · あります / わかります stand alone · か for a question' : 'です and its endings · か for a question', lead: [{ jp: 'です', ro: 'desu', en: 'is / am / are' }].concat(verbs),
+    ends: [['です', 'like(s)'], ['じゃありません', "don't / doesn't"], ['でした', 'did (past)'], ['じゃありませんでした', "didn't (past)"]].concat(verbs.length ? [['ません', "don't (あります / わかります)"]] : []) };
   const cols = [who, what, degree, word, verb];
   [1, 2, 3, 6, 7].forEach((slot, i) => { cols[i].slot = slot; });
   return cols;

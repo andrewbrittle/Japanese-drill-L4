@@ -116,6 +116,7 @@ const WORD_PICTURES = {
   "つうやくします": "verbs/interpret",
   "うんどうします": "verbs/exercise",
   "うたいます": "verbs/sing",
+  "うた": "verbs/sing", // L4 Lesson 5 (7 Dec 2026): うたが じょうず - shares the singing picture
   "よみます": "verbs/read",
   // Things (5 Dec 2026: Draw Things - Flux, then Z-Image - and Gemini for the fiddly ones)
   "かさ": "objects/umbrella",
