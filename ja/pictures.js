@@ -68,6 +68,9 @@ const WORD_PICTURES = {
   "だいきらい": "adjectives/hate",
   "うれしい": "adjectives/happy",
   "かなしい": "adjectives/sad",
+  // L4 Lesson 5 (7 Dec 2026): the same kind of piano, played well and badly
+  "じょうず": "adjectives/good-at",
+  "へた": "adjectives/bad-at",
   "かわいい": "adjectives/cute",
   "かっこいい": "adjectives/cool",
   "すてき": "adjectives/lovely",
@@ -396,6 +399,52 @@ const WORD_PICTURES = {
   "テニス": "leisure/tennis",
   "おんがく": "leisure/music",
   "しゅくだい": "items/homework",
+  // L4 Lesson 5 (7 Dec 2026). じ: Gemini (Z-Image wrote fake words)
+  "わかります": "verbs/understand",
+  "しめます": "verbs/close-window",
+  "つけます": "verbs/switch-on",
+  "パスポート": "items/passport",
+  "クレジットカード": "items/credit-card",
+  "まど": "items/window",
+  "エアコン": "items/air-conditioner",
+  "ベッド": "items/bed",
+  "びょうき": "items/sick",
+  "じ": "items/handwriting",
+  "りょうり": "leisure/cooking",
+  "アイスクリーム": "food/ice-cream",
+  // Hobbies (L3, 7 Dec 2026): pictures/hobbies
+  "ゴルフ": "hobbies/golf",
+  "サッカー": "hobbies/football",
+  "スキー": "hobbies/skiing",
+  "すいえい": "hobbies/swimming",
+  "じゅうどう": "hobbies/judo",
+  "カラオケ": "hobbies/karaoke",
+  "どくしょ": "hobbies/reading",
+  "ガーデニング": "hobbies/gardening",
+  "ピアノ": "hobbies/piano",
+  "ドライブ": "hobbies/drive",
+  "ダンス": "hobbies/dancing",
+  "ウォーキング": "hobbies/walking",
+  "DIY": "hobbies/diy",
+  "りょこう": "hobbies/travel",
+  "バーベキュー": "hobbies/barbecue",
+  "ピクニック": "hobbies/picnic",
+  "アフタヌーンティー": "hobbies/afternoon-tea",
+  "サイクリング": "hobbies/cycling",
+  "ジョギング": "hobbies/jogging",
+  "ドラマ": "hobbies/tv-drama",
+  "コンサート": "hobbies/concert",
+  "ポップス": "hobbies/pop-music",
+  "Jポップ": "hobbies/pop-music",
+  "かいもの": "hobbies/shopping",
+  "デート": "hobbies/date",
+  "かんこう": "hobbies/sightseeing",
+  "キャンプ": "hobbies/camping",
+  "バードウォッチング": "hobbies/birdwatching",
+  "ハイキング": "hobbies/hiking",
+  "やまのぼり": "hobbies/mountain-climbing",
+  "マーケット": "hobbies/market",
+  "げきじょう": "hobbies/theatre-building",
   "はる": "seasons/spring",
   "なつ": "seasons/summer",
   "あき": "seasons/autumn",
@@ -657,10 +706,14 @@ const PSENT_VERBS = {
   'けします': [['rub out', 'rubbed out', 'rubs out'], [['なまえ', 'my name'], ['テレビ', 'the TV', 'を', ['turn off', 'turned off', 'turns off']]], { needThing: true }],
   'きります': [['cut', 'cut', 'cuts'], [['パン', 'the bread'], ['かみ', 'the paper']], { needThing: true }],
   'わすれます': [['forget', 'forgot', 'forgets'], [['かさ', 'the umbrella'], ['しゅくだい', 'the homework']], { needThing: true }],
+  // L4 Lesson 5 (7 Dec 2026): わかります takes が.
+  'わかります': [['understand', 'understood', 'understands'], [['にほんご', 'Japanese', 'が'], ['えいご', 'English', 'が']], { needThing: true, noWhen: true }],
+  'しめます': [['close', 'closed', 'closes'], [['まど', 'the window']], { needThing: true }],
+  'つけます': [['turn on', 'turned on', 'turns on'], [['エアコン', 'the air conditioning'], ['テレビ', 'the TV']], { needThing: true }],
 };
 const PSENT_WHO = [['わたし', 'watashi', 'I', true], ['ともだち', 'tomodachi', 'My friend'], ['はは', 'haha', 'My mother'], ['ちち', 'chichi', 'My father']];
 const PSENT_WHEN = [['まいにち', 'mainichi', 'every day', 'hab'], ['あした', 'ashita', 'tomorrow', 'fut'], ['きのう', 'kinou', 'yesterday', 'past']];
-const PSENT_PART_RO = { を: 'o', に: 'ni', で: 'de' };
+const PSENT_PART_RO = { を: 'o', に: 'ni', で: 'de', が: 'ga' };
 // The words the engine has no sentence for (not in its lists, or not
 // taught - うれしい): [chip, Japanese, romaji, English].
 const PSENT_ADJ_FIXED = {
@@ -668,6 +721,8 @@ const PSENT_ADJ_FIXED = {
   'だいすき': [['すし', 'わたし は すし が だいすき です。', 'Watashi wa sushi ga daisuki desu.', 'I love sushi.']],
   'きらい': [['なっとう', 'わたし は なっとう が きらい です。', 'Watashi wa nattou ga kirai desu.', "I don't like natto."]],
   'だいきらい': [['しゅくだい', 'わたし は しゅくだい が だいきらい です。', 'Watashi wa shukudai ga daikirai desu.', 'I hate homework.']],
+  'じょうず': [['ピアノ', 'ともだち は ピアノ が じょうず です。', 'Tomodachi wa piano ga jouzu desu.', 'My friend is good at the piano.']],
+  'へた': [['ピアノ', 'わたし は ピアノ が へた です。', 'Watashi wa piano ga heta desu.', "I'm bad at the piano."]],
   'ふべん': [['まち', 'この まち は ふべん です。', 'Kono machi wa fuben desu.', 'This town is inconvenient.']],
   'きたない': [['へや', 'へや は きたない です。', 'Heya wa kitanai desu.', 'The room is dirty.']],
   'まずい': [['ラーメン', 'この ラーメン は まずい です。', 'Kono raamen wa mazui desu.', 'This ramen tastes awful.']],
@@ -683,7 +738,8 @@ function psentVerb(item) {
   const [forms, things, o = {}] = d;
   const okThings = things.filter(t => sgW(t[0]));
   if (o.needThing && !okThings.length) return null;
-  const when = sgPick(PSENT_WHEN.filter(w => sgW(w[0])));
+  // noWhen: a state, not something done at a time (わかります).
+  const when = o.noWhen ? ['', '', '', 'hab'] : sgPick(PSENT_WHEN.filter(w => sgW(w[0])));
   const who = o.topics ? o.topics[0] : sgPick(PSENT_WHO.filter(w => sgW(w[0]) && !(item.jp === 'あいます' && w[0] === 'せんせい')));
   if (!when || !who) return null;
   const thing = okThings.length && (o.needThing || sgChance(0.75)) ? sgPick(okThings) : null;
@@ -693,15 +749,16 @@ function psentVerb(item) {
   const end = tense === 'past' ? (neg ? ['ませんでした', 'masen deshita'] : ['ました', 'mashita']) : (neg ? ['ません', 'masen'] : ['ます', 'masu']);
   const part = thing ? (thing[2] || 'を') : null;
   const whoRo = who[1]; // topics are [jp, romaji, English] like PSENT_WHO
-  const jp = `${who[0]} は ${when[0]} ${thing ? thing[0] + ' ' + part + ' ' : ''}${stem}${end[0]}。`;
-  const ro = psentCap(`${whoRo} wa ${when[1]} ${thing ? sgW(thing[0]).ro + ' ' + PSENT_PART_RO[part] + ' ' : ''}${rstem}${end[1]}.`);
+  const wJp = when[0] ? when[0] + ' ' : '', wRo = when[1] ? when[1] + ' ' : '';
+  const jp = `${who[0]} は ${wJp}${thing ? thing[0] + ' ' + part + ' ' : ''}${stem}${end[0]}。`;
+  const ro = psentCap(`${whoRo} wa ${wRo}${thing ? sgW(thing[0]).ro + ' ' + PSENT_PART_RO[part] + ' ' : ''}${rstem}${end[1]}.`);
   const f = thing && thing[3] ? thing[3] : forms, third = !who[3];
   const vEn = tense === 'past' ? (neg ? "didn't " + f[0] : f[1])
     : tense === 'fut' ? (neg ? "won't " : 'will ') + f[0]
     : neg ? (third ? "doesn't " : "don't ") + f[0] : (third ? f[2] : f[0]);
   const obj = thing && thing[1] ? ' ' + thing[1] : '';
-  const en = `${who[2]} ${vEn}${obj} ${when[2]}.`;
-  const chips = [who[0], when[0]].concat(thing ? [thing[0]] : []);
+  const en = `${who[2]} ${vEn}${obj}${when[2] ? ' ' + when[2] : ''}.`;
+  const chips = [who[0]].concat(when[0] ? [when[0]] : []).concat(thing ? [thing[0]] : []);
   return { jp, ro, en, chips, neg, past: false };
 }
 function psentAdj(item) {
