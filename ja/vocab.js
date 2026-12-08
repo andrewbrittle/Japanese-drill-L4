@@ -1345,6 +1345,8 @@ window.JP_DRILL_VOCAB = {
       // Lesson 5 (8 Dec 2026, built 7 Dec): good at / bad at - じょうず and へた take が, like すき.
       {jp:'じょうず', romaji:'jouzu', en:'good at, skilful', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-5'], altForm:'上手', altIsStandard:true, dateAdded:'2026-12-07', opp:'へた'},
       {jp:'へた', romaji:'heta', en:'bad at, poor at', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-5'], altForm:'下手', altIsStandard:true, dateAdded:'2026-12-07', opp:'じょうず'},
+      // Lesson 5 evening (8 Dec 2026): came up in class.
+      {jp:'いろいろ', romaji:'iroiro', en:'various, all sorts of', tags:['L4','adjectives-l4','adjectives','adj-na','taught','l4-5'], altForm:'色々', dateAdded:'2026-12-08'},
     ],
   },
   // COLOURS, the whole set (13 Nov 2026, Andrew, after L4 Lesson 1): every
@@ -1510,6 +1512,15 @@ window.JP_DRILL_VOCAB = {
       {jp:'アイスクリーム', romaji:'aisukuriimu', en:'ice cream', tags:['L4','general-l4','taught','l4-5','food-type'], dateAdded:'2026-12-07'},
       {jp:'コミコン', romaji:'komikon', en:'Comic Con', tags:['L4','general-l4','taught','l4-5','likes-l4'], dateAdded:'2026-12-07'},
       {jp:'ポケモン', romaji:'pokemon', en:'Pokémon', tags:['L4','general-l4','taught','l4-5','likes-l4'], dateAdded:'2026-12-07'},
+      // Lesson 5 evening (8 Dec 2026): came up in class. すんでいます is how
+      // "live (in a place)" is said - すみます in its いる form, which the
+      // course hasn't taught yet; both are here.
+      {jp:'とくに', romaji:'tokuni', en:'especially, in particular', tags:['L4','general-l4','taught','l4-5'], altForm:'特に', altIsStandard:true, dateAdded:'2026-12-08'},
+      {jp:'すみます', romaji:'sumimasu', en:'to live (in a place)', tags:['L4','general-l4','verbs-l4','taught','l4-5'], altForm:'住みます', altIsStandard:true, dateAdded:'2026-12-08'},
+      {jp:'すんでいます', romaji:'sunde imasu', en:'live(s), am living (in a place)', tags:['L4','general-l4','taught','l4-5'], altForm:'住んでいます', altIsStandard:true, dateAdded:'2026-12-08'},
+      {jp:'てつだいます', romaji:'tetsudaimasu', en:'to help', tags:['L4','general-l4','verbs-l4','taught','l4-5'], altForm:'手伝います', altIsStandard:true, dateAdded:'2026-12-08'},
+      {jp:'うんてんします', romaji:'unten shimasu', en:'to drive', tags:['L4','general-l4','verbs-l4','taught','l4-5'], altForm:'運転します', altIsStandard:true, dateAdded:'2026-12-08'},
+      {jp:'つかいます', romaji:'tsukaimasu', en:'to use', tags:['L4','general-l4','verbs-l4','taught','l4-5'], altForm:'使います', altIsStandard:true, dateAdded:'2026-12-08'},
     ],
   },
   // LIKES AND DISLIKES and PHRASES (1 Dec 2026, Andrew): out of General

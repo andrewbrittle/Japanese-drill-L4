@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261208-003';
+const CACHE_VERSION = 'jpl4-v261208-005';
 
 const PRECACHE_URLS = [
   './',
@@ -119,6 +119,7 @@ const PRECACHE_URLS = [
   './images/adjectives/tall.webp',
   './images/adjectives/tastes-bad.webp',
   './images/adjectives/tough.webp',
+  './images/adjectives/various.webp',
   './images/adjectives/white.webp',
   './images/adjectives/yellow.webp',
   './images/animals/animals-group.webp',
@@ -579,6 +580,7 @@ const PRECACHE_URLS = [
   './images/verbs/come.webp',
   './images/verbs/cut.webp',
   './images/verbs/drink.webp',
+  './images/verbs/drive.webp',
   './images/verbs/eat.webp',
   './images/verbs/enter.webp',
   './images/verbs/erase.webp',
@@ -590,10 +592,12 @@ const PRECACHE_URLS = [
   './images/verbs/give-back.webp',
   './images/verbs/go.webp',
   './images/verbs/go-home.webp',
+  './images/verbs/help.webp',
   './images/verbs/interpret.webp',
   './images/verbs/learn.webp',
   './images/verbs/lend.webp',
   './images/verbs/listen.webp',
+  './images/verbs/live.webp',
   './images/verbs/meet.webp',
   './images/verbs/phone.webp',
   './images/verbs/pick-fruit.webp',
@@ -612,6 +616,7 @@ const PRECACHE_URLS = [
   './images/verbs/teach.webp',
   './images/verbs/translate.webp',
   './images/verbs/understand.webp',
+  './images/verbs/use.webp',
   './images/verbs/watch.webp',
   './images/verbs/work.webp',
   './images/verbs/write.webp',

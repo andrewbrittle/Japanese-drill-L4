@@ -449,6 +449,16 @@ const WORD_PICTURES = {
   // the last dozen share pictures that already existed.
   // センチ / メートル have none on purpose (8 Dec, Andrew): a unit can't be pictured,
   // and the tape measure came out with made-up numbers - units stay text, like counters.
+  // Lesson 5 class words (8 Dec 2026). とくに has none on purpose (Andrew: no
+  // mental image to go with it; the cake picture read as "I like this one" -
+  // kept as life/favourite-cake, unused). One picture per word from here on
+  // (PROMPTS.md rule 32); すみます / すんでいます are one word's two forms.
+  "うんてんします": "verbs/drive",
+  "てつだいます": "verbs/help",
+  "すみます": "verbs/live",
+  "すんでいます": "verbs/live",
+  "いろいろ": "adjectives/various",
+  "つかいます": "verbs/use",
   "ゆり": "nature/lily",
   "ひまわり": "nature/sunflower",
   "すみれ": "nature/violet",
@@ -816,6 +826,10 @@ const PSENT_VERBS = {
   'わかります': [['understand', 'understood', 'understands'], [['にほんご', 'Japanese', 'が'], ['えいご', 'English', 'が']], { needThing: true, noWhen: true }],
   'しめます': [['close', 'closed', 'closes'], [['まど', 'the window']], { needThing: true }],
   'つけます': [['turn on', 'turned on', 'turns on'], [['エアコン', 'the air conditioning'], ['テレビ', 'the TV']], { needThing: true }],
+  // Lesson 5 class words (8 Dec 2026). すみます is said すんでいます, a form not taught yet - no sentence.
+  'てつだいます': [['help', 'helped', 'helps'], [['はは', 'my mother'], ['ともだち', 'my friend']], { needThing: true }],
+  'うんてんします': [['drive', 'drove', 'drives'], [['くるま', 'the car']], { needThing: true }],
+  'つかいます': [['use', 'used', 'uses'], [['パソコン', 'the computer'], ['はし', 'chopsticks']], { needThing: true }],
 };
 const PSENT_WHO = [['わたし', 'watashi', 'I', true], ['ともだち', 'tomodachi', 'My friend'], ['はは', 'haha', 'My mother'], ['ちち', 'chichi', 'My father']];
 const PSENT_WHEN = [['まいにち', 'mainichi', 'every day', 'hab'], ['あした', 'ashita', 'tomorrow', 'fut'], ['きのう', 'kinou', 'yesterday', 'past']];
@@ -848,7 +862,10 @@ function psentVerb(item) {
   const when = o.noWhen ? ['', '', '', 'hab'] : sgPick(PSENT_WHEN.filter(w => sgW(w[0])));
   const who = o.topics ? o.topics[0] : sgPick(PSENT_WHO.filter(w => sgW(w[0]) && !(item.jp === 'あいます' && w[0] === 'せんせい')));
   if (!when || !who) return null;
-  const thing = okThings.length && (o.needThing || sgChance(0.75)) ? sgPick(okThings) : null;
+  // Never the same person twice ("my friend helps my friend" - てつだいます).
+  const thingPool = okThings.filter(t => t[0] !== who[0]);
+  const thing = thingPool.length && (o.needThing || sgChance(0.75)) ? sgPick(thingPool) : null;
+  if (o.needThing && !thing) return null;
   const neg = false; // the picture shows it happening, so no negatives
   const stem = item.jp.replace(/ます$/, ''), rstem = item.romaji.replace(/masu$/, '');
   const tense = when[3];
@@ -908,7 +925,10 @@ function psentFor(item) {
   }
   return null;
 }
-function picSentItems(scope) { return pictureCardItems(scope).filter(i => pictureKind(i) !== 'thing' && !(i.jp === 'かります' && i.en !== 'to borrow')); }
+// No sentence to make (8 Dec 2026): すみます is said すんでいます, not taught yet;
+// いろいろ only goes before a noun. Left out so the bar doesn't show them untested forever.
+const PSENT_NONE = ['すみます', 'いろいろ'];
+function picSentItems(scope) { return pictureCardItems(scope).filter(i => pictureKind(i) !== 'thing' && !(i.jp === 'かります' && i.en !== 'to borrow') && !PSENT_NONE.includes(i.jp)); }
 function picSentScoreItems(scope = 'all') { return picSentItems(scope === 'things' ? 'all' : scope).map(i => ({ jp: 'psent:' + i.jp, en: 'sentence' })); }
 function buildPicSentDeck(scope) {
   const items = picSentItems(scope);

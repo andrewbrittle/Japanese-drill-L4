@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-08b-L4',
+  latestChangelog: '2026-12-08c-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -96,7 +96,7 @@ window.APP = {
         ['おしえます', 'ならいます'], ['ほんやくします', 'つうやくします'], ['つけます', 'けします'],
       ];
       const after = ['はいります', 'べんきょうします', 'おわります', 'すいます', 'かいます', 'します', 'うんどうします', 'およぎます',
-        'うたいます', 'とります', 'あいます', 'かけます', 'おくります', 'きります', 'わすれます', 'あります', 'わかります', 'しめます'];
+        'うたいます', 'とります', 'あいます', 'かけます', 'おくります', 'きります', 'わすれます', 'あります', 'わかります', 'しめます', 'すみます', 'てつだいます', 'うんてんします', 'つかいます'];
       const plain = items.map(i => { const c = Object.assign({}, i); delete c.dividerGroup; return c; });
       const by = jp => plain.find(i => i.jp === jp);
       const out = [], rows = [];
