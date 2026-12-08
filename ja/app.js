@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-07d-L4',
+  latestChangelog: '2026-12-08-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -69,17 +69,18 @@ window.APP = {
       tourist: { items: () => scanVocabByTag('tourist'), swatch: 'random-tourist-swatch', card: 'random-tourist-card', shown: () => !!appSettings.showTourist, start: () => startRandomForLevel('tourist') },
       verbforms: { items: () => verbFormScoreItems(), swatch: 'random-verbforms-swatch', start: () => startVerbFormDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card'] },
       adjforms: { items: () => adjFormScoreItems(), swatch: 'random-adjforms-swatch', start: () => startAdjFormDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card'] },
-      picword: { items: () => pictureCardScoreItems(), swatch: 'random-picword-swatch', start: () => startPicWord('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
+      picword: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picword-swatch', start: () => startPicWord('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       picopp: { items: () => picOppScoreItems(), swatch: 'random-picopp-swatch', start: () => startPicOpp(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
-      picsent: { items: () => picSentScoreItems(), swatch: 'random-picsent-swatch', start: () => startPicSent('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
-      picpick: { items: () => pictureCardScoreItems(), swatch: 'random-picpick-swatch', start: () => startPicPick('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
-      pics: { items: () => pictureCardScoreItems(), swatch: 'random-pics-swatch', start: () => startPictureCards('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
+      picsent: { items: () => picSentScoreItems(picPillScope), swatch: 'random-picsent-swatch', start: () => startPicSent('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
+      picpick: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picpick-swatch', start: () => startPicPick('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
+      pics: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-pics-swatch', start: () => startPictureCards('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       adjopps: { items: () => adjOppScoreItems(), swatch: 'random-adjopps-swatch', start: () => startAdjOppDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       particles: { items: () => particleScoreItems(), swatch: 'random-particles-swatch', start: () => startParticleDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       sokuon: { items: () => sokuonScoreItems(), swatch: 'random-sokuon-swatch', start: () => startSokuonDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
     }),
   // The Pictures pill (5 Dec 2026): the picture drills in a view of their
-  // own; its score bars are the dice page's (refreshRandomView fills them).
+  // own; its score bars are the dice page's (refreshRandomView fills them),
+  // for the kind picked in its row (8 Dec: All, Verbs, Adjectives, Things).
   matchViews: { pictures: { view: 'match-pictures-view', pill: 'level-pill-pictures', onShow: () => { refreshRandomView(); refreshPicPillScope(); } } },
   untestedCount: () => jaUntestedCount(),
   // The Verbs group (1 Dec 2026, Andrew: "related groups feels like it makes

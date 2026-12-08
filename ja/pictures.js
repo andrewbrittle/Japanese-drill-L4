@@ -595,8 +595,10 @@ function startPictureCards(scope, back) {
   lastSettingsScreen = back || 'match-settings';
   startDrill(buildPictureCards(scope), () => buildPictureCards(scope));
 }
-function pictureCardScoreItems() {
-  return pictureCardItems('all').map(i => ({ jp: i.jp, en: i.en }));
+// scope: the Pictures pill's row (8 Dec 2026, Andrew: so the bars show
+// where to focus - verbs, adjectives or things - not just everything).
+function pictureCardScoreItems(scope = 'all') {
+  return pictureCardItems(scope).map(i => ({ jp: i.jp, en: i.en }));
 }
 
 // HEAR IT, PICK THE PICTURE (3 Dec 2026) - the word is said (or, with
@@ -803,7 +805,7 @@ function psentFor(item) {
   return null;
 }
 function picSentItems(scope) { return pictureCardItems(scope).filter(i => pictureKind(i) !== 'thing' && !(i.jp === 'かります' && i.en !== 'to borrow')); }
-function picSentScoreItems() { return picSentItems('all').map(i => ({ jp: 'psent:' + i.jp, en: 'sentence' })); }
+function picSentScoreItems(scope = 'all') { return picSentItems(scope === 'things' ? 'all' : scope).map(i => ({ jp: 'psent:' + i.jp, en: 'sentence' })); }
 function buildPicSentDeck(scope) {
   const items = picSentItems(scope);
   const picks = weightedSampleWithoutReplacement(items, Math.min(30, items.length),
@@ -948,6 +950,7 @@ function setPicPillScope(scope) {
   picPillScope = scope;
   try { localStorage.setItem('jpL4PicScope', scope); } catch (e) {}
   refreshPicPillScope();
+  refreshRandomView(); // the tiles' bars follow the row
 }
 function refreshPicPillScope() {
   document.querySelectorAll('#pic-scope-row [data-pic-scope]').forEach(b => b.classList.toggle('active', b.dataset.picScope === picPillScope));
