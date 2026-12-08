@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-08c-L4',
+  latestChangelog: '2026-12-08d-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -78,6 +78,21 @@ window.APP = {
       particles: { items: () => particleScoreItems(), swatch: 'random-particles-swatch', start: () => startParticleDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       sokuon: { items: () => sokuonScoreItems(), swatch: 'random-sokuon-swatch', start: () => startSokuonDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
     }),
+  // Pictures (core/pictures.js, 8 Dec 2026): Japanese's answers to the
+  // core's questions. A verb is any verbs-lN word, an adjective anything
+  // tagged adjectives; taught or 'extra' words are in play; words shown in
+  // kana with small kana marked.
+  pictures: {
+    map: () => WORD_PICTURES,
+    kind: i => { const t = i.tags || []; return t.some(x => /^verbs-l\d$/.test(x)) ? 'verb' : t.includes('adjectives') ? 'adj' : 'thing'; },
+    taught: i => { const t = i.tags || []; return t.includes('taught') || t.includes('extra'); },
+    groupKey: scope => scope === 'verbs' ? 'theme-verbs' : scope === 'adjectives' ? 'theme-adjectives' : 'pictures',
+    wordHtml: w => markSmallKana(w),
+    wordSize: w => optKanaSize(w),
+    scopeKey: 'jpL4PicScope',
+    pillFits: { picsent: ['all', 'verbs', 'adjectives'], picopp: ['all', 'adjectives'] },
+    pillStart: { picsent: s => startPicSent(s), picopp: () => startPicOpp() },
+  },
   // The Pictures pill (5 Dec 2026): the picture drills in a view of their
   // own; its score bars are the dice page's (refreshRandomView fills them),
   // for the kind picked in its row (8 Dec: All, Verbs, Adjectives, Things).

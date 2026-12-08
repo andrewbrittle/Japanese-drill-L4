@@ -382,15 +382,10 @@ registerJaType({
   feedbackExtra: () => '',
 });
 
-// See it, pick the word and Opposites with pictures (ja/pictures.js).
-registerJaType({
-  id: 'picword', scoreKey: q => q.scoreKey,
-  speechText: q => q.speakAs || q.char,
-  render: (q, ui) => renderPicWordQuestion(q, ui),
-  reveal: () => document.querySelectorAll('.opt .picword-en').forEach(s => { s.style.display = ''; }),
+// See it, pick the word (core/pictures.js) and Opposites with pictures (ja/pictures.js).
+registerJaType(Object.assign({}, PICTURE_TYPES.picword, {
   feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
-  answerHtml: (q, a) => markSmallKana(q.char),
-});
+}));
 registerJaType({
   id: 'picopp', scoreKey: q => q.scoreKey,
   speechText: q => q.char,
@@ -400,16 +395,11 @@ registerJaType({
   answerHtml: (q, a) => a === ADJ_OPP_NONE ? tx('opp.none') : markSmallKana(a),
 });
 
-// Hear it, pick the picture (ja/pictures.js): after answering, every
+// Hear it, pick the picture (core/pictures.js): after answering, every
 // picture shows its word.
-registerJaType({
-  id: 'picpick', scoreKey: q => q.scoreKey,
-  speechText: q => q.speakAs || q.char,
-  render: (q, ui) => renderPicPickQuestion(q, ui),
-  reveal: () => document.querySelectorAll('.pic-opt .pic-opt-word').forEach(s => { s.style.display = ''; }),
+registerJaType(Object.assign({}, PICTURE_TYPES.picpick, {
   feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
-  answerHtml: (q, a) => markSmallKana(q.char),
-});
+}));
 
 // Adjective opposites (ja/forms.js): after answering, every choice shows
 // its meaning, and the word itself is named in the feedback.

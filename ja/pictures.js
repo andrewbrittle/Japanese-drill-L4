@@ -641,135 +641,11 @@ const WORD_PICTURES = {
   "たんじょうび": "events/birthday",
 };
 
-function wordPictureName(jp, en) {
-  const v = WORD_PICTURES[jp + '|' + en] || WORD_PICTURES[jp];
-  if (!v) return null;
-  return Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v;
-}
-function wordPictureHtml(jp, en, cls) {
-  const n = wordPictureName(jp, en);
-  return n ? `<span class="word-pic${cls ? ' ' + cls : ''}"><img src="images/${n}.webp" alt="" loading="lazy"></span>` : '';
-}
-
-// The picture after an answer: word questions only (not a picture card,
-// whose front already was it).
-APP.answerPicture = q => (q && (q.disp === 'word' || !q.disp) && !q.picFront) ? wordPictureHtml(q.char, q.answerEn || q.hint || '') : '';
-
-// SEE IT, SAY IT - flashcards whose front is the picture: say the Japanese
-// out loud, Show answer, rate yourself (the core's Flashcards: scored as
-// they are). scope: 'verbs', 'adjectives' or 'all'.
-function pictureKind(i) {
-  const t = i.tags || [];
-  return t.some(x => /^verbs-l\d$/.test(x)) ? 'verb' : t.includes('adjectives') ? 'adj' : 'thing';
-}
-function pictureCardItems(scope) {
-  const seen = new Set(), out = [];
-  Object.values(VOCAB).forEach(cat => (cat.items || []).forEach(i => {
-    const t = i.tags || [], key = i.jp + '|' + i.en;
-    if (seen.has(key) || !(t.includes('taught') || t.includes('extra'))) return;
-    const verb = t.some(x => /^verbs-l\d$/.test(x)), adj = t.includes('adjectives');
-    if (scope === 'verbs' && !verb) return;
-    if (scope === 'adjectives' && !adj) return;
-    // Things (nouns) only in the mixed drills ('all') or on their own
-    // ('things'); Picture sentences and the opposites stay verbs and adjectives.
-    if (scope === 'things' && (verb || adj)) return;
-    if (!verb && !adj && scope !== 'all' && scope !== 'things') return;
-    if (!wordPictureName(i.jp, i.en)) return;
-    seen.add(key); out.push(i);
-  }));
-  return out;
-}
-// Words that share a picture (おちゃ and にほんちゃ, いえ and うち, スマホ and
-// けいたい...) count as one picture: never two of them among one question's
-// choices, nor in one drill (5 Dec 2026 - Andrew got green tea, house, green
-// tea).
-function picGroup(i) { return String(WORD_PICTURES[i.jp + '|' + i.en] || WORD_PICTURES[i.jp]); }
-function pickPictureDeck(items, keyOf) {
-  // Weighted order (as weightedSampleWithoutReplacement), then the first 20
-  // with a picture not yet used.
-  const all = items.map(it => ({ it, k: Math.pow(Math.random(), 1 / Math.max(selectionWeight(decayedScore(kanaScores[keyOf(it)])), 0.0001)) }))
-    .sort((a, b) => b.k - a.k).map(x => x.it);
-  const used = new Set();
-  return shuffle(all.filter(it => { const g = picGroup(it); if (used.has(g)) return false; used.add(g); return true; }).slice(0, 20));
-}
-function buildPictureCards(scope) {
-  const items = pictureCardItems(scope);
-  const picks = pickPictureDeck(items, it => it.jp + '|' + it.en);
-  return picks.map(item => {
-    const q = buildWordQuestion(item, items, scope === 'verbs' ? 'theme-verbs' : scope === 'adjectives' ? 'theme-adjectives' : 'pictures');
-    q.cardMode = 'cards'; q.picFront = true;
-    q.frontHtml = wordPictureHtml(item.jp, item.en, 'big');
-    q.cardPrompt = tx('pics.prompt');
-    return q;
-  });
-}
-function startPictureCards(scope, back) {
-  if (pictureCardItems(scope).length < 4) return;
-  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
-  lastSettingsScreen = back || 'match-settings';
-  startDrill(buildPictureCards(scope), () => buildPictureCards(scope));
-}
-// scope: the Pictures pill's row (8 Dec 2026, Andrew: so the bars show
-// where to focus - verbs, adjectives or things - not just everything).
-function pictureCardScoreItems(scope = 'all') {
-  return pictureCardItems(scope).map(i => ({ jp: i.jp, en: i.en }));
-}
-
-// HEAR IT, PICK THE PICTURE (3 Dec 2026) - the word is said (or, with
-// sound off, shown in kana) and four pictures are the choices: listening
-// with no English. The wrong pictures are other verbs or adjectives from
-// the same set, its opposite more often than not (the hardest to tell
-// apart). Scored on the word, like its other drills. Type 'picpick'
-// (registered in ja/questions.js).
-const picKey = i => i.jp + '|' + i.en;
-function buildPicPickQuestion(item, pool) {
-  const others = pool.filter(i => i.jp !== item.jp && picGroup(i) !== picGroup(item));
-  const opp = item.opp ? others.find(i => i.jp === item.opp) : null;
-  const wrong = [];
-  if (opp && Math.random() < 0.6) wrong.push(opp);
-  // Same kind as the answer (verb, adjective or thing) first, so the odd
-  // one out never gives it away; other kinds only if a group runs short.
-  const same = others.filter(i => pictureKind(i) === pictureKind(item)), rest = others.filter(i => pictureKind(i) !== pictureKind(item));
-  shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i) && !wrong.some(w => picGroup(w) === picGroup(i))) wrong.push(i); });
-  const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, pic: wordPictureName(i.jp, i.en) }));
-  return { disp: 'picpick', char: item.jp, answer: picKey(item), answerEn: item.en, answerRomaji: item.romaji, speakAs: item.speakAs,
-    options: choices, groupKey: 'pictures', scoreKey: picKey(item) };
-}
-function buildPicPickDeck(scope) {
-  const items = pictureCardItems(scope);
-  return pickPictureDeck(items, picKey).map(item => buildPicPickQuestion(item, items));
-}
-function startPicPick(scope, back) {
-  if (pictureCardItems(scope).length < 4) return;
-  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
-  lastSettingsScreen = back || 'match-settings';
-  startDrill(buildPicPickDeck(scope), () => buildPicPickDeck(scope));
-}
-function renderPicPickQuestion(q, ui) {
-  const { charDisplay, container } = ui;
-  const sound = soundAllowed();
-  const say = () => speakTarget(q.speakAs || q.char);
-  if (sound) {
-    charDisplay.innerHTML = `<button type="button" class="listen-play pic-listen" aria-label="Play again">${LISTEN_ICON}</button>`;
-    charDisplay.querySelector('.listen-play').onclick = say;
-    setTimeout(() => { if (deck[current] === q && !answered) say(); }, 120);
-  } else {
-    charDisplay.style.fontSize = promptFontSize(q.char);
-    charDisplay.innerHTML = markSmallKana(q.char);
-  }
-  document.getElementById('q-prompt').textContent = sound ? tx('pics.hearPrompt') : tx('pics.readPrompt');
-  const speakBtn = document.getElementById('speak-btn'); if (speakBtn) speakBtn.style.display = 'none';
-  const romajiBtn = document.getElementById('romaji-btn'); if (romajiBtn) romajiBtn.style.display = 'none';
-  container.classList.add('pic-options');
-  q.options.forEach((o, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'opt pic-opt';
-    btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="word-pic"><img src="images/${o.pic}.webp" alt=""></span><span class="pic-opt-word" style="display:none">${markSmallKana(o.jp)}<small>${escapeHtmlText(o.en)}</small></span>`;
-    btn.dataset.value = o.value;
-    btn.onclick = () => choose(btn, o.value, q.answer, q.char);
-    container.appendChild(btn);
-  });
-}
+// Finding a word's picture, the words of each kind, See it say it, Hear it
+// pick, See it pick the word and the Pictures pill moved to core/pictures.js
+// (8 Dec 2026); Japanese's answers to its questions are APP.pictures in
+// ja/app.js. What stays here: the list above, Picture sentences and
+// Opposites in pictures.
 
 // PICTURE SENTENCES (3 Dec 2026, Andrew: making something up in class was
 // the hard part) - a picture and a few word chips (who, when, what; "not",
@@ -962,35 +838,6 @@ function startPicSent(scope, back) {
   startDrill(buildPicSentDeck(scope), () => buildPicSentDeck(scope));
 }
 
-// SEE IT, PICK THE WORD (3 Dec 2026) - Hear it, pick the picture turned
-// round: the picture is the question, four words in kana the choices
-// (reading and meaning shown once answered). Type 'picword'.
-function buildPicWordDeck(scope) {
-  return buildPicPickDeck(scope).map(q => Object.assign(q, { disp: 'picword', frontHtml: wordPictureHtml(q.char, q.answerEn, 'big') }));
-}
-function startPicWord(scope, back) {
-  if (pictureCardItems(scope).length < 4) return;
-  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
-  lastSettingsScreen = back || 'match-settings';
-  startDrill(buildPicWordDeck(scope), () => buildPicWordDeck(scope));
-}
-function renderPicWordQuestion(q, ui) {
-  const { charDisplay, container } = ui;
-  charDisplay.style.fontSize = '';
-  charDisplay.innerHTML = q.frontHtml;
-  document.getElementById('q-prompt').textContent = tx('pics.wordPrompt');
-  const speakBtn = document.getElementById('speak-btn'); if (speakBtn) speakBtn.style.display = 'none';
-  const romajiBtn = document.getElementById('romaji-btn'); if (romajiBtn) romajiBtn.style.display = 'none';
-  q.options.forEach((o, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'opt';
-    btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.jp)}px">${markSmallKana(o.jp)}</span><span class="opt-en picword-en" style="display:none">${escapeHtmlText(o.ro)} · ${escapeHtmlText(o.en)}</span>`;
-    btn.dataset.value = o.value;
-    btn.onclick = () => choose(btn, o.value, q.answer, q.char);
-    container.appendChild(btn);
-  });
-}
-
 // OPPOSITES WITH PICTURES (3 Dec 2026) - Adjective opposites in pictures:
 // the adjective's picture is the question; three words in kana and "No
 // clear opposite" the choices (Andrew, the same evening: pictures as the
@@ -1060,36 +907,4 @@ function renderPicOppQuestion(q, ui) {
     btn.onclick = () => choose(btn, o.value, q.answer, q.char);
     container.appendChild(btn);
   });
-}
-
-// The Pictures pill's tiles (5 Dec 2026): tap to start, no switches. The
-// row above them picks the words: All, or one kind (Andrew: "I can focus on
-// my specific weaknesses"). Picture sentences take verbs and adjectives
-// only, Opposites in pictures adjectives only - a tile that can't use the
-// chosen kind fades.
-let picPillScope = 'all';
-try { picPillScope = localStorage.getItem('jpL4PicScope') || 'all'; } catch (e) {}
-const PIC_PILL_FITS = { picsent: ['all', 'verbs', 'adjectives'], picopp: ['all', 'adjectives'] };
-function setPicPillScope(scope) {
-  picPillScope = scope;
-  try { localStorage.setItem('jpL4PicScope', scope); } catch (e) {}
-  refreshPicPillScope();
-  refreshRandomView(); // the tiles' bars follow the row
-}
-function refreshPicPillScope() {
-  document.querySelectorAll('#pic-scope-row [data-pic-scope]').forEach(b => b.classList.toggle('active', b.dataset.picScope === picPillScope));
-  document.querySelectorAll('#match-pictures-view [data-pic-key]').forEach(t => {
-    const fits = PIC_PILL_FITS[t.dataset.picKey];
-    t.classList.toggle('dimmed', !!fits && !fits.includes(picPillScope));
-  });
-}
-function startPicturePill(key) {
-  const fits = PIC_PILL_FITS[key];
-  if (fits && !fits.includes(picPillScope)) return;
-  const s = picPillScope;
-  if (key === 'pics') startPictureCards(s);
-  else if (key === 'picpick') startPicPick(s);
-  else if (key === 'picword') startPicWord(s);
-  else if (key === 'picsent') startPicSent(s);
-  else if (key === 'picopp') startPicOpp();
 }
