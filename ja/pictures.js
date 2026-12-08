@@ -447,6 +447,8 @@ const WORD_PICTURES = {
   "げきじょう": "hobbies/theatre-building",
   // Level 4, 3 and 2 leftovers (8 Dec 2026): films/, life/ and people/ are new;
   // the last dozen share pictures that already existed.
+  // センチ / メートル have none on purpose (8 Dec, Andrew): a unit can't be pictured,
+  // and the tape measure came out with made-up numbers - units stay text, like counters.
   "ゆり": "nature/lily",
   "ひまわり": "nature/sunflower",
   "すみれ": "nature/violet",
@@ -505,8 +507,6 @@ const WORD_PICTURES = {
   "ビデオ": "items/video",
   "ぶんぼうぐ": "items/stationery",
   "しんちょう": "life/height",
-  "センチ": "items/tape-measure",
-  "メートル": "items/tape-measure",
   "コスプレ": "life/cosplay",
   "カンニング": "life/cheating",
   "アンケート": "items/questionnaire",
