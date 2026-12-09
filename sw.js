@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261208-006';
+const CACHE_VERSION = 'jpl4-v261209-001';
 
 const PRECACHE_URLS = [
   './',
@@ -86,7 +86,9 @@ const PRECACHE_URLS = [
   './images/adjectives/energetic.webp',
   './images/adjectives/expensive.webp',
   './images/adjectives/famous.webp',
+  './images/adjectives/far.webp',
   './images/adjectives/free-time.webp',
+  './images/adjectives/full.webp',
   './images/adjectives/fun.webp',
   './images/adjectives/good.webp',
   './images/adjectives/good-at.webp',
@@ -107,6 +109,7 @@ const PRECACHE_URLS = [
   './images/adjectives/love.webp',
   './images/adjectives/lovely.webp',
   './images/adjectives/low.webp',
+  './images/adjectives/near.webp',
   './images/adjectives/new.webp',
   './images/adjectives/old.webp',
   './images/adjectives/orange.webp',
@@ -117,8 +120,10 @@ const PRECACHE_URLS = [
   './images/adjectives/sad.webp',
   './images/adjectives/short.webp',
   './images/adjectives/small.webp',
+  './images/adjectives/sweet.webp',
   './images/adjectives/tall.webp',
   './images/adjectives/tastes-bad.webp',
+  './images/adjectives/tired.webp',
   './images/adjectives/tough.webp',
   './images/adjectives/various.webp',
   './images/adjectives/white.webp',
@@ -151,6 +156,16 @@ const PRECACHE_URLS = [
   './images/animals/snake.webp',
   './images/animals/tiger.webp',
   './images/animals/wolf.webp',
+  './images/body/back.webp',
+  './images/body/ear.webp',
+  './images/body/eye.webp',
+  './images/body/foot.webp',
+  './images/body/head.webp',
+  './images/body/leg.webp',
+  './images/body/mouth.webp',
+  './images/body/nose.webp',
+  './images/body/tooth.webp',
+  './images/body/tummy.webp',
   './images/events/autumn-leaves.webp',
   './images/events/ballet.webp',
   './images/events/birthday.webp',

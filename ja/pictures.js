@@ -639,6 +639,24 @@ const WORD_PICTURES = {
   "ふろば": "items/bath",
   "べんきょう": "items/study",
   "たんじょうび": "events/birthday",
+  // Shared batch 1 (9 Dec 2026): body parts (greyscale, the part in colour)
+  // and describing words, drawn for Portuguese and fitting these too. The
+  // body words are the tourist health ones; あし is foot or leg.
+  "あたま": "body/head",
+  "め|eye": "body/eye",
+  "みみ": "body/ear",
+  "はな|nose": "body/nose",
+  "くち": "body/mouth",
+  "は|tooth": "body/tooth",
+  "あし": ["body/foot", "body/leg"],
+  "せなか": "body/back",
+  "おなか": "body/tummy",
+  "いっぱい": "adjectives/full",
+  "つかれました": "adjectives/tired",
+  "あまい": "adjectives/sweet",
+  "ちかい": "adjectives/near",
+  "ちかく": "adjectives/near",
+  "とおい": "adjectives/far",
 };
 
 // Finding a word's picture, the words of each kind, See it say it, Hear it
