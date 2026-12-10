@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261209-001';
+const CACHE_VERSION = 'jpl4-v261210-001';
 
 const PRECACHE_URLS = [
   './',
@@ -326,6 +326,7 @@ const PRECACHE_URLS = [
   './images/items/passport.webp',
   './images/items/phone-message.webp',
   './images/items/photograph.webp',
+  './images/items/pillow.webp',
   './images/items/postcard.webp',
   './images/items/questionnaire.webp',
   './images/items/report.webp',
@@ -405,8 +406,10 @@ const PRECACHE_URLS = [
   './images/nature/rainbow.webp',
   './images/nature/rose.webp',
   './images/nature/sea.webp',
+  './images/nature/sun.webp',
   './images/nature/sunflower.webp',
   './images/nature/violet.webp',
+  './images/nature/wind.webp',
   './images/objects/bag.webp',
   './images/objects/ballpoint-pen.webp',
   './images/objects/battery.webp',
@@ -421,6 +424,7 @@ const PRECACHE_URLS = [
   './images/objects/card.webp',
   './images/objects/cd.webp',
   './images/objects/chair.webp',
+  './images/objects/charger.webp',
   './images/objects/chopstick-rest.webp',
   './images/objects/chopsticks.webp',
   './images/objects/chrysanthemum.webp',
@@ -474,6 +478,7 @@ const PRECACHE_URLS = [
   './images/objects/plastic-bottle.webp',
   './images/objects/plate.webp',
   './images/objects/playing-cards.webp',
+  './images/objects/plug.webp',
   './images/objects/pocket-diary.webp',
   './images/objects/potted-plant.webp',
   './images/objects/pouch.webp',
@@ -498,6 +503,7 @@ const PRECACHE_URLS = [
   './images/objects/telephone.webp',
   './images/objects/television.webp',
   './images/objects/tongs.webp',
+  './images/objects/toothbrush.webp',
   './images/objects/towel.webp',
   './images/objects/tumbler.webp',
   './images/objects/umbrella.webp',
@@ -513,6 +519,7 @@ const PRECACHE_URLS = [
   './images/places/amusement-park.webp',
   './images/places/apartment-block.webp',
   './images/places/art-museum.webp',
+  './images/places/bakery.webp',
   './images/places/bank.webp',
   './images/places/bar.webp',
   './images/places/bedroom.webp',
@@ -537,6 +544,7 @@ const PRECACHE_URLS = [
   './images/places/ginza.webp',
   './images/places/gym.webp',
   './images/places/hospital.webp',
+  './images/places/hotel.webp',
   './images/places/house.webp',
   './images/places/kiosk.webp',
   './images/places/kitchen.webp',
@@ -553,6 +561,7 @@ const PRECACHE_URLS = [
   './images/places/office-building.webp',
   './images/places/park.webp',
   './images/places/petrol-station.webp',
+  './images/places/pharmacy.webp',
   './images/places/planetarium.webp',
   './images/places/post-office.webp',
   './images/places/pub.webp',

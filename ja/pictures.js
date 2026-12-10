@@ -657,6 +657,17 @@ const WORD_PICTURES = {
   "ちかい": "adjectives/near",
   "ちかく": "adjectives/near",
   "とおい": "adjectives/far",
+  // Shared batch 2 (10 Dec 2026), where Japanese has the word (tourist and
+  // hotel words, untaught for now).
+  "ホテル": "places/hotel",
+  "やっきょく": "places/pharmacy",
+  "パンや": "places/bakery",
+  "まくら": "items/pillow",
+  "じゅうでんき": "objects/charger",
+  "へんかんプラグ": "objects/plug",
+  "はブラシ": "objects/toothbrush",
+  "はれ": "nature/sun",
+  "かぜ|wind": "nature/wind",
 };
 
 // Finding a word's picture, the words of each kind, See it say it, Hear it

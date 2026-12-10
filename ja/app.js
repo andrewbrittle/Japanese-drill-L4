@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-09-L4',
+  latestChangelog: '2026-12-10-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
