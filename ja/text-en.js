@@ -6,6 +6,21 @@
 // apps share goes in ui/en.js instead. The Japanese being learnt (sample
 // sentences, word data) stays where it is - only the interface moves.
 Object.assign(window.UI_TEXT, {
+  // ---------- The new navigation (10 Dec 2026, ja/nav.js) ----------
+  "nv.script": "Kana and kanji",
+  "nv.words": "Words",
+  "nv.quick": "Quick drill",
+  "nv.random20": "Random 20",
+  "nv.groups": "Groups",
+  "nv.nGroups": {"one": "{n} group", "other": "{n} groups"},
+  "nv.practice": "Practice",
+  "nv.notes": "Notes",
+  "nv.notesSub": "How it works, newest first",
+  "nv.practiceSub": "Forms, opposites, particles",
+  "nv.drills": "Drills",
+  "nv.forNow": "For now",
+  "nv.oldWords": "Levels and lists",
+  "nv.oldWordsSub": "Latest words, L1–L4, Tourist, Untaught",
   // ---------- Settings ----------
   "page.everything-is-stored-on-this-device": "Everything is stored on this device only.",
   "page.progress-trial": "Progress (trial)",

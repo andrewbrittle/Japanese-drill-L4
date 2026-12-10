@@ -376,14 +376,16 @@ function jaBeforeShowScreen(id) {
 // tab row's order can change. Settings has its own button, not a tab.
 function jaPillFor(id) {
   if (id === 'settings') return null;
-  const NAV_TAB = { 'kana-selection': 'nav-kana', 'kanji-index': 'nav-kanji', 'numbers': 'nav-numbers', 'match-settings': 'nav-match', 'build': 'nav-build', 'grammar': 'nav-grammar' };
+  // Five tabs since 10 Dec 2026: kanji sits under かな漢字 (nav-kana).
+  const NAV_TAB = { 'kana-selection': 'nav-kana', 'kanji-index': 'nav-kana', 'numbers': 'nav-numbers', 'match-settings': 'nav-match', 'words-home': 'nav-match', 'build': 'nav-build', 'grammar': 'nav-grammar', 'grammar-home': 'nav-grammar' };
   const navRoot = NAV_ROOTS.includes(id) ? id : (navStack[0] || NAV_HOME[id]);
   if (NAV_TAB[navRoot]) return NAV_TAB[navRoot];
   if (id === 'kana-selection' || id === 'hiragana-selection' || id === 'katakana-selection') return 'nav-kana';
-  if (id === 'kanji-selection' || id === 'kanji-index' || id === 'kanji-view') return 'nav-kanji';
-  if (id === 'match-settings' || id === 'vocab-reference' || id === 'vocab-tile-selection') return 'nav-match';
+  if (id === 'kanji-selection' || id === 'kanji-index' || id === 'kanji-view') return 'nav-kana';
+  if (id === 'match-settings' || id === 'vocab-reference' || id === 'vocab-tile-selection' || id === 'words-section' || id === 'pictures') return 'nav-match';
+  if (id === 'grammar-practice') return 'nav-grammar';
   const pillIdByOrigin = { 'kana-selection': 'nav-kana', 'hiragana-selection': 'nav-kana', 'katakana-selection': 'nav-kana',
-    'kanji-selection': 'nav-kanji', 'kanji-index': 'nav-kanji', 'kanji-view': 'nav-kanji', 'numbers': 'nav-numbers', 'match-settings': 'nav-match', 'vocab-tile-selection': 'nav-match' };
+    'kanji-selection': 'nav-kana', 'kanji-index': 'nav-kana', 'kanji-view': 'nav-kana', 'numbers': 'nav-numbers', 'match-settings': 'nav-match', 'vocab-tile-selection': 'nav-match' };
   return pillIdByOrigin[lastSettingsScreen] || 'nav-numbers';
 }
 
@@ -399,6 +401,10 @@ function jaOnShowScreen(id) {
     navNumbers.onclick = inNumbersDrill ? showNumbersScreen : tryResumeOrNumbers;
     navNumbers.classList.remove('sub-screen');
   }
+  // The ことば tab always opens its home (10 Dec 2026); the core points it at
+  // the last word-list page.
+  const navMatch = document.getElementById('nav-match');
+  if (navMatch) navMatch.onclick = showWordsHome;
 }
 
 // Back from a drill to the kana tables or kanji: clear what was selected,
@@ -560,6 +566,9 @@ function applyShowKanjiVisibility() {
   const on = appSettings.showKanji;
   const kanjiPill = document.getElementById('nav-kanji');
   if (kanjiPill) kanjiPill.style.display = on ? '' : 'none';
+  // Since 10 Dec 2026 Kanji is a card on the かな漢字 tab.
+  const kanjiCard = document.getElementById('kana-kanji-card');
+  if (kanjiCard) kanjiCard.style.display = on ? '' : 'none';
   // The old theme-all-kanji-card toggle lived here until the card itself
   // moved to screen-kanji-selection (2026-09-22) - no longer needed, since
   // that whole screen is already unreachable the moment nav-kanji above is
@@ -1056,6 +1065,7 @@ function jaPickMatchLevel(level) {
   if (level === 'andrew') return null; // Andrew mode, removed 2026-11-08
   if (level === 'untaught' && !appSettings.showUntaught) return null;
   if (level === 'grammar') { showGrammarPage(); return null; }
+  if (level === 'pictures') { showScreen('pictures'); return null; } // its own page since 10 Dec 2026
   if (level === 'tourist' && !appSettings.showTourist) return null;
   if (level === 1 || level === 2) return 'l12';
   return level;

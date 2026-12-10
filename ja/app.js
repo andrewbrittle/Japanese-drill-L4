@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-10-L4',
+  latestChangelog: '2026-12-10b-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -36,11 +36,19 @@ window.APP = {
   // from an inner page with no history.
   screens: {
     // onShow: each page's score shading brought up to date as it's shown.
-    'kana-selection': { root: true, onShow: () => refreshKanaSelectionSwatches() },
-    'kanji-index': { root: true, onShow: () => refreshKanjiIndexSwatches() },
+    // The new navigation (10 Dec 2026, stage 1 - ja/nav.js): five tabs. The
+    // ことば tab's home, a section's groups and Pictures; the ぶんぽう tab's
+    // home and Practice; Kanji now opens from the かな漢字 tab.
+    'words-home': { root: true, onShow: () => nvRenderWordsHome() },
+    'words-section': { home: 'words-home', onShow: () => nvRenderSection() },
+    pictures: { home: 'words-home', onShow: () => { refreshRandomView(); refreshPicPillScope(); } },
+    'grammar-home': { root: true, onShow: () => nvRenderGrammarHome() },
+    'grammar-practice': { home: 'grammar-home', onShow: () => nvRenderPractice() },
+    'kana-selection': { root: true, onShow: () => { refreshKanaSelectionSwatches(); nvRefreshScriptExtras(); } },
+    'kanji-index': { home: 'kana-selection', onShow: () => refreshKanjiIndexSwatches() },
     numbers: { root: true, onShow: () => updateNumberTimeSwatches() },
     build: { root: true },
-    grammar: { root: true },
+    grammar: { home: 'grammar-home' },
     'hiragana-selection': { home: 'kana-selection', onShow: () => kanaPickers.hiragana && kanaPickers.hiragana.refresh() },
     'katakana-selection': { home: 'kana-selection', onShow: () => kanaPickers.katakana && kanaPickers.katakana.refresh() },
     'kanji-selection': { home: 'kanji-index', onShow: () => Object.keys(KANJI_SECTIONS).forEach(key => refreshKanaScoreShading('kanji-grid-' + key)) },
@@ -96,7 +104,9 @@ window.APP = {
   // The Pictures pill (5 Dec 2026): the picture drills in a view of their
   // own; its score bars are the dice page's (refreshRandomView fills them),
   // for the kind picked in its row (8 Dec: All, Verbs, Adjectives, Things).
-  matchViews: { pictures: { view: 'match-pictures-view', pill: 'level-pill-pictures', onShow: () => { refreshRandomView(); refreshPicPillScope(); } } },
+  // Pictures has its own page since 10 Dec 2026 (screens: pictures, above),
+  // so no view on the old word-list page any more.
+  matchViews: {},
   untestedCount: () => jaUntestedCount(),
   // The Verbs group (1 Dec 2026, Andrew: "related groups feels like it makes
   // more sense" - but one list, no headings): related verbs side by side,
