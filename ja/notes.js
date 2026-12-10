@@ -126,21 +126,13 @@ function renderGrammarPage() {
   };
   const open = e => e.card ? () => showGrammarCard(e.card) : () => { const fn = window[e.fn]; if (typeof fn === 'function') fn(); };
   // Sentence building moved to its own tab, 作文 (2026-10-23) - renderBuildPage.
-  // Study guides first, when their private file is loaded (ja/guides.js).
-  renderStudyGuideCards(view, head, card);
+  // Study guides moved to Course (10 Dec 2026, navigation stage 2).
   head('Grammar notes — newest first');
   all.filter(e => !e.top).sort((a, b) => (b.added || '').localeCompare(a.added || '') || a.order - b.order)
     .forEach(e => card(e.label, e.lvl, open(e)));
-  // TABLES (2026-11-05, Andrew): the pattern tables collected in one place -
-  // the same screens still open from their own word lists and the すうじ tab.
-  // Back from here returns to the Grammar page.
-  head('Tables');
-  [['Day / week / month / year — せん, こん, らい…', 2, showTimeUnitsReference],
-   ['Minute endings — ふん / ぷん, 1–10', 2, showMinuteReference],
-   ['Days of the month — ついたち, ふつか… はつか', 2, showDaysOfMonthReference],
-   ['Counters — people, objects, animals', 0, showItemCountersReference],
-   ['Counting time — minutes, hours, days, weeks, months, years', 0, showCountersReference],
-  ].forEach(([label, lvl, fn]) => card(label, lvl, () => { fn(); vocabRefBackTarget = 'grammar-notes-hub'; }));
+  // TABLES (2026-11-05) moved to すうじ (10 Dec 2026, navigation stage 2):
+  // the time-word tables to Times, the counters tables were already beside
+  // the counters quiz.
   // The two standalone notes pages, as before only with Untaught switched on.
   if (appSettings.showUntaught) {
     [['./sentence-structure-notes.html', 'Notes: Japanese sentence structure'], ['./japanese-vs-english-notes.html', 'Notes: Japanese vs English structure']].forEach(([href, label]) => {
@@ -193,6 +185,8 @@ function renderBuildPage() {
   card('Sentence challenge', null, () => showSentenceBuilder(true), 'An English sentence to build in Japanese, checked part by part');
   const partsHtml = sbPartsPanelHtml(false);
   if (partsHtml) view.insertAdjacentHTML('beforeend', partsHtml);
+  // Picture sentences moved here from Pictures (10 Dec 2026, navigation stage 2).
+  card(tx('page.picture-sentences'), null, () => nvGo(() => startPicSent('all')), tx('page.picture-sentences-desc'));
   card('Answer it', null, () => showSentenceBuilder('answer'), 'A question in Japanese, like the ones in class — build your answer');
   card('Reading challenge', null, () => showSentenceBuilder('reverse'), 'A Japanese sentence to read: pick the English for each part');
   card('Reading passage', null, showReadingPassage, 'A short diary of someone\'s day to read, then true or false — like the handouts');

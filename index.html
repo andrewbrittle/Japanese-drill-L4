@@ -190,6 +190,7 @@
   .nav-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; } /* tabs right-aligned under the ⚙ / sound buttons (2026-10-16) */
   .app-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .head-btns { display: flex; gap: 8px; }
+  .head-btns .head-pill { height: 30px; padding: 0 10px; font-size: 13px; display: inline-flex; align-items: center; }
 
   .settings-btn {
     flex-shrink: 0;
@@ -1371,6 +1372,9 @@
      the page, and Pictures looked stray under Random 20). */
   .nv-pills .level-pill { width: 100%; padding: 10px 4px; background: var(--surface); border-color: var(--border-hover); color: var(--text); font-size: 14px; }
   .nv-pills .level-pill.dimmed { opacity: 0.45; }
+  .nv-switches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nv-switch-label { font-size: 12px; color: var(--text-muted); margin-right: 2px; }
+  .nv-switches .level-pill { padding: 6px 12px; }
   .level-pill:disabled { opacity: 0.35; cursor: default; }
   /* Ties the Level 1/2/Untaught pill text to the same blue/orange/purple used
      for theme-tile borders (LEVEL_BORDER_COLORS in the script) - but only
@@ -1769,6 +1773,10 @@
   <div class="app-heading-row">
     <div class="app-heading"><span class="app-heading-tap" onclick="triggerSpontaneousProverbs()">日本語</span> <span data-t="page.app-heading-drill"></span></div>
     <div class="head-btns">
+      <!-- Course and Lists (10 Dec 2026, navigation stage 2): the course's own
+           structure, kept apart from the five practice tabs. -->
+      <button class="nav-pill head-pill" id="nav-course" onclick="showScreen('course')" lang="ja">コース</button>
+      <button class="nav-pill head-pill" id="nav-lists" onclick="showScreen('lists')" lang="ja">リスト</button>
       <!-- Global sound switch (2026-10-02) - off = the app makes no sound at
            all (see soundAllowed), so it never cuts into music. -->
       <button class="settings-btn" id="sound-btn" onclick="toggleSoundOn()" data-t-attr="title:page.sound-on,aria-label:page.sound-on"></button>
@@ -1867,7 +1875,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261210.003</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261210.004</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -2418,6 +2426,25 @@
         </div>
         <div class="time-tool-output" id="time-tool-output"></div>
       </div>
+      <!-- The time-word tables (10 Dec 2026, navigation stage 2): moved from
+           ぶんぽう's Tables so times stay together. -->
+      <div class="vocab-ref-card" onclick="showTimeUnitsReference(); vocabRefBackTarget = 'numbers';">
+        <span data-t="nv.tUnits"></span><span class="vocab-ref-arrow">→</span>
+      </div>
+      <div class="vocab-ref-card" onclick="showMinuteReference(); vocabRefBackTarget = 'numbers';">
+        <span data-t="nv.tMinutes"></span><span class="vocab-ref-arrow">→</span>
+      </div>
+      <div class="vocab-ref-card" onclick="showDaysOfMonthReference(); vocabRefBackTarget = 'numbers';">
+        <span data-t="nv.tDays"></span><span class="vocab-ref-arrow">→</span>
+      </div>
+      <!-- The counters tables too, while the Counters section is switched off
+           (COUNTERS_ENABLED in ja/numbers.js): otherwise nothing reaches them. -->
+      <div class="vocab-ref-card" onclick="showCountersReference(); vocabRefBackTarget = 'numbers';">
+        <span data-t="nv.tCountTime"></span><span class="vocab-ref-arrow">→</span>
+      </div>
+      <div class="vocab-ref-card" onclick="showItemCountersReference(); vocabRefBackTarget = 'numbers';">
+        <span data-t="nv.tCounters"></span><span class="vocab-ref-arrow">→</span>
+      </div>
     </div>
 
     <div id="numbers-section-counters">
@@ -2558,22 +2585,25 @@
         </div>
         <div class="cat-bar" id="random-picword-swatch"></div>
       </div>
-      <div class="group-card cat-tile" data-pic-key="picsent" onclick="nvGo(() => startPicturePill('picsent'))" style="cursor:pointer;">
-        <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name" data-t="page.picture-sentences"></div>
-          <div class="random-choice-desc" data-t="page.picture-sentences-desc"></div>
-        </div>
-        <div class="cat-bar" id="random-picsent-swatch"></div>
-      </div>
-      <div class="group-card cat-tile" data-pic-key="picopp" onclick="nvGo(() => startPicturePill('picopp'))" style="cursor:pointer;">
-        <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name" data-t="page.picture-opposites"></div>
-          <div class="random-choice-desc" data-t="page.picture-opposites-desc"></div>
-        </div>
-        <div class="cat-bar" id="random-picopp-swatch"></div>
-      </div>
+    </div>
     </div>
 
+  </div>
+  <!-- Course and Lists (10 Dec 2026, stage 2 - ja/nav.js): Course is the
+       course's structure (Latest words, the levels, study guides); Lists the
+       two lists outside it. A level or list opens on word-list, which borrows
+       the old word page's list (#match-vocab-view). -->
+  <div class="screen" id="screen-course">
+    <div class="settings-title" data-t="nv.course"></div>
+    <div id="nv-course-view" class="nv-view"></div>
+  </div>
+  <div class="screen" id="screen-lists">
+    <div class="settings-title" data-t="nv.lists"></div>
+    <div id="nv-lists-view" class="nv-view"></div>
+  </div>
+  <div class="screen" id="screen-word-list">
+    <div class="settings-title" id="nv-list-title"></div>
+    <div id="nv-list-host"></div>
   </div>
   <div class="screen" id="screen-grammar-home">
     <div class="settings-title" data-t="page.grammar"></div>
@@ -2926,41 +2956,41 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=261210.003"></script>
-<script src="ja/groups.js?v=261210.003"></script>
-<script src="ja/grammar.js?v=261210.003"></script>
-<script src="ja/kana-strokes.js?v=261210.003"></script>
+<script src="ja/vocab.js?v=261210.004"></script>
+<script src="ja/groups.js?v=261210.004"></script>
+<script src="ja/grammar.js?v=261210.004"></script>
+<script src="ja/kana-strokes.js?v=261210.004"></script>
 <script type="module">
-import ja from './lang/ja.js?v=261210.003';
+import ja from './lang/ja.js?v=261210.004';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=261210.003"></script>
-<script defer src="ja/text-en.js?v=261210.003"></script>
-<script defer src="core/text.js?v=261210.003"></script>
-<script defer src="ja/app.js?v=261210.003"></script>
-<script defer src="core/core.js?v=261210.003"></script>
-<script defer src="core/playthrough.js?v=261210.003"></script>
-<script defer src="core/progress.js?v=261210.003"></script>
-<script defer src="core/picker.js?v=261210.003"></script>
-<script defer src="core/questions.js?v=261210.003"></script>
-<script defer src="core/pictures.js?v=261210.003"></script>
-<script defer src="ja/numbers.js?v=261210.003"></script>
-<script defer src="ja/forms.js?v=261210.003"></script>
-<script defer src="ja/notes.js?v=261210.003"></script>
-<script defer src="ja/reading.js?v=261210.003"></script>
-<script defer src="ja/sentences.js?v=261210.003"></script>
-<script defer src="core/builder.js?v=261210.003"></script>
-<script defer src="ja/builder.js?v=261210.003"></script>
-<script defer src="ja/daily.js?v=261210.003"></script>
-<script defer src="ja/readit.js?v=261210.003"></script>
-<script defer src="ja/pictures.js?v=261210.003"></script>
-<script defer src="ja/guides.js?v=261210.003"></script>
-<script defer src="ja/kana.js?v=261210.003"></script>
-<script defer src="ja/kanji-500.js?v=261210.003"></script>
-<script defer src="ja/kanji-seen.js?v=261210.003"></script>
-<script defer src="ja/kanji.js?v=261210.003"></script>
-<script defer src="ja/legacy.js?v=261210.003"></script>
-<script defer src="ja/questions.js?v=261210.003"></script>
-<script defer src="ja/nav.js?v=261210.003"></script>
+<script defer src="ui/en.js?v=261210.004"></script>
+<script defer src="ja/text-en.js?v=261210.004"></script>
+<script defer src="core/text.js?v=261210.004"></script>
+<script defer src="ja/app.js?v=261210.004"></script>
+<script defer src="core/core.js?v=261210.004"></script>
+<script defer src="core/playthrough.js?v=261210.004"></script>
+<script defer src="core/progress.js?v=261210.004"></script>
+<script defer src="core/picker.js?v=261210.004"></script>
+<script defer src="core/questions.js?v=261210.004"></script>
+<script defer src="core/pictures.js?v=261210.004"></script>
+<script defer src="ja/numbers.js?v=261210.004"></script>
+<script defer src="ja/forms.js?v=261210.004"></script>
+<script defer src="ja/notes.js?v=261210.004"></script>
+<script defer src="ja/reading.js?v=261210.004"></script>
+<script defer src="ja/sentences.js?v=261210.004"></script>
+<script defer src="core/builder.js?v=261210.004"></script>
+<script defer src="ja/builder.js?v=261210.004"></script>
+<script defer src="ja/daily.js?v=261210.004"></script>
+<script defer src="ja/readit.js?v=261210.004"></script>
+<script defer src="ja/pictures.js?v=261210.004"></script>
+<script defer src="ja/guides.js?v=261210.004"></script>
+<script defer src="ja/kana.js?v=261210.004"></script>
+<script defer src="ja/kanji-500.js?v=261210.004"></script>
+<script defer src="ja/kanji-seen.js?v=261210.004"></script>
+<script defer src="ja/kanji.js?v=261210.004"></script>
+<script defer src="ja/legacy.js?v=261210.004"></script>
+<script defer src="ja/questions.js?v=261210.004"></script>
+<script defer src="ja/nav.js?v=261210.004"></script>
 </body>
 </html>

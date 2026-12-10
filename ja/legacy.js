@@ -377,7 +377,7 @@ function jaBeforeShowScreen(id) {
 function jaPillFor(id) {
   if (id === 'settings') return null;
   // Five tabs since 10 Dec 2026: kanji sits under かな漢字 (nav-kana).
-  const NAV_TAB = { 'kana-selection': 'nav-kana', 'kanji-index': 'nav-kana', 'numbers': 'nav-numbers', 'match-settings': 'nav-match', 'words-home': 'nav-match', 'build': 'nav-build', 'grammar': 'nav-grammar', 'grammar-home': 'nav-grammar' };
+  const NAV_TAB = { 'kana-selection': 'nav-kana', 'kanji-index': 'nav-kana', 'numbers': 'nav-numbers', 'match-settings': 'nav-match', 'words-home': 'nav-match', 'build': 'nav-build', 'grammar': 'nav-grammar', 'grammar-home': 'nav-grammar', 'course': 'nav-course', 'lists': 'nav-lists' };
   const navRoot = NAV_ROOTS.includes(id) ? id : (navStack[0] || NAV_HOME[id]);
   if (NAV_TAB[navRoot]) return NAV_TAB[navRoot];
   if (id === 'kana-selection' || id === 'hiragana-selection' || id === 'katakana-selection') return 'nav-kana';
@@ -405,6 +405,9 @@ function jaOnShowScreen(id) {
   // the last word-list page.
   const navMatch = document.getElementById('nav-match');
   if (navMatch) navMatch.onclick = showWordsHome;
+  // The old word page has nothing of its own left since stage 2 (10 Dec
+  // 2026): anything that still sends you there lands on ことば instead.
+  if (id === 'match-settings') showWordsHome();
 }
 
 // Back from a drill to the kana tables or kanji: clear what was selected,

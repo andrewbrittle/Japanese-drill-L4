@@ -10,8 +10,10 @@
 // - ぶんぽう's home (Notes, Practice) and Practice (the form, opposite and
 //   particle drills that used to be on the dice page).
 // - Small っ's score bar on the かな漢字 page.
-// The old word-list page stays reachable from ことば ("Levels and lists")
-// until Course and Lists arrive in stage 2.
+// Stage 2 (same day): Course and Lists, top right - Latest words, the levels
+// and the study guides; Tourist and Untaught. A level or list opens on
+// word-list, which borrows the old word page's category list. Nothing links
+// to the old word page any more.
 //
 // Drills started here come back here: most drills set where they return
 // to as the old word-list page, so nvStart / nvGo put it right afterwards.
@@ -49,6 +51,23 @@ function nvStart(fn) {
   nvGo(fn);
 }
 
+// The dice page's three switches, as pills (stage 2, 10 Dec 2026 - the dice
+// page went, and its switches are what the quick drills and the level
+// Random 20s use). Same functions, same settings, so they stay in step with
+// the switches on a group's word page.
+function nvSwitchRow(redraw) {
+  const row = nvEl('div', 'nv-switches');
+  row.appendChild(nvEl('span', 'nv-switch-label', tx('nv.askIt')));
+  [['nv.reverse', 'reversed', toggleVocabReversed], ['nv.type', 'type', toggleTypeAnswerMode], ['nv.listen', 'listen', toggleListenMode]].forEach(([label, mode, fn]) => {
+    const b = nvEl('button', 'level-pill' + (randomModes[mode] ? ' active' : ''), tx(label));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', randomModes[mode] ? 'true' : 'false');
+    b.onclick = () => { fn(); redraw(); };
+    row.appendChild(b);
+  });
+  return row;
+}
+
 function nvGroupItems(key) { return getThemePool('grp-' + key); }
 
 function showWordsHome() { showScreen('words-home'); }
@@ -72,6 +91,7 @@ function nvRenderWordsHome() {
   pill(tx('page.untested-20'), () => nvStart(startUntestedVocab), !getUntestedVocabItems().length);
   pill(tx('page.pictures'), () => showScreen('pictures'));
   view.appendChild(pills);
+  view.appendChild(nvSwitchRow(() => nvRenderWordsHome()));
 
   view.appendChild(nvEl('div', 'grammar-page-head', tx('nv.groups')));
   const grid = nvEl('div', 'nv-grid');
@@ -81,8 +101,6 @@ function nvRenderWordsHome() {
   });
   view.appendChild(grid);
 
-  view.appendChild(nvEl('div', 'grammar-page-head', tx('nv.forNow')));
-  view.appendChild(nvCard(tx('nv.oldWords'), tx('nv.oldWordsSub'), null, () => { showScreen('match-settings'); setMatchLevel('theme'); }));
 }
 
 function nvRenderSection() {
@@ -128,6 +146,74 @@ function nvRenderPractice() {
 
 function nvRefreshScriptExtras() {
   setupCatBar(document.getElementById('kana-sokuon-swatch'), getCategoryBandCounts(sokuonScoreItems()));
+}
+
+// --- Course and Lists (stage 2) ---
+let nvLevel = null;   // { level, title } for word-list
+function nvOpenLevel(level, title) { nvLevel = { level, title }; showScreen('word-list'); }
+
+function nvRenderWordList() {
+  if (!nvLevel) return;
+  document.getElementById('nv-list-title').textContent = nvLevel.title;
+  const list = document.getElementById('match-vocab-view');
+  const host = document.getElementById('nv-list-host');
+  if (list && host && list.parentNode !== host) host.appendChild(list);
+  // Random 20 from this level or list, as on the old dice page.
+  const key = { 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', l12: null, tourist: 'tourist', untaught: 'untaught' }[nvLevel.level];
+  let top = document.getElementById('nv-list-top');
+  if (!top) { top = nvEl('div', 'nv-view'); top.id = 'nv-list-top'; top.style.marginBottom = '0.8rem'; host.insertBefore(top, host.firstChild); }
+  top.innerHTML = '';
+  const starts = nvLevel.level === 'l12' ? [['L1', 'L1'], ['L2', 'L2']] : key ? [[key, null]] : [];
+  if (starts.length) {
+    const pills = nvEl('div', 'nv-pills');
+    starts.forEach(([k, lvl]) => {
+      const d = APP.randomDrills[k];
+      if (!d) return;
+      const b = nvEl('button', 'level-pill', lvl ? tx('nv.randomLevel', { level: lvl }) : tx('nv.random20'));
+      b.type = 'button';
+      b.onclick = () => nvStart(d.start);
+      pills.appendChild(b);
+    });
+    top.appendChild(pills);
+    top.appendChild(nvSwitchRow(() => nvRenderWordList()));
+  }
+  setMatchLevel(nvLevel.level);
+  renderNavBack();
+}
+
+function nvRenderCourse() {
+  const view = document.getElementById('nv-course-view');
+  if (!view) return;
+  view.innerHTML = '';
+  view.appendChild(nvEl('div', 'grammar-page-head', tx('nv.now')));
+  const grid = nvEl('div', 'nv-grid');
+  const latest = THEMES['theme-latest-words'];
+  if (latest) grid.appendChild(nvCard(latest.label, '', getThemePool('theme-latest-words'), () => showVocabTileSelection('theme-latest-words')));
+  grid.appendChild(nvCard(tx('nv.thisLevel'), '', null, () => nvOpenLevel(4, 'L4')));
+  view.appendChild(grid);
+  view.appendChild(nvEl('div', 'grammar-page-head', tx('nv.earlier')));
+  const pills = nvEl('div', 'nv-pills');
+  [[3, 'L3'], ['l12', 'L1 / L2']].forEach(([level, label]) => {
+    const b = nvEl('button', 'level-pill', label);
+    b.type = 'button';
+    b.onclick = () => nvOpenLevel(level, label);
+    pills.appendChild(b);
+  });
+  view.appendChild(pills);
+  if (typeof STUDY_GUIDES !== 'undefined' && STUDY_GUIDES && STUDY_GUIDES.guides.length) {
+    view.appendChild(nvEl('div', 'grammar-page-head', tx('nv.guides')));
+    STUDY_GUIDES.guides.slice().reverse().forEach(g => view.appendChild(nvCard(g.title, g.sub || '', null, () => showStudyGuide(g.id))));
+  }
+}
+
+function nvRenderLists() {
+  const view = document.getElementById('nv-lists-view');
+  if (!view) return;
+  view.innerHTML = '';
+  const grid = nvEl('div', 'nv-grid');
+  grid.appendChild(nvCard(tx('page.tourist-words'), '', null, () => nvOpenLevel('tourist', tx('page.tourist-words'))));
+  grid.appendChild(nvCard(tx('page.untaught-words'), '', null, () => nvOpenLevel('untaught', tx('page.untaught-words'))));
+  view.appendChild(grid);
 }
 
 // The page opens on ことば's home.

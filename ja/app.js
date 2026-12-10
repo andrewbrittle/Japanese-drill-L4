@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-10b-L4',
+  latestChangelog: '2026-12-10c-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -43,6 +43,10 @@ window.APP = {
     'words-section': { home: 'words-home', onShow: () => nvRenderSection() },
     pictures: { home: 'words-home', onShow: () => { refreshRandomView(); refreshPicPillScope(); } },
     'grammar-home': { root: true, onShow: () => nvRenderGrammarHome() },
+    // Course and Lists (10 Dec 2026, stage 2): top-right, apart from the tabs.
+    course: { root: true, onShow: () => nvRenderCourse() },
+    lists: { root: true, onShow: () => nvRenderLists() },
+    'word-list': { home: 'course', onShow: () => nvRenderWordList() },
     'grammar-practice': { home: 'grammar-home', onShow: () => nvRenderPractice() },
     'kana-selection': { root: true, onShow: () => { refreshKanaSelectionSwatches(); nvRefreshScriptExtras(); } },
     'kanji-index': { home: 'kana-selection', onShow: () => refreshKanjiIndexSwatches() },
@@ -57,7 +61,7 @@ window.APP = {
     'desk-sheets': { home: 'build' },
     'read-sentence': { home: 'build' },
     'read-it': { home: 'build' },
-    'study-guide': { home: 'grammar' },
+    'study-guide': { home: 'course' },
     progress: { home: 'settings', onShow: () => renderProgress() },
     // Settings' own pages (30 Nov 2026).
     'settings-files': { home: 'settings' },
