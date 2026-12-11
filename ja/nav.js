@@ -70,6 +70,25 @@ function nvSwitchRow(redraw) {
 
 function nvGroupItems(key) { return getThemePool('grp-' + key); }
 
+// Search (stage 1): the core's search reads the old word page's box and
+// shows its messages there, so copy the words across, search, and bring any
+// message (too short, nothing found) back to this page's own line.
+function nvSearch() {
+  const input = document.getElementById('nv-search-input');
+  const msg = document.getElementById('nv-search-message');
+  document.getElementById('vocab-search-input').value = input.value;
+  const oldMsg = document.getElementById('vocab-search-message');
+  oldMsg.style.display = 'none';
+  submitVocabSearch();
+  if (oldMsg.style.display === 'block') {
+    msg.textContent = oldMsg.textContent;
+    msg.style.display = 'block';
+  } else {
+    msg.style.display = 'none';
+    input.blur();
+  }
+}
+
 function showWordsHome() { showScreen('words-home'); }
 function showGrammarHome() { showScreen('grammar-home'); }
 function nvOpenSection(title) { nvSection = title; showScreen('words-section'); }
