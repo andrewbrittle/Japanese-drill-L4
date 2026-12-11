@@ -668,6 +668,22 @@ const WORD_PICTURES = {
   "はブラシ": "objects/toothbrush",
   "はれ": "nature/sun",
   "かぜ|wind": "nature/wind",
+  // Shared batch 3 (11 Dec 2026) - all Tourist / untaught words for now.
+  "じゃがいも": "food/potatoes",
+  "デザート": "food/dessert",
+  "メニュー": "items/menu",
+  "レシート": "items/receipt",
+  "ねだん": "items/price-tag",
+  "とうじょうけん": "items/boarding-pass",
+  "きゅうきゅうしゃ": "transport/ambulance",
+  "しんごう": "objects/traffic-lights",
+  "のど": "body/throat",
+  "せき": "life/cough",
+  "ねつ": "life/fever",
+  "あたまが いたいです": "life/headache",
+  "おつり": "items/change",
+  "レジ": "places/checkout",
+  "かぜ|a cold (illness)": "life/a-cold",
 };
 
 // Finding a word's picture, the words of each kind, See it say it, Hear it
