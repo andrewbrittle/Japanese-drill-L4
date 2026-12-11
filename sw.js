@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261211-004';
+const CACHE_VERSION = 'jpl4-v261211-006';
 
 const PRECACHE_URLS = [
   './',
@@ -24,6 +24,7 @@ const PRECACHE_URLS = [
   './manifest.json',
   './core/builder.js',
   './core/core.js',
+  './core/layout.js',
   './core/picker.js',
   './core/pictures.js',
   './core/playthrough.js',
