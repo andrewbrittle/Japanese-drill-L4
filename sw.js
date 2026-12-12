@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261212-007';
+const CACHE_VERSION = 'jpl4-v261212-009';
 
 const PRECACHE_URLS = [
   './',
@@ -196,6 +196,30 @@ const PRECACHE_URLS = [
   './images/events/sumo.webp',
   './images/events/valentine.webp',
   './images/events/wedding-gift.webp',
+  './images/family/my-daughter.webp',
+  './images/family/my-father.webp',
+  './images/family/my-grandfather.webp',
+  './images/family/my-grandmother.webp',
+  './images/family/my-husband.webp',
+  './images/family/my-mother.webp',
+  './images/family/my-older-brother.webp',
+  './images/family/my-older-sister.webp',
+  './images/family/my-son.webp',
+  './images/family/my-wife.webp',
+  './images/family/my-younger-brother.webp',
+  './images/family/my-younger-sister.webp',
+  './images/family/their-daughter.webp',
+  './images/family/their-father.webp',
+  './images/family/their-grandfather.webp',
+  './images/family/their-grandmother.webp',
+  './images/family/their-husband.webp',
+  './images/family/their-mother.webp',
+  './images/family/their-older-brother.webp',
+  './images/family/their-older-sister.webp',
+  './images/family/their-son.webp',
+  './images/family/their-wife.webp',
+  './images/family/their-younger-brother.webp',
+  './images/family/their-younger-sister.webp',
   './images/films/action.webp',
   './images/films/anime.webp',
   './images/films/fantasy.webp',

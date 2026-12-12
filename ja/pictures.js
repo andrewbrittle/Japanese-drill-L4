@@ -684,6 +684,35 @@ const WORD_PICTURES = {
   "おつり": "items/change",
   "レジ": "places/checkout",
   "かぜ|a cold (illness)": "life/a-cold",
+  // The family tree, drawn in code (12 Dec 2026, tools/pictures/family.py):
+  // my own family (ちち, はは) has me in gold on the tree;
+  // someone else's (おとうさん, おかあさん) has me in gold beside it.
+  "ちち": "family/my-father",
+  "はは": "family/my-mother",
+  "あに": "family/my-older-brother",
+  "あね": "family/my-older-sister",
+  "おとうと": "family/my-younger-brother",
+  "いもうと": "family/my-younger-sister",
+  "そふ": "family/my-grandfather",
+  "そぼ": "family/my-grandmother",
+  "しゅじん": "family/my-husband",
+  "おっと": "family/my-husband",
+  "かない": "family/my-wife",
+  "つま": "family/my-wife",
+  "むすこ": "family/my-son",
+  "むすめ": "family/my-daughter",
+  "おとうさん": "family/their-father",
+  "おかあさん": "family/their-mother",
+  "おにいさん": "family/their-older-brother",
+  "おねえさん": "family/their-older-sister",
+  "おとうとさん": "family/their-younger-brother",
+  "いもうとさん": "family/their-younger-sister",
+  "おじいさん": "family/their-grandfather",
+  "おばあさん": "family/their-grandmother",
+  "ごしゅじん": "family/their-husband",
+  "おくさん": "family/their-wife",
+  "むすこさん": "family/their-son",
+  "むすめさん": "family/their-daughter",
 };
 
 // Finding a word's picture, the words of each kind, See it say it, Hear it
