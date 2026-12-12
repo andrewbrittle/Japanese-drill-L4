@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-11f-L4',
+  latestChangelog: '2026-12-12d-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -108,6 +108,21 @@ window.APP = {
   // The Pictures pill (5 Dec 2026): the picture drills in a view of their
   // own; its score bars are the dice page's (refreshRandomView fills them),
   // for the kind picked in its row (8 Dec: All, Verbs, Adjectives, Things).
+  // The navigation (core/nav.js, 12 Dec 2026): what goes where.
+  nav: {
+    sections: () => window.JP_NAV_SECTIONS,
+    grammarHome: [
+      { label: () => tx('nv.notes'), sub: () => tx('nv.notesSub'), open: () => showGrammarPage() },
+      { label: () => tx('nv.practice'), sub: () => tx('nv.practiceSub'), open: () => showScreen('grammar-practice') },
+    ],
+    practice: [['verbforms', 'page.verb-forms'], ['adjforms', 'page.adjective-forms'], ['adjopps', 'page.adjective-opposites'], ['picopp', 'page.picture-opposites'], ['particles', 'page.particles']],
+    lists: () => [
+      { label: tx('page.tourist-words'), open: () => nvOpenLevel('tourist', tx('page.tourist-words')) },
+      { label: tx('page.untaught-words'), open: () => nvOpenLevel('untaught', tx('page.untaught-words')) },
+    ],
+    levelRandom: l => l === 'l12' ? [['L1', 'L1'], ['L2', 'L2']] : ({ 1: [['L1', null]], 2: [['L2', null]], 3: [['L3', null]], 4: [['L4', null]], tourist: [['tourist', null]], untaught: [['untaught', null]] }[l] || []),
+    course: view => jaRenderCourse(view),
+  },
   // Pictures has its own page since 10 Dec 2026 (screens: pictures, above),
   // so no view on the old word-list page any more.
   matchViews: {},

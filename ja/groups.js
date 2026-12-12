@@ -102,6 +102,7 @@ window.JP_NAV_SECTIONS = [
       "やきとり|yakitori (grilled chicken skewers)", "サラダ|salad", "フライドポテト|french fries",
     ] },
     { key: "ingred", label: "Ingredients", words: [
+      "かい|shellfish",
       "にく|meat", "しょうゆ|soy sauce", "とうふ|tofu", "たまご|egg", "やさい|vegetables", "さかな|fish",
       "みそ|miso", "とんこつ|tonkotsu (pork-bone broth)", "しお|salt", "こしょう|pepper", "こおり|ice", "ぎゅうにく|beef",
       "とりにく|chicken (meat)", "ぶたにく|pork", "えび|shrimp / prawn", "いか|squid", "たこ|octopus", "なっとう|natto (fermented soybeans)",
@@ -145,8 +146,8 @@ window.JP_NAV_SECTIONS = [
       "パソコン|computer / laptop", "タブレット|tablet", "ロボット|robot", "コンセント|socket", "カメラ|camera", "スマホ|smartphone",
     ] },
     { key: "house", label: "Around the house", words: [
-      "いす|chair", "つくえ|desk", "エレベーター|elevator / lift", "エスカレーター|escalator", "かい|floor / storey", "うち|home / house",
-      "へや|room", "かいだん|stairs", "トイレ|toilet", "ごみばこ|rubbish bin", "じどうはんばいき|vending machine", "かい|shellfish",
+      "いす|chair", "つくえ|desk", "かい|floor / storey", "うち|home / house",
+      "へや|room", "かいだん|stairs", "トイレ|toilet", "ごみばこ|rubbish bin", 
       "いえ|house / home", "れいぞうこ|fridge", "せんぷうき|electric fan", "おふろ|bath", "いま|living room", "だいどころ|kitchen",
       "にわ|garden", "ふろば|bathroom (with the bath)", "しんしつ|bedroom", "せっけん|soap", "はちうえ|potted plant", "マンション|block of flats / a flat",
       "たてもの|building", "ビル|building (office block)", "りょう|dormitory, company housing", "まど|window", "エアコン|air conditioner", "ベッド|bed",
@@ -164,6 +165,7 @@ window.JP_NAV_SECTIONS = [
   ] },
   { title: "Places", groups: [
     { key: "shops", label: "Shops and services", words: [
+      "じどうはんばいき|vending machine",
       "うりば|sales counter / department", "ぎんこう|bank", "ほんや|bookshop", "カメラや|camera shop", "コンビニ|convenience store", "デパート|department store",
       "びょういん|hospital", "ゆうびんきょく|post office", "スーパー|supermarket", "マーケット|market", "キオスク|kiosk (station shop)", "ガソリンスタンド|petrol station",
       "コインランドリー|coin laundry / laundromat",
@@ -179,6 +181,8 @@ window.JP_NAV_SECTIONS = [
       "かいしゃ|company / office", "としょかん|library", "がっこう|school", "だいがく|university", "ロビー|lobby",
     ] },
     { key: "transport", label: "Getting around", words: [
+      "エスカレーター|escalator",
+      "エレベーター|elevator / lift",
       "ひこうき|airplane", "じてんしゃ|bicycle", "ふね|boat / ship", "バス|bus", "くるま|car", "ヘリコプター|helicopter",
       "バイク|motorbike (casual)", "オートバイ|motorbike (formal)", "あるいて|on foot", "ちかてつ|subway", "タクシー|taxi", "でんしゃ|train",
       "トラック|truck", "バスてい|bus stop", "えき|station", "しんかんせん|bullet train", "かいさつ|ticket gates", "きっぷうりば|ticket office / ticket machines",
