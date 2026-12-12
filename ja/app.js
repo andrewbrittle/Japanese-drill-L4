@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-12d-L4',
+  latestChangelog: '2026-12-12e-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -108,6 +108,9 @@ window.APP = {
   // The Pictures pill (5 Dec 2026): the picture drills in a view of their
   // own; its score bars are the dice page's (refreshRandomView fills them),
   // for the kind picked in its row (8 Dec: All, Verbs, Adjectives, Things).
+  // The picture drills' badge (12 Dec 2026): keep the word's own な- or
+  // い-adjective label rather than plain "adjective".
+  picKindLabel: (q, own) => q.picKind === 'adj' && /adjective/.test(own) ? own : null,
   // The navigation (core/nav.js, 12 Dec 2026): what goes where.
   nav: {
     sections: () => window.JP_NAV_SECTIONS,
