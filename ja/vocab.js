@@ -85,6 +85,7 @@ window.JP_DRILL_VOCAB = {
       {jp:'スイス', romaji:'suisu', en:'Switzerland', tags:['L1','countries','taught'], altForm:'すいす', altAfterAnswer:true, dateAdded:'2026-08-01'},
       {jp:'タイ', romaji:'tai', en:'Thailand', tags:['L1','countries','taught'], altForm:'たい', altAfterAnswer:true, dateAdded:'2026-08-01'},
       {jp:'イギリス', romaji:'igirisu', en:'UK / England', tags:['L1','countries','taught','genki','genki-1-1','genki-1-2'], altForm:'いぎりす', altAfterAnswer:true, dateAdded:'2026-08-01'},
+      {jp:'ウェールズ', romaji:'weeruzu', en:'Wales', tags:['countries','untaught','curated'], altForm:'うぇーるず', altAfterAnswer:true, source: {location: 'Curated - added for the Welsh flag (Andrew, 13 Dec 2026)'}, dateAdded:'2026-12-13'},
       {jp:'アメリカ', romaji:'amerika', en:'USA', tags:['L1','countries','taught','genki','genki-1-1'], altForm:'あめりか', altAfterAnswer:true, dateAdded:'2026-08-01'},
       {jp:'ベトナム', romaji:'betonamu', en:'Vietnam', tags:['L1','countries','taught'], altForm:'べとなむ', altAfterAnswer:true, dateAdded:'2026-08-01'},
     ],

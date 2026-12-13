@@ -192,7 +192,7 @@ window.JP_NAV_SECTIONS = [
       "オーストラリア|Australia", "ブラジル|Brazil", "カナダ|Canada", "ちゅうごく|China", "エジプト|Egypt", "フランス|France",
       "ドイツ|Germany", "インド|India", "インドネシア|Indonesia", "イラン|Iran", "イタリア|Italy", "にほん|Japan",
       "かんこく|Korea", "マレーシア|Malaysia", "メキシコ|Mexico", "フィリピン|Philippines", "ポーランド|Poland", "ロシア|Russia",
-      "サウジアラビア|Saudi Arabia", "シンガポール|Singapore", "スペイン|Spain", "スイス|Switzerland", "タイ|Thailand", "イギリス|UK / England",
+      "サウジアラビア|Saudi Arabia", "シンガポール|Singapore", "スペイン|Spain", "スイス|Switzerland", "タイ|Thailand", "イギリス|UK / England", "ウェールズ|Wales",
       "アメリカ|USA", "ベトナム|Vietnam", "くに|country / nation", "にほんご|Japanese language", "えいご|English (language)", "ドイツご|German (language)",
       "ちゅうごくご|Chinese (language)", "かんこくご|Korean (language)", "イタリアご|Italian (language)", "フランスご|French (language)", "アラビアご|Arabic (language)", "スペインご|Spanish (language)",
     ] },

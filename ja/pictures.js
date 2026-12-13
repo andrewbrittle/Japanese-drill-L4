@@ -741,6 +741,7 @@ const WORD_PICTURES = {
   "イギリス": "flags/uk",
   "アメリカ": "flags/usa",
   "ベトナム": "flags/vietnam",
+  "ウェールズ": "flags/wales",
   "かど": "directions/corner",
   "こうさてん": "directions/crossroads",
   "ひだり": "directions/on-the-left",
