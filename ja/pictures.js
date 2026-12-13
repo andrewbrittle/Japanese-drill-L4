@@ -766,6 +766,24 @@ const WORD_PICTURES = {
   "つきあたり": "directions/end-of-the-road",
   "まがって": "directions/turn-right",
   "わたって": "verbs/cross",
+  // World cities, each by its landmark (13 Dec 2026, prompts/cities.txt).
+  "バンコク": "cities/bangkok",
+  "ほっかいどう": "cities/hokkaido",
+  "ホノルル": "cities/honolulu",
+  "きょうと": "cities/kyoto",
+  "ロサンゼルス": "cities/los-angeles",
+  "メキシコシティー": "cities/mexico-city",
+  "モスクワ": "cities/moscow",
+  "なごや": "cities/nagoya",
+  "ニューヨーク": "cities/new-york",
+  "おおさか": "cities/osaka",
+  "パリ": "cities/paris",
+  "サンパウロ": "cities/sao-paulo",
+  "ソウル": "cities/seoul",
+  "シドニー": "cities/sydney",
+  "とうきょう": "cities/tokyo",
+  "トロント": "cities/toronto",
+  "よこはま": "cities/yokohama",
 };
 
 // Finding a word's picture, the words of each kind, See it say it, Hear it

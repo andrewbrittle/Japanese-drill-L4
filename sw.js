@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261213-006';
+const CACHE_VERSION = 'jpl4-v261213-007';
 
 const PRECACHE_URLS = [
   './',
@@ -171,6 +171,23 @@ const PRECACHE_URLS = [
   './images/body/throat.webp',
   './images/body/tooth.webp',
   './images/body/tummy.webp',
+  './images/cities/bangkok.webp',
+  './images/cities/hokkaido.webp',
+  './images/cities/honolulu.webp',
+  './images/cities/kyoto.webp',
+  './images/cities/los-angeles.webp',
+  './images/cities/mexico-city.webp',
+  './images/cities/moscow.webp',
+  './images/cities/nagoya.webp',
+  './images/cities/new-york.webp',
+  './images/cities/osaka.webp',
+  './images/cities/paris.webp',
+  './images/cities/sao-paulo.webp',
+  './images/cities/seoul.webp',
+  './images/cities/sydney.webp',
+  './images/cities/tokyo.webp',
+  './images/cities/toronto.webp',
+  './images/cities/yokohama.webp',
   './images/directions/behind.webp',
   './images/directions/beside.webp',
   './images/directions/between.webp',
