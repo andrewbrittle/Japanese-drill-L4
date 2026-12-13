@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-13c-L4',
+  latestChangelog: '2026-12-13e-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -97,7 +97,10 @@ window.APP = {
   pictures: {
     map: () => WORD_PICTURES,
     kind: i => { const t = i.tags || []; return t.some(x => /^verbs-l\d$/.test(x)) ? 'verb' : t.includes('adjectives') ? 'adj' : 'thing'; },
-    taught: i => { const t = i.tags || []; return t.includes('taught') || t.includes('extra'); },
+    // Taught words, plus the directions and flags whatever their tag (13 Dec
+    // 2026, Andrew: words picked up anywhere are fair game by now; the
+    // position words sit with what class is doing).
+    taught: i => { const t = i.tags || []; return t.includes('taught') || t.includes('extra') || /^(directions|flags)\//.test(wordPictureName(i.jp, i.en) || ''); },
     groupKey: scope => scope === 'verbs' ? 'theme-verbs' : scope === 'adjectives' ? 'theme-adjectives' : 'pictures',
     wordHtml: w => markSmallKana(w),
     wordSize: w => optKanaSize(w),
