@@ -23,7 +23,7 @@ window.JP_NAV_SECTIONS = [
       "ざんねんですが|it's a shame, but... (turning something down)", "こんど|next time", "どうぞ|please / go ahead",
     ] },
     { key: "ask", label: "Question words", words: [
-      "いくら|how much", "なん|what", "いつ|when", "どこ|where", "だれ|who", "なん|what (before です/だ, or counters like 何時)",
+      "いくら|how much", "いつ|when", "どこ|where", "だれ|who", "なん|what (before です/だ, or counters like 何時)",
       "なに|what (elsewhere — before を/が, standalone)", "どうして|why", "どう|how", "どれ|which one (of three or more)", "どんな|what kind of", "なにも|nothing (+ negative verb)",
       "だれにも|to nobody (+ negative verb)",
     ] },

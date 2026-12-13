@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-13g-L4',
+  latestChangelog: '2026-12-13h-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -111,6 +111,17 @@ window.APP = {
   // The Pictures pill (5 Dec 2026): the picture drills in a view of their
   // own; its score bars are the dice page's (refreshRandomView fills them),
   // for the kind picked in its row (8 Dec: All, Verbs, Adjectives, Things).
+  // Words that were in twice under one kana with two meanings, now one word
+  // (13 Dec 2026, Andrew's なん / なに search): each old key's score folds
+  // into the word's single key on load (core.js mergeScoreKeys).
+  scoreMerges: [
+    ['なん|what', 'なん|what (before です/だ, or counters like 何時)'],
+    ['なに|what', 'なに|what (elsewhere — before を/が, standalone)'],
+    ['テレビ|TV', 'テレビ|television'],
+    ['しずか|quiet (AC fan mode)', 'しずか|quiet'],
+    ['かんたん|easy / simple', 'かんたん|simple, easy'],
+    ['まっすぐ|straight / straightforward', 'まっすぐ|straight on, straight ahead'],
+  ],
   // The picture drills' badge (12 Dec 2026): keep the word's own な- or
   // い-adjective label rather than plain "adjective".
   picKindLabel: (q, own) => q.picKind === 'adj' && /adjective/.test(own) ? own : null,
