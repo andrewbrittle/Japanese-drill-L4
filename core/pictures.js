@@ -179,10 +179,23 @@ function startPicPick(scope, back) {
   lastSettingsScreen = back || 'match-settings';
   startDrill(buildPicPickDeck(scope), () => buildPicPickDeck(scope));
 }
+// READ IT, PICK THE PICTURE (14 Dec 2026, Andrew) - Hear it, pick the
+// picture with the word written instead of said, whatever the sound setting:
+// reading the kana, no romaji and no English. The word is said once answered.
+// Same questions and scores as Hear it ('picpick', q.read).
+function buildPicReadDeck(scope) {
+  return buildPicPickDeck(scope).map(q => Object.assign(q, { read: true }));
+}
+function startPicRead(scope, back) {
+  if (pictureCardItems(scope).length < 4) return;
+  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
+  lastSettingsScreen = back || 'match-settings';
+  startDrill(buildPicReadDeck(scope), () => buildPicReadDeck(scope));
+}
 const picWordHtml = w => PIC().wordHtml ? PIC().wordHtml(w) : escapeHtmlText(w);
 function renderPicPickQuestion(q, ui) {
   const { charDisplay, container } = ui;
-  const sound = soundAllowed();
+  const sound = soundAllowed() && !q.read;
   const say = () => speakTarget(q.speakAs || q.char);
   if (sound) {
     charDisplay.innerHTML = `<button type="button" class="listen-play pic-listen" aria-label="Play again">${LISTEN_ICON}</button>`;
@@ -290,5 +303,6 @@ function startPicturePill(key) {
   if (key === 'pics') startPictureCards(s);
   else if (key === 'picpick') startPicPick(s);
   else if (key === 'picword') startPicWord(s);
+  else if (key === 'picread') startPicRead(s);
   else if ((PIC().pillStart || {})[key]) PIC().pillStart[key](s);
 }

@@ -472,6 +472,8 @@ window.UI_TEXT = {
   "pics.prompt": "Say it in {target}",
   "page.hear-it-pick": "Hear it, pick the picture",
   "page.hear-it-pick-desc": "20 words said out loud — tap the picture that matches. No English",
+  "page.read-it-pick": "Read it, pick the picture",
+  "page.read-it-pick-desc": "20 words written in kana — tap the picture that matches. No romaji, no English",
   "pics.hearPrompt": "Which picture is it?",
   "pics.readPrompt": "Which picture is this word?",
   "page.see-it-pick": "See it, pick the word",
