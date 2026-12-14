@@ -35,7 +35,7 @@ window.JP_NAV_SECTIONS = [
       "とても|very", "だいたい|mostly, roughly", "とくに|especially, in particular", "たぶん|maybe / probably", "すこし|a little", "たくさん|a lot",
     ] },
     { key: "often", label: "How often", words: [
-      "ときどき|sometimes", "いつも|always", "よく|often / well (よく わかります)", "あまり|not very / not much / not often (+ negative)", "ぜんぜん|never / not at all (+ negative verb)",
+      "ときどき|sometimes", "いつも|always", "よく|often / well (よく わかります)", "あまり|not very / not much / not often (+ negative)", "ぜんぜん|never / not at all (+ negative verb)", "まいばん|every evening",
     ] },
     { key: "join", label: "Joining sentences", words: [
       "それから|and then / after that", "そして|and / and also", "〜が|but (〜ですが、〜です)", "〜から|so, because (after です / ます)",
@@ -52,7 +52,7 @@ window.JP_NAV_SECTIONS = [
       "あさって|the day after tomorrow", "せんしゅう|last week", "こんしゅう|this week", "らいしゅう|next week", "しゅうまつ|weekend", "せんげつ|last month",
       "こんげつ|this month", "らいげつ|next month", "きょねん|last year", "ことし|this year", "らいねん|next year", "まいあさ|every morning",
       "やすみのひ|day off", "まいしゅう|every week", "まいつき|every month", "まいとし|every year", "しゅう|week", "つき|month (also: the moon)",
-      "とし|year", "ひ|day",
+      "とし|year", "ひ|day", "こんしゅうまつ|this weekend",
     ] },
     { key: "wkmo", label: "Days of the week and months", words: [
       "げつようび|Monday", "かようび|Tuesday", "すいようび|Wednesday", "もくようび|Thursday", "きんようび|Friday", "どようび|Saturday",
@@ -99,7 +99,7 @@ window.JP_NAV_SECTIONS = [
       "オムレツ|omelette", "スープ|soup", "たまごサンド|egg sandwich", "ツナサンド|tuna sandwich", "ハムサンド|ham sandwich", "スパゲッティ|spaghetti",
       "ハンバーガー|hamburger", "コロッケ|croquette", "バイキング|all-you-can-eat buffet", "モーニングサービス|breakfast set (at a café)", "たべもの|food", "ラーメン|ramen",
       "そば|soba noodles", "すし|sushi", "てんぷら|tempura", "うどん|udon noodles", "ぎょうざ|gyoza / dumplings", "おにぎり|onigiri / rice ball",
-      "やきとり|yakitori (grilled chicken skewers)", "サラダ|salad", "フライドポテト|french fries",
+      "やきとり|yakitori (grilled chicken skewers)", "サラダ|salad", "フライドポテト|french fries", "のりまき|rolled sushi",
     ] },
     { key: "ingred", label: "Ingredients", words: [
       "かい|shellfish",
@@ -138,7 +138,7 @@ window.JP_NAV_SECTIONS = [
       "ゴム|rubber", "ふで|calligraphy brush", "シャーペン|mechanical pencil", "かみ|paper", "メモ|note / memo", "でんごん|message (left for someone)",
       "パンチ|hole punch", "セロテープ|sticky tape", "けしゴム|eraser", "カンニング|cheating (in an exam)", "ホッチキス|stapler", "アンケート|survey / questionnaire",
       "テスト|test", "しけん|exam", "クラス|class", "はがき|postcard", "じ|handwriting, written characters", "カタカナ|katakana",
-      "かんじ|kanji (Chinese characters)", "はさみ|scissors",
+      "かんじ|kanji (Chinese characters)", "はさみ|scissors", "ローマじ|romaji (Japanese in the Roman alphabet)", "〜かた|how to... (after a verb: よみかた)", "よみかた|how to read; the reading (of a word)", "かきかた|how to write", "つかいかた|how to use", "つくりかた|how to make", "おりかた|how to fold",
     ] },
     { key: "tech", label: "Tech and gadgets", words: [
       "コンピューター|computer", "けいたい|mobile phone", "ラジオ|radio", "テレビ|television", "Eメール|email", "しゃしん|photograph / photography",
@@ -151,7 +151,7 @@ window.JP_NAV_SECTIONS = [
       "いえ|house / home", "れいぞうこ|fridge", "せんぷうき|electric fan", "おふろ|bath", "いま|living room", "だいどころ|kitchen",
       "にわ|garden", "ふろば|bathroom (with the bath)", "しんしつ|bedroom", "せっけん|soap", "はちうえ|potted plant", "マンション|block of flats / a flat",
       "たてもの|building", "ビル|building (office block)", "りょう|dormitory, company housing", "まど|window", "エアコン|air conditioner", "ベッド|bed",
-      "タオル|towel", "レンジ|microwave (reheat mode)",
+      "タオル|towel", "レンジ|microwave (reheat mode)", "こたつ|kotatsu (a low table with a heater under it)", "たたみ|tatami (straw mat)",
     ] },
     { key: "gifts", label: "Gifts and souvenirs", words: [
       "プレゼント|present / gift", "キーホルダー|keyring", "ぬいぐるみ|soft toy", "スマホケース|phone case", "ポーチ|pouch / small bag", "え|picture / painting",
@@ -168,7 +168,7 @@ window.JP_NAV_SECTIONS = [
       "じどうはんばいき|vending machine",
       "うりば|sales counter / department", "ぎんこう|bank", "ほんや|bookshop", "カメラや|camera shop", "コンビニ|convenience store", "デパート|department store",
       "びょういん|hospital", "ゆうびんきょく|post office", "スーパー|supermarket", "マーケット|market", "キオスク|kiosk (station shop)", "ガソリンスタンド|petrol station",
-      "コインランドリー|coin laundry / laundromat",
+      "コインランドリー|coin laundry / laundromat", "よやく|reservation", "げんきん|cash",
     ] },
     { key: "out", label: "Going out", words: [
       "ゆうえんち|amusement park", "びじゅつかん|art museum", "バレエ|ballet", "きっさてん|café", "えいがかん|cinema", "ジム|gym",
@@ -194,7 +194,7 @@ window.JP_NAV_SECTIONS = [
       "かんこく|Korea", "マレーシア|Malaysia", "メキシコ|Mexico", "フィリピン|Philippines", "ポーランド|Poland", "ロシア|Russia",
       "サウジアラビア|Saudi Arabia", "シンガポール|Singapore", "スペイン|Spain", "スイス|Switzerland", "タイ|Thailand", "イギリス|UK / England", "ウェールズ|Wales",
       "アメリカ|USA", "ベトナム|Vietnam", "くに|country / nation", "にほんご|Japanese language", "えいご|English (language)", "ドイツご|German (language)",
-      "ちゅうごくご|Chinese (language)", "かんこくご|Korean (language)", "イタリアご|Italian (language)", "フランスご|French (language)", "アラビアご|Arabic (language)", "スペインご|Spanish (language)",
+      "ちゅうごくご|Chinese (language)", "かんこくご|Korean (language)", "イタリアご|Italian (language)", "フランスご|French (language)", "アラビアご|Arabic (language)", "スペインご|Spanish (language)", "タイご|Thai (language)",
     ] },
     { key: "uk", label: "UK places", words: [
       "アバディーン|Aberdeen", "バース|Bath", "ベルファスト|Belfast", "バーミンガム|Birmingham", "ブライトン|Brighton", "ブリストル|Bristol",
@@ -207,7 +207,7 @@ window.JP_NAV_SECTIONS = [
       "バンコク|Bangkok", "ほっかいどう|Hokkaido", "ホノルル|Honolulu", "きょうと|Kyoto", "ロサンゼルス|Los Angeles", "メキシコシティー|Mexico City",
       "モスクワ|Moscow", "なごや|Nagoya", "ニューヨーク|New York", "おおさか|Osaka", "パリ|Paris", "サンパウロ|Sao Paulo",
       "ソウル|Seoul", "シドニー|Sydney", "とうきょう|Tokyo", "トロント|Toronto", "よこはま|Yokohama", "ぎんざ|Ginza (Tokyo)",
-      "しぶや|Shibuya (Tokyo)", "あきはばら|Akihabara (Tokyo)", "なら|Nara (city)",
+      "しぶや|Shibuya (Tokyo)", "あきはばら|Akihabara (Tokyo)", "なら|Nara (city)", "こうべ|Kobe (city)", "ながの|Nagano (city)",
     ] },
   ] },
   { title: "Doing", groups: [
@@ -219,7 +219,7 @@ window.JP_NAV_SECTIONS = [
       "もらいます|to receive", "かします|to lend", "かります|to borrow", "おしえます|to teach", "ならいます|to learn (from someone)", "かけます|to make (a phone call)",
       "おくります|to send", "きります|to cut", "かえします|to give back / return (a thing)", "はいります|to enter / get into (おふろに はいります = have a bath)", "ほんやくします|to translate (writing)", "つうやくします|to interpret (speech)",
       "けします|to erase / to switch off", "わすれます|to forget", "あります|to have / there is (things)", "わかります|to understand", "しめます|to close, to shut", "つけます|to turn on, to switch on",
-      "すみます|to live (in a place)", "すんでいます|live(s), am living (in a place)", "てつだいます|to help", "うんてんします|to drive", "つかいます|to use", "かります|to hunt / to pick (もみじがり, いちごがり)",
+      "すみます|to live (in a place)", "すんでいます|live(s), am living (in a place)", "てつだいます|to help", "うんてんします|to drive", "つかいます|to use", "かります|to hunt / to pick (もみじがり, いちごがり)", "つくります|to make", "おります|to fold",
     ] },
     { key: "sport", label: "Sport and the outdoors", words: [
       "テニス|tennis", "スポーツ|sports", "ゴルフ|golf", "サッカー|football (soccer)", "スキー|skiing", "すいえい|swimming",
@@ -234,13 +234,13 @@ window.JP_NAV_SECTIONS = [
       "コンサート|concert", "ポップス|pop music", "かいもの|shopping", "デート|date (romantic)", "げきじょう|theatre (the building)", "うた|song",
       "コスプレ|cosplay", "ハイタッチ|high five", "ばんぐみ|programme (TV, radio)", "デザイン|design", "ウインドーショッピング|window shopping", "Jポップ|J-pop",
       "アニメ|anime", "ホラー|horror (films)", "アクション|action (films)", "ロマンス|romance (films)", "ファンタジー|fantasy (films)", "スパイ|spy (films)",
-      "キャラクター|character (anime, games)", "ブランド|brand", "ポケモン|Pokémon",
+      "キャラクター|character (anime, games)", "ブランド|brand", "ポケモン|Pokémon", "おりがみ|origami, paper folding",
     ] },
     { key: "life", label: "Daily life and work", words: [
       "ひとりで|alone", "ひるやすみ|lunch break", "かいぎ|meeting", "しごと|work / job", "ニュース|news", "しんちょう|height (of a person)",
       "むかし|long ago", "レントゲン|X-ray", "テレワーク|working from home", "ワクチン|vaccine", "アルバイト|part-time job", "せいかつ|(daily) life",
       "きゅうりょう|salary, pay", "ゆめ|dream", "れんきゅう|holidays in a row, a long weekend", "ベジタリアン|vegetarian", "セミナー|seminar", "しゅっちょう|business trip",
-      "ひっこし|moving house", "めんせつ|(job) interview", "ねこアレルギー|cat allergy (ねこの アレルギー is fine too)", "びょうき|ill, illness", "アレルギー|allergy", "たばこ|cigarettes",
+      "ひっこし|moving house", "めんせつ|(job) interview", "ねこアレルギー|cat allergy (ねこの アレルギー is fine too)", "びょうき|ill, illness", "アレルギー|allergy", "たばこ|cigarettes", "やくそく|an arrangement, an appointment (with someone)", "ようじ|something to do, an errand",
     ] },
     { key: "events", label: "Events and celebrations", words: [
       "おはなみ|flower viewing", "はなび|fireworks", "たんじょうび|birthday", "おまつり|festival", "けいろうのひ|Respect for the Aged Day (Sept)", "もみじがり|autumn-leaf viewing",
@@ -257,7 +257,7 @@ window.JP_NAV_SECTIONS = [
       "ひま|free (not busy)", "べんり|convenient", "わるい|bad", "むずかしい|difficult", "やさしい|easy / kind (people)", "ひくい|low, short (height)",
       "たのしい|fun, enjoyable", "つまらない|boring", "すき|liked, like(s)", "だいすき|love(s), really like(s)", "きらい|disliked, dislike(s)", "だいきらい|hate(s), really dislike(s)",
       "かなしい|sad", "じょうず|good at, skilful", "へた|bad at, poor at", "いろいろ|various, all sorts of", "たいへん|hard, tough (a lot of work)", "おおきい|big",
-      "やすい|cheap", "たかい|expensive / tall, high", "ちいさい|small", "いそがしい|busy", "おいしい|delicious / tasty",
+      "やすい|cheap", "たかい|expensive / tall, high", "ちいさい|small", "いそがしい|busy", "おいしい|delicious / tasty", "こまかい|small, fine (こまかい おかね: small change)", "おなじ|the same",
     ] },
     { key: "colours", label: "Colours", words: [
       "くろ|black", "あお|blue", "ちゃいろ|brown", "みどり|green", "オレンジ|orange", "ピンク|pink",

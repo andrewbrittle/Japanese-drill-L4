@@ -933,7 +933,8 @@ const GA_THINGS = {
   know: [['にほんご', 'Japanese'], ['えいご', 'English'], ['ちゅうごくご', 'Chinese'], ['かんこくご', 'Korean'], ['イタリアご', 'Italian'], ['フランスご', 'French'],
     ['アラビアご', 'Arabic'], ['スペインご', 'Spanish'], ['カタカナ', 'katakana'], ['かんじ', 'kanji']],
   have: [['くるま', 'a car'], ['パスポート', 'a passport'], ['クレジットカード', 'a credit card'], ['タブレット', 'a tablet'], ['スマホ', 'a smartphone'],
-    ['とけい', 'a watch'], ['じてんしゃ', 'a bike'], ['パソコン', 'a computer'], ['おかね', 'money', 'amount']],
+    ['とけい', 'a watch'], ['じてんしゃ', 'a bike'], ['パソコン', 'a computer'], ['おかね', 'money', 'amount'],
+    ['やくそく', 'plans'], ['じかん', 'time', 'amount']],
 };
 const GA_SCALES = {
   skill: [['じょうず', 'とても', false], ['じょうず', null, false], ['じょうず', 'あまり', true], ['じょうず', null, true], ['へた', null, false], ['へた', 'とても', false]],
@@ -1161,13 +1162,31 @@ const KARA_PAIRS = [
   [['きょう は', 'びょうき です'], "I'm ill today", ['うち で', 'やすみます'], "I'm resting at home"],
   [['おかね が', 'あまり', 'ありません'], "I haven't got much money", ['レストラン に', 'いきません'], "I'm not going to the restaurant"],
   [['かんじ が', 'ぜんぜん', 'わかりません'], "I don't understand kanji at all", ['まいにち', 'べんきょう します'], 'I study every day'],
+  // Lesson 6 (14 Dec 2026): plans and the practice sheet's pictures.
+  [['じかん が', 'ありません'], "I haven't got time", ['タクシー で', 'いきます'], "I'll go by taxi"],
+  [['じかん が', 'あります'], "I've got time", ['こんばん', 'えいが を', 'みます'], "I'll watch a film tonight"],
+  [['こんしゅうまつ', 'デート が', 'あります'], "I've got a date this weekend", ['あたらしい', 'ふく を', 'かいます'], "I'll buy some new clothes"],
+  [['りょうり が', 'へた です'], "I'm bad at cooking", ['りょうり の', 'ほん を', 'かいました'], 'I bought a cookery book'],
+  [['にほんご が', 'わかりません'], "I don't understand Japanese", ['にほん の', 'テレビ を', 'みません'], "I don't watch Japanese TV"],
+  [['つま の', 'たんじょうび です'], "it's my wife's birthday", ['はなや で', 'はな を', 'かいます'], "I'm buying flowers at the florist's"],
+  [['おかね が', 'ありません'], "I haven't got any money", ['カメラ を', 'かいません'], "I'm not buying a camera"],
+  [['えいが が', 'すき です'], 'I like films', ['まいばん', 'えいが を', 'みます'], 'I watch a film every evening'],
+  [['ようじ が', 'あります'], "I've got something to do", ['うち へ', 'かえります'], "I'm going home"],
+  [['あした', 'しけん が', 'あります'], "I've got an exam tomorrow", ['こんばん', 'べんきょう します'], "I'm studying tonight"],
 ];
 
-function karaPairOk(segs) {
-  return segs.every(s => s.split(' ').every(x => sgW(x) || ['は', 'が', 'を', 'に', 'で', 'へ', 'の', 'も', 'です', 'します'].includes(x) || /^[^぀-ヿ]/.test(x) || sgW(x.replace(/です$/, ''))));
+// A taught ます verb in another form (ありません, わかりませんでした) -> its romaji.
+function karaVerbRo(x) {
+  const m = x.match(/^(.+?)(ませんでした|ません|ました|ます)$/);
+  const w = m && sgW(m[1] + 'ます');
+  return w ? w.ro.slice(0, -4) + { ませんでした: 'masendeshita', ません: 'masen', ました: 'mashita', ます: 'masu' }[m[2]] : null;
 }
 
-const karaRo = segs => segs.join(' ').split(' ').map(x => sgW(x) ? sgW(x).ro : ({ は: 'wa', が: 'ga', を: 'o', に: 'ni', で: 'de', へ: 'e', の: 'no', も: 'mo', です: 'desu', します: 'shimasu' })[x] || x).join(' ');
+function karaPairOk(segs) {
+  return segs.every(s => s.split(' ').every(x => sgW(x) || karaVerbRo(x) || ['は', 'が', 'を', 'に', 'で', 'へ', 'の', 'も', 'です', 'します'].includes(x) || /^[^぀-ヿ]/.test(x) || sgW(x.replace(/です$/, ''))));
+}
+
+const karaRo = segs => segs.join(' ').split(' ').map(x => sgW(x) ? sgW(x).ro : karaVerbRo(x) ? karaVerbRo(x) : ({ は: 'wa', が: 'ga', を: 'o', に: 'ni', で: 'de', へ: 'e', の: 'no', も: 'mo', です: 'desu', します: 'shimasu' })[x] || x).join(' ');
 
 function sgKaraSentence() {
   if (!sgW('〜から')) return null;
@@ -1249,9 +1268,124 @@ function sgKaraGaPair() {
     { jp: `${st} が、 ${p[4].join(' ')}。`, ro: sgCap(`${stRo} ga, ${karaRo(p[4])}.`), en: sgCap(`${p[1]}, but ${p[5]}.`) }];
 }
 
+// ==== LESSON 6 (14 Dec 2026): plans, どうして, 〜かた, は to compare ====
+// The class sheets: …が あります for plans (やくそく, ようじ, しけん, じかん),
+// どうして …か — …から, 〜かた (how to) and は to compare two things.
+// Plans: [jp, have (English), haven't (English)].
+const PLAN_NOUNS = [['やくそく', 'an appointment', 'any plans'], ['ようじ', 'something to do', 'anything to do'], ['しけん', 'an exam', 'an exam'],
+  ['アルバイト', 'my part-time job', 'my part-time job'], ['じかん', 'time', 'time'], ['かいぎ', 'a meeting', 'a meeting'], ['セミナー', 'a seminar', 'a seminar'],
+  ['しごと', 'work', 'work'], ['デート', 'a date', 'a date'], ['よやく', 'a booking', 'a booking']];
+// When: [jp, English, past?]
+const PLAN_TIMES = [['げつようび', 'on Monday'], ['かようび', 'on Tuesday'], ['すいようび', 'on Wednesday'], ['もくようび', 'on Thursday'], ['きんようび', 'on Friday'],
+  ['どようび', 'on Saturday'], ['にちようび', 'on Sunday'], ['あした', 'tomorrow'], ['きょう', 'today'], ['こんばん', 'tonight'], ['こんしゅうまつ', 'this weekend'],
+  ['らいしゅう', 'next week'], ['きのう', 'yesterday', true], ['せんしゅう', 'last week', true]];
+const planEn = (p, neg, past) => past ? (neg ? `I didn't have ${p[2]}` : `I had ${p[1]}`) : (neg ? `I haven't got ${p[2]}` : `I've got ${p[1]}`);
+
+function sgPlanSentence() {
+  if (!sgW('あります')) return null;
+  const times = PLAN_TIMES.filter(t => sgW(t[0])), plans = PLAN_NOUNS.filter(p => sgW(p[0]));
+  if (!times.length || plans.length < 2) return null;
+  const t = sgPick(times), past = !!t[2], tense = past ? 'past' : 'pres';
+  const tSeg = { jp: t[0], ro: sgW(t[0]).ro };
+  if (sgChance(0.55) || !sgW('じかん') || !sgW('〜から')) {
+    // "わたしは げつようび やくそくが あります。"
+    const p = sgPick(plans), neg = sgChance(0.3);
+    const s = sgJoin([sgChance(0.4) ? sgSeg('わたし', 'は', 'wa') : null, tSeg, sgSeg(p[0], 'が', 'ga'), sgVerb('あります', tense, neg)]);
+    return [{ jp: s.jp, ro: s.ro, en: `${planEn(p, neg, past)} ${t[1]}.` }];
+  }
+  // "あした じかんが ありますか。 — いいえ、ありません。 しごとが ありますから。"
+  const q = sgJoin([tSeg, sgSeg('じかん', 'が', 'ga'), sgVerb('あります', tense, false)], null, true);
+  q.en = past ? `Did you have time ${t[1]}?` : `Have you got time ${t[1]}?`;
+  if (sgChance(0.35)) {
+    const v = sgVerb('あります', tense, false);
+    return [q, { jp: `はい、 ${v.jp}。`, ro: `Hai, ${v.ro}.`, en: past ? 'Yes, I did.' : 'Yes, I have.' }];
+  }
+  const p = sgPick(plans.filter(p => p[0] !== 'じかん'));
+  const no = sgVerb('あります', tense, true), why = sgVerb('あります', tense, false);
+  return [q, { jp: `いいえ、 ${no.jp}。 ${p[0]} が ${why.jp} から。`, ro: `Iie, ${no.ro}. ${sgCap(sgW(p[0]).ro)} ga ${why.ro} kara.`,
+    en: `No, ${past ? "I didn't" : "I haven't"}. ${planEn(p, false, past)}.` }];
+}
+
+// どうして …か — …から (the practice sheet's four, and a few more for the app):
+// [question segs, question English, reason segs, reason English].
+const DOUSHITE_QA = [
+  [['きょうと へ', 'いきません'], "Why aren't you going to Kyoto?", ['やくそく が', 'あります'], "I've got an appointment"],
+  [['りょうり を', 'ならいます'], 'Why are you learning to cook?', ['りょうり が', 'へた です'], "I'm bad at cooking"],
+  [['ごしゅじん は', 'テニス を', 'しません'], "Why doesn't your husband play tennis?", ['おっと は', 'スポーツ が', 'きらい です'], 'my husband doesn\'t like sport'],
+  [['タイご の', 'ほん を', 'かいました'], 'Why did you buy a Thai book?', ['らいげつ', 'タイ へ', 'いきます'], "I'm going to Thailand next month"],
+  [['きのう', 'こうべ へ', 'いきませんでした'], "Why didn't you go to Kobe yesterday?", ['しごと が', 'たくさん', 'ありました'], 'I had a lot of work'],
+  [['タクシー で', 'いきます'], 'Why are you going by taxi?', ['じかん が', 'ありません'], "I haven't got time"],
+  [['にほん の', 'テレビ を', 'みません'], "Why don't you watch Japanese TV?", ['にほんご が', 'わかりません'], "I don't understand Japanese"],
+  [['こんばん', 'えいが を', 'みます'], 'Why are you watching a film tonight?', ['じかん が', 'あります'], "I've got time"],
+  [['あたらしい', 'ふく を', 'かいます'], 'Why are you buying new clothes?', ['こんしゅうまつ', 'デート が', 'あります'], "I've got a date this weekend"],
+  [['パーティー に', 'いきません'], "Why aren't you going to the party?", ['ようじ が', 'あります'], "I've got something to do"],
+  [['カメラ を', 'かいません'], "Why aren't you buying a camera?", ['おかね が', 'ありません'], "I haven't got any money"],
+  [['まいにち', 'にほんご を', 'べんきょう します'], 'Why do you study Japanese every day?', ['らいねん', 'にほん へ', 'いきます'], "I'm going to Japan next year"],
+];
+
+function sgDoushiteQA() {
+  if (!sgOk('どうして', '〜から')) return null;
+  const p = sgPick(DOUSHITE_QA.filter(p => karaPairOk(p[0]) && karaPairOk(p[2])));
+  if (!p) return null;
+  return [{ jp: `どうして ${p[0].join(' ')} か。`, ro: `Doushite ${karaRo(p[0])} ka?`, en: p[1] },
+    { jp: `${p[2].join(' ')} から。`, ro: sgCap(`${karaRo(p[2])} kara.`), en: sgCap(`because ${p[3]}.`) }];
+}
+
+// 〜かた: [thing, the かた word, English "how to …"].
+const KATA_THINGS = [['かんじ', 'かきかた', 'write kanji'], ['はし', 'つかいかた', 'use chopsticks'], ['のりまき', 'つくりかた', 'make rolled sushi'],
+  ['おりがみ', 'おりかた', 'fold origami'], ['ローマじ', 'よみかた', 'read romaji'], ['てがみ', 'かきかた', 'write a letter'], ['レポート', 'かきかた', 'write a report'],
+  ['パソコン', 'つかいかた', 'use a computer'], ['スマホ', 'つかいかた', 'use a smartphone'], ['すし', 'つくりかた', 'make sushi'], ['ケーキ', 'つくりかた', 'make a cake'],
+  ['カタカナ', 'かきかた', 'write katakana'], ['ひらがな', 'かきかた', 'write hiragana'], ['この かんじ', 'よみかた', 'read this kanji']];
+const kataOk = k => k[0].split(' ').every(x => sgW(x)) && sgW(k[1]);
+const kataSeg = k => ({ jp: `${k[0]} の ${k[1]}`, ro: `${k[0].split(' ').map(x => sgW(x).ro).join(' ')} no ${sgW(k[1]).ro}` });
+
+function sgKataSentence() {
+  if (!sgW('わかります')) return null;
+  const ks = KATA_THINGS.filter(kataOk);
+  if (ks.length < 2) return null;
+  const r = sgRand();
+  if (r < 0.4) {
+    // "かんじの かきかたが わかります。"
+    const k = sgPick(ks), neg = sgChance(0.45), v = sgVerb('わかります', 'pres', neg), s = kataSeg(k);
+    return [{ jp: `${s.jp} が ${v.jp}。`, ro: sgCap(`${s.ro} ga ${v.ro}.`), en: `I ${neg ? "don't know" : 'know'} how to ${k[2]}.` }];
+  }
+  if (r < 0.7 || !sgW('〜が')) {
+    // "はしの つかいかたが わかりますか。 — はい、わかります。"
+    const k = sgPick(ks), yes = sgChance(0.5), s = kataSeg(k), v = sgVerb('わかります', 'pres', !yes);
+    return [{ jp: `${s.jp} が わかります か。`, ro: sgCap(`${s.ro} ga wakarimasu ka?`), en: `Do you know how to ${k[2]}?` },
+      { jp: `${yes ? 'はい' : 'いいえ'}、 ${v.jp}。`, ro: `${yes ? 'Hai' : 'Iie'}, ${v.ro}.`, en: yes ? 'Yes, I do.' : "No, I don't." }];
+  }
+  // は to compare: "てがみの かきかたは わかりますが、レポートの かきかたは わかりません。"
+  const [a, b] = shuffle([...ks]).slice(0, 2), sa = kataSeg(a), sb = kataSeg(b);
+  return [{ jp: `${sa.jp} は わかります が、 ${sb.jp} は わかりません。`, ro: sgCap(`${sa.ro} wa wakarimasu ga, ${sb.ro} wa wakarimasen.`),
+    en: `I know how to ${a[2]}, but I don't know how to ${b[2]}.` }];
+}
+
+// は to compare (Lesson 6): two things side by side, one yes and one no -
+// "えいごは わかりますが、フランスごは わかりません。" は, not が, because the
+// two are being contrasted.
+function sgWaContrast() {
+  if (!sgW('〜が')) return null;
+  const kinds = ['know', 'skill', 'have'].filter(k => k !== 'skill' || sgW('じょうず'));
+  const kind = sgPick(kinds);
+  const things = gaThings(kind).filter(t => !t.amount && !['やくそく', 'ようじ'].includes(t.jp));
+  if (things.length < 2 || (kind !== 'skill' && !sgW(kind === 'know' ? 'わかります' : 'あります'))) return null;
+  const [a, b] = shuffle([...things]).slice(0, 2);
+  if (kind === 'skill') {
+    const bad = sgW('へた') && sgChance(0.5);
+    return [{ jp: `${a.jp} は じょうず です が、 ${b.jp} は ${bad ? 'へた です' : 'じょうず じゃ ありません'}。`,
+      ro: sgCap(`${a.ro} wa jouzu desu ga, ${b.ro} wa ${bad ? 'heta desu' : 'jouzu ja arimasen'}.`), en: `I'm good at ${a.en}, but ${bad ? "I'm bad at" : "I'm not good at"} ${b.en}.` }];
+  }
+  const v = kind === 'know' ? 'わかります' : 'あります', ro = sgW(v).ro.slice(0, -4);
+  const en = kind === 'know' ? `I understand ${a.en}, but I don't understand ${b.en}.` : `I've got ${a.en}, but I haven't got ${b.en.replace(/^an? /, 'a ')}.`;
+  return [{ jp: `${a.jp} は ${v} が、 ${b.jp} は ${v.slice(0, -2)}ません。`, ro: sgCap(`${a.ro} wa ${ro}masu ga, ${b.ro} wa ${ro}masen.`), en }];
+}
+
 // Saying no to an invitation (the handout's role play, the app's own
 // words): the invitation, then "Saturday? It's a shame, but Saturday is
 // work." - and "Ah, another time, then."
+const DECLINE_HAVE = [['やくそく', "I've got plans"], ['ようじ', "I've got something on"], ['しごと', "I've got work"], ['しけん', "I've got an exam"],
+  ['セミナー', "I've got a seminar"], ['かいぎ', "I've got a meeting"], ['アルバイト', "I've got my part-time job"]];
 const DECLINE_REASONS = [['しごと', "I've got work"], ['しけん', "I've got an exam"], ['しゅっちょう', "I'm away on business"], ['ひっこし', "I'm moving house"], ['セミナー', "I've got a seminar"], ['めんせつ', "I've got a job interview"]];
 
 function sgDeclineQA() {
@@ -1263,6 +1397,13 @@ function sgDeclineQA() {
   const why = sgPick(DECLINE_REASONS.filter(([jp]) => sgW(jp)));
   if (!why) return null;
   const when = t.en.replace(/^on /, '');
+  // Lesson 6: the reason as …が ありますから, with やくそく / ようじ too.
+  const have = DECLINE_HAVE.filter(([jp]) => sgW(jp));
+  if (sgW('〜から') && have.length && sgChance(0.6)) {
+    const h = sgPick(have);
+    const no2 = { jp: `${tj} です か。 ざんねんですが、 ${h[0]} が あります から。`, ro: sgCap(`${tro} desu ka? Zannen desu ga, ${sgW(h[0]).ro} ga arimasu kara.`), en: `${sgCap(when)}? It's a shame, but ${h[1]}.` };
+    return [ex[0], no2, { jp: 'そう です か。 じゃあ また こんど。', ro: 'Sou desu ka. Jaa mata kondo.', en: 'Oh, I see. Another time, then.' }];
+  }
   const no = { jp: `${tj} です か。 ざんねんですが、 ${tj} は ${why[0]} です。`, ro: sgCap(`${tro} desu ka? Zannen desu ga, ${tro} wa ${sgW(why[0]).ro} desu.`), en: `${sgCap(when)}? It's a shame, but ${t.en} ${why[1]}.` };
   const bye = { jp: 'そう です か。 じゃあ また こんど。', ro: 'Sou desu ka. Jaa mata kondo.', en: 'Oh, I see. Another time, then.' };
   return [ex[0], no, bye];
@@ -1884,7 +2025,9 @@ function sgGenerate() {
     [sgDonnaQA, 1.5], [sgWhereDeQA, 1.5], [sgWhatAtQA, 1.5], [sgInviteQA, 1.5], [sgMeetPlanQA, 1], [sgGiftQA, 0.75],
     [sgGiveSentence, 2], [sgGiveQA, 1], [sgMouQA, 2], [sgAdjSentence, 3], [sgButSentence, 1.5],
     // L4 Lesson 4 (1 Dec 2026): likes, reasons, saying no; and visiting (Lessons 1 and 3).
-    [sgLikeSentence, 2], [sgLikeQA, 1.5], [sgKaraSentence, 2], [sgKaraGaPair, 1], [sgKaraAfter, 1], [sgNaniGaQA, 1], [sgDeclineQA, 1], [sgVisitQA, 0.75], [sgNearQA, 1]];
+    [sgLikeSentence, 2], [sgLikeQA, 1.5], [sgKaraSentence, 2], [sgKaraGaPair, 1], [sgKaraAfter, 1], [sgNaniGaQA, 1], [sgDeclineQA, 1], [sgVisitQA, 0.75], [sgNearQA, 1],
+    // L4 Lesson 6 (14 Dec 2026): plans, どうして, 〜かた, は to compare.
+    [sgPlanSentence, 2], [sgDoushiteQA, 1.5], [sgKataSentence, 1.5], [sgWaContrast, 1.25]];
   const total = makers.reduce((a, m) => a + m[1], 0);
   for (let tries = 0; tries < 50; tries++) {
     let r = sgRand() * total, fn = makers[0][0];
