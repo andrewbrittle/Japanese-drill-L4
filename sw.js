@@ -16,7 +16,7 @@
 // LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
 // address) deletes every cache starting jp-drill- except its own, and this
 // app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v261214-004';
+const CACHE_VERSION = 'jpl4-v261214-005';
 
 const PRECACHE_URLS = [
   './',
@@ -174,10 +174,12 @@ const PRECACHE_URLS = [
   './images/cities/bangkok.webp',
   './images/cities/hokkaido.webp',
   './images/cities/honolulu.webp',
+  './images/cities/kobe.webp',
   './images/cities/kyoto.webp',
   './images/cities/los-angeles.webp',
   './images/cities/mexico-city.webp',
   './images/cities/moscow.webp',
+  './images/cities/nagano.webp',
   './images/cities/nagoya.webp',
   './images/cities/new-york.webp',
   './images/cities/osaka.webp',
@@ -339,6 +341,7 @@ const PRECACHE_URLS = [
   './images/food/milk.webp',
   './images/food/miso.webp',
   './images/food/natto.webp',
+  './images/food/norimaki.webp',
   './images/food/octopus.webp',
   './images/food/omelette.webp',
   './images/food/onigiri.webp',
@@ -397,6 +400,7 @@ const PRECACHE_URLS = [
   './images/hobbies/karaoke.webp',
   './images/hobbies/market.webp',
   './images/hobbies/mountain-climbing.webp',
+  './images/hobbies/origami.webp',
   './images/hobbies/piano.webp',
   './images/hobbies/picnic.webp',
   './images/hobbies/pop-music.webp',
@@ -528,6 +532,7 @@ const PRECACHE_URLS = [
   './images/objects/camera.webp',
   './images/objects/candle.webp',
   './images/objects/card.webp',
+  './images/objects/cash.webp',
   './images/objects/cd.webp',
   './images/objects/chair.webp',
   './images/objects/charger.webp',
@@ -561,6 +566,7 @@ const PRECACHE_URLS = [
   './images/objects/keyring.webp',
   './images/objects/kitchen-knife.webp',
   './images/objects/knife.webp',
+  './images/objects/kotatsu.webp',
   './images/objects/luggage.webp',
   './images/objects/magazine.webp',
   './images/objects/map.webp',
@@ -682,6 +688,7 @@ const PRECACHE_URLS = [
   './images/places/station.webp',
   './images/places/supermarket.webp',
   './images/places/swimming-pool.webp',
+  './images/places/tatami-room.webp',
   './images/places/ticket-gates.webp',
   './images/places/ticket-machines.webp',
   './images/places/toilet.webp',
@@ -721,6 +728,7 @@ const PRECACHE_URLS = [
   './images/verbs/erase.webp',
   './images/verbs/exercise.webp',
   './images/verbs/finish.webp',
+  './images/verbs/fold.webp',
   './images/verbs/forget.webp',
   './images/verbs/get-up.webp',
   './images/verbs/give.webp',
@@ -733,6 +741,7 @@ const PRECACHE_URLS = [
   './images/verbs/lend.webp',
   './images/verbs/listen.webp',
   './images/verbs/live.webp',
+  './images/verbs/make.webp',
   './images/verbs/meet.webp',
   './images/verbs/phone.webp',
   './images/verbs/pick-fruit.webp',

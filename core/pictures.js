@@ -97,7 +97,7 @@ const PIC_LOOKALIKES = [
   ['food/fish', 'food/salt-cod', 'food/sardines', 'places/fishmongers'],
   ['food/ham', 'food/cured-ham', 'food/ham-sandwich', 'food/toastie', 'food/sandwich', 'food/pork-sandwich', 'food/steak-sandwich', 'food/egg-sandwich', 'food/tuna-sandwich'],
   ['items/the-bill', 'items/tip', 'items/receipt', 'items/change'],
-  ['objects/money', 'objects/euros', 'objects/euro-cents', 'objects/wallet', 'life/salary'],
+  ['objects/money', 'objects/cash', 'objects/euros', 'objects/euro-cents', 'objects/wallet', 'life/salary'],
   ['events/christmas', 'events/christmas-eve-dinner', 'events/christmas-market', 'events/christmas-lights'],
   ['objects/plug', 'objects/socket', 'objects/adapter', 'objects/charger', 'objects/battery'],
   ['verbs/get-up', 'verbs/wake-up'],
