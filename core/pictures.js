@@ -89,6 +89,10 @@ function picGroup(i) { const map = PIC().map ? PIC().map() : {}; return String(m
 // wrong answer to bedroom, nor a bica to coffee. Shared picture names, so
 // one list serves every language; a picture can be in one set only.
 const PIC_LOOKALIKES = [
+  // Noodles in a bowl look alike (14 Dec 2026, Andrew: ramen, tonkotsu and soba together was unfair).
+  ['food/ramen', 'food/tonkotsu', 'food/soba', 'food/udon'],
+  ['food/sushi', 'food/norimaki'],
+  ['food/pasta', 'food/spaghetti'],
   ['items/bed', 'places/bedroom', 'objects/bed-sheet', 'items/pillow'],
   ['food/wine', 'food/red-wine', 'food/white-wine', 'food/port', 'food/vinho-verde', 'objects/wine-glass', 'places/wine-shop'],
   ['food/beer', 'food/draught-beer', 'places/pub', 'places/bar'],
