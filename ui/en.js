@@ -511,6 +511,8 @@ window.UI_TEXT = {
   "sync.give": "Give back",
   "sync.force": "Force take",
   "sync.notNow": "Not now",
+  "sync.close": "Close",
+  "sync.more": "Device name and more in Settings",
   "sync.off": "Off on this device until it has a name.",
   "sync.stateMine": "This device has control.",
   "sync.stateOther": "{device} has control (since {when}).",

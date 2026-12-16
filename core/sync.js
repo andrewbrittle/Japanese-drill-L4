@@ -26,8 +26,13 @@
 // newer winning; the sentence builder's part scores (no dates) add the
 // answers given since. "If I mess it up and lose scores, that's on me."
 // The line along the top: green this device has control, red another has,
-// grey nobody has (as last seen - tap it to check), with a dot when this
-// device has drilling not yet in the shared scores.
+// grey nobody has (as last seen), with a dot when this device has drilling
+// not yet in the shared scores. Tapping it (a taller strip than the line you
+// see) opens a small pop-up where you are: the status and the one button
+// that matters - Take control, Give back, or Force take when another device
+// has it (Andrew, 16 Dec: the line was too slim to find, and this matters
+// more than most settings). The full panel (device name too) is at the top
+// of the main Settings page.
 // Tests replace the Drive with window.SYNC_FAKE_DRIVE = { read, write }.
 
 const SYNC = APP.sync || null;
@@ -246,11 +251,13 @@ function syncQuietSave() {
 
 // ---- on screen ------------------------------------------------------------
 function syncMsg(text, isError) {
-  const m = document.getElementById('sync-msg');
-  if (!m) return;
-  m.textContent = text || '';
-  m.classList.toggle('error', !!isError);
-  m.classList.toggle('show', !!text);
+  ['sync-msg', 'sync-pop-msg'].forEach(id => {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.textContent = text || '';
+    m.classList.toggle('error', !!isError);
+    m.classList.toggle('show', !!text);
+  });
 }
 function syncStatusText() {
   const s = syncState;
@@ -266,26 +273,74 @@ function syncRender() {
     line = document.createElement('div');
     line.id = 'sync-line';
     // Below the iPad's status bar (Home Screen app), not hidden under it (16 Dec).
-    line.style.cssText = 'position:fixed;top:env(safe-area-inset-top, 0px);left:0;right:0;height:4px;z-index:9999;cursor:pointer;display:none;';
-    line.innerHTML = '<span style="position:absolute;right:6px;top:0;width:8px;height:8px;border-radius:50%;background:var(--accent);display:none;"></span>';
-    line.onclick = () => { showScreen('settings-files'); syncCheck(); };
+    // The line you see is 4px; the strip you can tap is 16px (transparent
+    // below the line), so it can be hit with a thumb (16 Dec).
+    line.style.cssText = 'position:fixed;top:env(safe-area-inset-top, 0px);left:0;right:0;height:16px;z-index:9999;cursor:pointer;display:none;';
+    line.innerHTML = '<span style="position:absolute;left:0;right:0;top:0;height:4px;"></span><span style="position:absolute;right:6px;top:0;width:8px;height:8px;border-radius:50%;background:var(--accent);display:none;"></span>';
+    line.onclick = () => syncPopOpen();
     document.body.appendChild(line);
   }
   line.style.display = syncOn() ? 'block' : 'none';
-  line.style.background = syncState.state === 'mine' ? 'var(--green)' : syncState.state === 'other' ? 'var(--red)' : 'var(--text-dim)';
-  line.firstChild.style.display = syncPending() ? 'block' : 'none';
-  const st = document.getElementById('sync-status');
-  if (st) st.textContent = syncStatusText();
-  const b = id => document.getElementById(id);
-  if (b('sync-take')) {
-    b('sync-take').style.display = syncOn() && syncState.state !== 'mine' ? '' : 'none';
-    b('sync-give').style.display = syncOn() && syncState.state === 'mine' ? '' : 'none';
-    b('sync-force').style.display = syncOn() && syncState.state === 'other' ? '' : 'none';
-  }
+  line.firstChild.style.background = syncState.state === 'mine' ? 'var(--green)' : syncState.state === 'other' ? 'var(--red)' : 'var(--text-dim)';
+  line.children[1].style.display = syncPending() ? 'block' : 'none';
+  ['sync-status', 'sync-pop-status'].forEach(id => { const st = document.getElementById(id); if (st) st.textContent = syncStatusText(); });
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+  ['sync-', 'sync-pop-'].forEach(p => {
+    show(p + 'take', syncOn() && syncState.state !== 'mine');
+    show(p + 'give', syncOn() && syncState.state === 'mine');
+    show(p + 'force', syncOn() && syncState.state === 'other');
+  });
+}
+
+// The pop-up from the line (16 Dec 2026): status and buttons where you are.
+// Opening it checks the lock quietly if the Google sign-in is still good
+// (never asks for a sign-in just to look); otherwise it shows the last seen.
+function syncPopClose() { const p = document.getElementById('sync-pop'); if (p) p.remove(); }
+function syncPopOpen(noPeek) {
+  syncPopClose();
+  const nag = document.getElementById('sync-nag'); if (nag) nag.remove();
+  const pop = document.createElement('div');
+  pop.id = 'sync-pop';
+  pop.style.cssText = 'position:fixed;inset:0;z-index:10000;';
+  pop.innerHTML = `<div id="sync-pop-box" style="position:absolute;top:calc(env(safe-area-inset-top, 0px) + 12px);left:50%;transform:translateX(-50%);width:min(380px, calc(100vw - 24px));box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.35);font-size:14px;">
+      <div style="display:flex;align-items:flex-start;gap:8px;">
+        <div style="flex:1;">
+          <div style="font-weight:700;">${escapeHtmlText(tx('sync.title'))}</div>
+          <div id="sync-pop-status" style="margin-top:4px;color:var(--text-muted);"></div>
+        </div>
+        <button type="button" id="sync-pop-close" class="btn-secondary" style="margin:0;padding:2px 10px;width:auto;" aria-label="${escapeHtmlText(tx('sync.close'))}">×</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="start-btn" id="sync-pop-take" type="button" style="margin:0;width:auto;flex:1;">${escapeHtmlText(tx('sync.take'))}</button>
+        <button class="start-btn" id="sync-pop-give" type="button" style="margin:0;width:auto;flex:1;">${escapeHtmlText(tx('sync.give'))}</button>
+        <button class="btn-secondary" id="sync-pop-force" type="button" style="margin:0;width:auto;">${escapeHtmlText(tx('sync.force'))}</button>
+      </div>
+      <div class="backup-status-msg" id="sync-pop-msg"></div>
+      <div style="margin-top:8px;text-align:right;"><a href="#" id="sync-pop-more" style="font-size:12px;color:var(--text-muted);">${escapeHtmlText(tx('sync.more'))}</a></div>
+    </div>`;
+  document.body.appendChild(pop);
+  pop.onclick = e => { if (e.target === pop) syncPopClose(); };
+  document.getElementById('sync-pop-close').onclick = syncPopClose;
+  document.getElementById('sync-pop-take').onclick = () => syncTake(false);
+  document.getElementById('sync-pop-give').onclick = () => syncGiveBack();
+  document.getElementById('sync-pop-force').onclick = () => syncTake(true);
+  document.getElementById('sync-pop-more').onclick = e => { e.preventDefault(); syncPopClose(); showScreen('settings'); };
+  if (!syncOn()) syncMsg(tx('sync.nameFirst'), false);
+  syncRender();
+  if (!noPeek) syncPeek();
+}
+async function syncPeek() {
+  if (syncBusy || !syncOn() || !navigator.onLine) return;
+  try {
+    if (!(await syncGetToken(false))) return;
+    syncSeeLock(await syncRead()); syncSave(); syncRender();
+  } catch (e) { /* stays as last seen */ }
 }
 function syncBuildPanel() {
-  const scr = document.getElementById('screen-settings-files');
-  const before = document.getElementById('backup-scores-card');
+  // At the top of the main Settings page (16 Dec 2026; was the top of Backups
+  // and files): before the first card, after the title and its links.
+  const scr = document.getElementById('screen-settings');
+  const before = scr && scr.querySelector('.group-card');
   if (!scr || !before || document.getElementById('sync-card')) return;
   const card = document.createElement('div');
   card.className = 'group-card'; card.id = 'sync-card';
@@ -329,7 +384,7 @@ function syncNag() {
     bar.innerHTML = `<span style="flex:1;">${escapeHtmlText(tx('sync.nag'))}</span>
       <button type="button" class="start-btn" style="margin:0;padding:6px 10px;width:auto;" data-n="take">${escapeHtmlText(tx('sync.take'))}</button>
       <button type="button" class="btn-secondary" style="margin:0;padding:6px 10px;width:auto;" data-n="no">${escapeHtmlText(tx('sync.notNow'))}</button>`;
-    bar.onclick = e => { const n = e.target.dataset && e.target.dataset.n; if (!n) return; bar.remove(); if (n === 'take') { showScreen('settings-files'); syncTake(false); } };
+    bar.onclick = e => { const n = e.target.dataset && e.target.dataset.n; if (!n) return; bar.remove(); if (n === 'take') { syncPopOpen(true); syncTake(false); } };
     document.body.appendChild(bar);
   }
 }
@@ -342,7 +397,8 @@ if (SYNC) {
     showWas(id);
     if (id === 'results') syncQuietSave();
     if (SYNC_DRILL_SCREENS.includes(id)) syncNag();
-    if (id === 'settings-files') syncRender();
+    if (id === 'settings') syncRender();
+    syncPopClose();
   };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') syncQuietSave(); else syncRender(); });
 }
