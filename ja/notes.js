@@ -179,7 +179,7 @@ function renderBuildPage() {
   card(tx('ri.title'), null, showReadIt, tx('ri.cardSub'));
   [4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).filter(e => e.top).forEach(e =>
     card(e.label, lvl, e.card ? () => showGrammarCard(e.card) : () => { const fn = window[e.fn]; if (typeof fn === 'function') fn(); })));
-  card('Desk sheets', null, showDeskSheets, 'Printable word lists for putting sentences together yourself');
+  card('Desk sheets', null, showDeskSheets, 'Printable word lists for putting sentences together yourself, plus the verbs, adjectives, things and family sheets');
   view.insertAdjacentHTML('beforeend', '<div class="section-divider build-divider"></div>');
   card('Sentence builder', null, () => showSentenceBuilder(false), 'Tap a word from each column to make any sentence, and hear it');
   card('Sentence challenge', null, () => showSentenceBuilder(true), 'An English sentence to build in Japanese, checked part by part');

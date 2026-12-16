@@ -265,7 +265,8 @@ function syncRender() {
   if (!line) {
     line = document.createElement('div');
     line.id = 'sync-line';
-    line.style.cssText = 'position:fixed;top:0;left:0;right:0;height:4px;z-index:9999;cursor:pointer;display:none;';
+    // Below the iPad's status bar (Home Screen app), not hidden under it (16 Dec).
+    line.style.cssText = 'position:fixed;top:env(safe-area-inset-top, 0px);left:0;right:0;height:4px;z-index:9999;cursor:pointer;display:none;';
     line.innerHTML = '<span style="position:absolute;right:6px;top:0;width:8px;height:8px;border-radius:50%;background:var(--accent);display:none;"></span>';
     line.onclick = () => { showScreen('settings-files'); syncCheck(); };
     document.body.appendChild(line);
@@ -324,7 +325,7 @@ function syncNag() {
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'sync-nag';
-    bar.style.cssText = 'position:fixed;top:4px;left:8px;right:8px;z-index:9998;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);';
+    bar.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + 6px);left:8px;right:8px;z-index:9998;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);';
     bar.innerHTML = `<span style="flex:1;">${escapeHtmlText(tx('sync.nag'))}</span>
       <button type="button" class="start-btn" style="margin:0;padding:6px 10px;width:auto;" data-n="take">${escapeHtmlText(tx('sync.take'))}</button>
       <button type="button" class="btn-secondary" style="margin:0;padding:6px 10px;width:auto;" data-n="no">${escapeHtmlText(tx('sync.notNow'))}</button>`;

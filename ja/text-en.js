@@ -348,4 +348,10 @@ Object.assign(window.UI_TEXT, {
   "level.tourist": "Tourist",
   "level.untaught": "Untaught",
   "voice.noneJa": "This device doesn't seem to have a Japanese voice installed - add one in your phone's text-to-speech / spoken content settings.",
+  // Word sheets on the desk sheets page (16 Dec 2026)
+  "page.word-sheets": "Word sheets:",
+  "page.sheet-verbs": "Verbs",
+  "page.sheet-adjectives": "Adjectives",
+  "page.sheet-things": "Things",
+  "page.sheet-family": "Family",
 });
