@@ -521,7 +521,7 @@ window.UI_TEXT = {
   "sync.nameFirst": "Give this device a name first.",
   "sync.otherHas": "{device} has control. Give it back there, or use Force take.",
   "sync.confirmForce": "Take control from {device}?\n\nAnything drilled there since its last save stays on {device} until it takes control again.",
-  "sync.confirmFirstTake": "This device hasn't shared scores before. Replace its scores with the shared ones (last saved by {device})?\n\nA backup of this device's scores downloads first, just in case.",
+  "sync.confirmFirstTake": "This device hasn't shared scores before. Replace its scores with the shared ones (last saved by {device})?\n\nThis device's own scores are set aside, not shared.",
   "sync.confirmRename": "This device has control. Renaming it means taking control again under the new name. Rename anyway?",
   "sync.firstUpload": "This device's scores are now the shared ones.",
   "sync.taken": "Control taken - loading the shared scores...",

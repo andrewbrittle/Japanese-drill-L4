@@ -195,10 +195,10 @@ function syncTake(force) {
     let data;
     if (!syncState.synced) {
       if (!confirm(tx('sync.confirmFirstTake', { device: file.savedBy || '?' }))) { syncMsg('', false); return; }
-      // Kept twice, just in case: a downloaded backup, and a copy in this
-      // browser (jpL4SyncBefore) that Restore can't reach but a fix could.
+      // Kept just in case, in this browser (jpL4SyncBefore). No download: on
+      // the iPad's Home Screen app the file opened over the app and the take
+      // failed half-way ("Load failed" - Andrew, 16 Dec).
       try { localStorage.setItem(APP.storagePrefix + 'SyncBefore', backupFileData()); } catch (e) { /* too big or blocked */ }
-      try { downloadScoresBackup(); } catch (e) { /* the take still goes ahead */ }
       data = file.data;
     } else data = syncMerge(file.data, syncLocal(), syncState.lastSyncAt || 0, syncState.base);
     await syncWrite(syncFile(lock, data));
