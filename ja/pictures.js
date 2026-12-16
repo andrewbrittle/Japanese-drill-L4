@@ -794,6 +794,27 @@ const WORD_PICTURES = {
   "とうきょう": "cities/tokyo",
   "トロント": "cities/toronto",
   "よこはま": "cities/yokohama",
+  // Genki and Tourist words (16 Dec 2026, prompts/genki-tourist.txt; oyakodon,
+  // earthquake and blanket redone the same evening, redos.txt 84-86 - the
+  // blanket in colour on a grey bed). Untaught, so tiles, bubble and answer
+  // picture only for now; おてら and こども are in the private Genki list.
+  "さしみ": "food/sashimi",
+  "おべんとう": "food/bento",
+  "たこやき": "food/takoyaki",
+  "おこのみやき": "food/okonomiyaki",
+  "かつどん": "food/katsudon",
+  "おやこどん": "food/oyakodon",
+  "てんどん": "food/tendon",
+  "なべ": "food/nabe",
+  "とんかつ": "food/tonkatsu",
+  "おてら": "places/temple",
+  "ゆき": "nature/snow",
+  "じしん": "nature/earthquake",
+  "もうふ": "objects/blanket",
+  "こども": "people/children",
+  "たちいりきんし": "signs/no-entry",
+  "きんえん": "signs/no-smoking",
+  "さつえいきんし": "signs/no-photography",
 };
 
 // Finding a word's picture, the words of each kind, See it say it, Hear it
