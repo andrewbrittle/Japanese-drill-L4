@@ -73,6 +73,21 @@ function applyMeaningFirstUI() {
   if (c) c.classList.toggle('selected', !!appSettings.meaningFirst);
 }
 
+// The Settings switch (16 Dec 2026): Hide romaji. Hides romaji only where it
+// is a reading aid - under a choice, in a held card's bubble. Romaji that is
+// the thing being drilled (kana -> romaji, typing) and the answer shown after
+// a question stay. Aids are marked .ro-aid; the rules are in index.html.
+function toggleHideRomaji() {
+  appSettings.hideRomaji = !appSettings.hideRomaji;
+  saveSettings();
+  applyHideRomajiUI();
+}
+function applyHideRomajiUI() {
+  document.body.classList.toggle('hide-romaji', !!appSettings.hideRomaji);
+  const c = document.getElementById('hide-romaji-toggle-card');
+  if (c) c.classList.toggle('selected', !!appSettings.hideRomaji);
+}
+
 // DICE PAGE SWITCHES (2026-10-11): the dice page keeps its OWN copy of the
 // four switches (randomModes). They used to be the shared globals above,
 // which every category drill overwrites with its own per-category settings -

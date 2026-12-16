@@ -166,7 +166,7 @@ function renderKanaKanjiQuestion(q, ui) {
     btn.dataset.value = val;
     if (isKanjiLike) {
       const rdDisplay = showHiraganaOnKanji ? (KANJI_READINGS[o.jp + '|' + o.en] || o.rd) : o.rd;
-      btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${o.en}</span><span class="opt-en">(${markSmallKana(rdDisplay)})</span>`;
+      btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${o.en}</span><span class="opt-en${showHiraganaOnKanji ? '' : ' ro-aid'}">(${markSmallKana(rdDisplay)})</span>`;
     } else if (showHiragana) {
       btn.style.fontFamily = JP_FONT;
       btn.style.fontSize = '28px';
@@ -283,7 +283,7 @@ registerJaType({
       // the answer could be found by matching text without reading any
       // Japanese - the prompt is English, so it's the romaji.
       jaOptions(container, q.options, q,
-        (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.jp)}px">${markSmallKana(o.jp)}</span><span class="opt-en">(${o.rd})</span>`,
+        (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.jp)}px">${markSmallKana(o.jp)}</span><span class="opt-en ro-aid">(${o.rd})</span>`,
         o => o.jp);
       return;
     }
@@ -302,7 +302,7 @@ registerJaType({
       return;
     }
     jaOptions(container, q.options, q,
-      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${o[topField]}</span><span class="opt-en">(${o[bottomField]})</span>`,
+      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${o[topField]}</span><span class="opt-en${drillByMeaning ? ' ro-aid' : ''}">(${o[bottomField]})</span>`,
       o => o[topField]);
   },
 });
@@ -320,7 +320,7 @@ registerJaType({
     charDisplay.textContent = q.char;
     promptEl.textContent = tx('q.readNumber');
     jaOptions(container, q.options, q,
-      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-jp">${markSmallKana(o.en)}</span><span class="opt-rd">${numReadingToRomaji(o.en)}</span>`,
+      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-jp">${markSmallKana(o.en)}</span><span class="opt-rd ro-aid">${numReadingToRomaji(o.en)}</span>`,
       o => o.en);
   },
 });
@@ -334,7 +334,7 @@ registerJaType({
     charDisplay.textContent = q.char;
     promptEl.textContent = tx('q.sayTime');
     jaOptions(container, q.options, q,
-      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-jp">${markSmallKana(o.jp)}</span><span class="opt-rd">${o.rd}</span>`,
+      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-jp">${markSmallKana(o.jp)}</span><span class="opt-rd ro-aid">${o.rd}</span>`,
       o => o.en);
   },
 });

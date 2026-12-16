@@ -8,13 +8,13 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-16e-L4',
+  latestChangelog: '2026-12-16f-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
 
   // The app's own settings, with their defaults, beside the core's.
-  settings: { meaningFirst: false, showKanji: true, showExtra: true, showUntaught: true, showTourist: true, gbpJpyRate: 215, tileShowRomaji: false },
+  settings: { meaningFirst: false, showKanji: true, showExtra: true, showUntaught: true, showTourist: true, gbpJpyRate: 215, tileShowRomaji: false, hideRomaji: false },
   // Drill by meaning, beside the core's reversed / type / listen.
   randomModes: { meaning: false },
   // Filled in by ja/legacy.js once its reference pages exist.
@@ -64,6 +64,7 @@ window.APP = {
     'study-guide': { home: 'course' },
     progress: { home: 'settings', onShow: () => renderProgress() },
     // Settings' own pages (30 Nov 2026).
+    'settings-look': { home: 'settings' },
     'settings-files': { home: 'settings' },
     'settings-voices': { home: 'settings', onShow: () => voicesFill() },
     'settings-more': { home: 'settings' },
@@ -313,7 +314,7 @@ window.APP = {
   vocabLabel: tx('page.vocabulary'),
   matchLevelLabels: { grammar: tx('page.grammar'), l12: 'L1/L2', 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', tourist: tx('level.tourist'), untaught: tx('level.untaught') },
   // Japanese's own settings, applied with the core's.
-  onApplySettings: [() => applyMeaningFirstUI(), () => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
+  onApplySettings: [() => applyMeaningFirstUI(), () => applyHideRomajiUI(), () => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
   voiceNotes: {
     fallback: '',
     none: tx('voice.noneJa'),
