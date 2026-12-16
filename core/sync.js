@@ -225,6 +225,7 @@ function syncGiveBack() {
     if (syncState.state !== 'mine') { syncMsg(syncState.state === 'other' ? tx('sync.lostControl', { device: syncState.other }) : tx('sync.notYours'), true); return; }
     await syncWrite(syncFile(null, syncLocal()));
     syncState.state = 'free'; syncSynced(); syncMsg(tx('sync.givenBack'), false);
+    setTimeout(syncPopClose, 1500);   // the pop-up has done its job: let it clear (Andrew, 16 Dec)
   });
 }
 
