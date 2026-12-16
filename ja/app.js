@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-14g-L4',
+  latestChangelog: '2026-12-16-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -305,6 +305,9 @@ window.APP = {
   // same storage): every 'card:<n>' key lives in Cards' store (core.js,
   // LINKED SCORES; ja/kanji.js, THE 500 KANJI).
   linkedScores: { prefix: 'card:', storageKey: 'kanjiCardsScores' },
+  // Score sync on Google Drive (core/sync.js, 16 Dec 2026): Andrew's Google
+  // Cloud project (Testing mode, he is its only user).
+  sync: { clientId: '1075236406767-bpofbaglfqa3ngqqi6u4e92d77f4kvrd.apps.googleusercontent.com', fileName: 'japanese-drill-scores.json' },
   privateVocab: { format: 'jp-drill-private-vocab', wordOk: it => typeof it.jp === 'string' && typeof it.romaji === 'string' },
   groupOrder: 'alphabetical',
   vocabLabel: tx('page.vocabulary'),
