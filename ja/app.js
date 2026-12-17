@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-17-L4',
+  latestChangelog: '2026-12-17b-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -87,6 +87,7 @@ window.APP = {
       picsent: { items: () => picSentScoreItems(picPillScope), swatch: 'random-picsent-swatch', start: () => startPicSent('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       picpick: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picpick-swatch', start: () => startPicPick('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       picread: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picread-swatch', start: () => startPicRead('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
+      pichear: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-pichear-swatch', start: () => startPicHear('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       pics: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-pics-swatch', start: () => startPictureCards('all'), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       adjopps: { items: () => adjOppScoreItems(), swatch: 'random-adjopps-swatch', start: () => startAdjOppDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },
       particles: { items: () => particleScoreItems(), swatch: 'random-particles-swatch', start: () => startParticleDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card', 'type-answer-toggle-card', 'reversed-mode-toggle-card'] },

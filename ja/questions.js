@@ -37,13 +37,13 @@ function jaAdjNoteHtml(q) {
 }
 function jaBadge(q) {
   if (q.disp === 'word' && q.adjKind) return q.adjKind === 'na' ? 'な-adjective' : 'い-adjective';
-  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'numback' ? (q.listen ? 'numbers, listening' : 'numbers, Japanese first') : q.disp === 'timeback' ? (q.listen ? 'times, listening' : 'times, Japanese first') : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : ['picpick', 'picsent', 'picword'].includes(q.disp) ? 'pictures' : q.disp === 'picopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
+  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'numback' ? (q.listen ? 'numbers, listening' : 'numbers, Japanese first') : q.disp === 'timeback' ? (q.listen ? 'times, listening' : 'times, Japanese first') : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : ['picpick', 'picsent', 'picword', 'pichear'].includes(q.disp) ? 'pictures' : q.disp === 'picopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
 }
 function jaBadgeClass(q) {
   if (q.disp === 'diacritic') return 'diacritic';
   if (q.disp === 'kanji') return 'kanji';
   if (q.disp === 'survival') return 'survival';
-  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'numback' || q.disp === 'timeback' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp' || ['picpick', 'picsent', 'picword', 'picopp'].includes(q.disp)) return 'kanji';
+  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'numback' || q.disp === 'timeback' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp' || ['picpick', 'picsent', 'picword', 'picopp', 'pichear'].includes(q.disp)) return 'kanji';
   return 'base';
 }
 
@@ -429,6 +429,10 @@ registerJaType({
 // Hear it, pick the picture (core/pictures.js): after answering, every
 // picture shows its word.
 registerJaType(Object.assign({}, PICTURE_TYPES.picpick, {
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
+}));
+// See it, hear the words (core/pictures.js, 17 Dec 2026).
+registerJaType(Object.assign({}, PICTURE_TYPES.pichear, {
   feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
 }));
 
