@@ -37,13 +37,13 @@ function jaAdjNoteHtml(q) {
 }
 function jaBadge(q) {
   if (q.disp === 'word' && q.adjKind) return q.adjKind === 'na' ? 'な-adjective' : 'い-adjective';
-  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : ['picpick', 'picsent', 'picword'].includes(q.disp) ? 'pictures' : q.disp === 'picopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
+  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'numback' ? (q.listen ? 'numbers, listening' : 'numbers, Japanese first') : q.disp === 'timeback' ? (q.listen ? 'times, listening' : 'times, Japanese first') : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : ['picpick', 'picsent', 'picword'].includes(q.disp) ? 'pictures' : q.disp === 'picopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
 }
 function jaBadgeClass(q) {
   if (q.disp === 'diacritic') return 'diacritic';
   if (q.disp === 'kanji') return 'kanji';
   if (q.disp === 'survival') return 'survival';
-  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp' || ['picpick', 'picsent', 'picword', 'picopp'].includes(q.disp)) return 'kanji';
+  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'numback' || q.disp === 'timeback' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp' || ['picpick', 'picsent', 'picword', 'picopp'].includes(q.disp)) return 'kanji';
   return 'base';
 }
 
@@ -358,6 +358,37 @@ registerJaType({
   },
 });
 
+// Numbers and times the other way (17 Dec 2026): the Japanese, read or heard,
+// and the figure to pick (ja/numbers.js, buildNumberBackDeck). The romaji
+// comes after the answer; while reading, the Aa button gives it as a hint.
+['numback', 'timeback'].forEach(id => registerJaType({
+  id, scoring: 'consistency', longOptions: true,
+  scoreKey: q => q.scoreKey, speechText: q => q.jp,
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)}`,
+  answerHtml: (q, a) => escapeHtmlText(a),
+  revealListen: q => {
+    const cd = document.getElementById('q-char');
+    if (!cd || !cd.querySelector('.listen-play')) return;
+    showBackJapanese(q, cd);
+    cd.style.cursor = 'pointer';
+    cd.onclick = () => speakTarget(q.jp);
+  },
+  render: (q, { charDisplay, container, promptEl }) => {
+    const num = id === 'numback';
+    if (q.listen && soundAllowed()) renderListenPrompt(q, charDisplay, num ? tx('q.hearNumber') : tx('q.hearTime'));
+    else { showBackJapanese(q, charDisplay); promptEl.textContent = num ? tx('q.readNumberBack') : tx('q.readTimeBack'); }
+    jaOptions(container, q.options, q,
+      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-jp">${escapeHtmlText(o)}</span>`,
+      o => o);
+  },
+}));
+function showBackJapanese(q, el) {
+  const len = [...q.jp].length;
+  el.style.fontFamily = JP_FONT;
+  el.style.fontSize = len <= 8 ? '44px' : len <= 14 ? '34px' : len <= 20 ? '28px' : '22px';
+  el.innerHTML = q.jp.split(' ').map(p => `<span style="white-space:nowrap">${markSmallKana(p)}</span>`).join(' ');
+}
+
 // ---- Verb forms, particles, small っ -------------------------------------------
 
 // Each verb form, particle and small っ word is scored under its own key,
@@ -464,7 +495,8 @@ function jaBeforeQuestion(q, ui) {
   // carry over from the previous question.
   const romajiBtn = document.getElementById('romaji-btn');
   if (romajiBtn) {
-    const eligible = q.disp === 'word' && !vocabReversed && !q.picFront && q.answerRomaji;
+    const eligible = (q.disp === 'word' && !vocabReversed && !q.picFront && q.answerRomaji)
+      || ((q.disp === 'numback' || q.disp === 'timeback') && !q.listen);
     romajiBtn.style.display = eligible ? 'inline-flex' : 'none';
     const hasKanji = eligible && KANJI_CHAR_RE.test(q.char);
     romajiBtn.disabled = hasKanji && !q.kanjiReading && !q.kanjiReadingBlocked;

@@ -68,7 +68,9 @@ function tryResumeOrNumbers() {
 /* ---------- Number challenge ---------- */
 
 
-function genNumberDistractors(n) {
+function genNumberDistractors(n) { return genNumberDistractorNums(n).map(c => numToJapanese(c)); }
+// The wrong figures themselves (17 Dec 2026: the other-way drill shows figures).
+function genNumberDistractorNums(n) {
   // Generate 3 plausible wrong readings by mutating one component
   const m = Math.floor(n / 10000);
   const s = Math.floor((n % 10000) / 1000);
@@ -100,7 +102,7 @@ function genNumberDistractors(n) {
     const r = Math.floor(Math.random() * 9999) + 1;
     if (r !== n) candidates.add(r);
   }
-  return [...candidates].slice(0, 3).map(c => numToJapanese(c));
+  return [...candidates].slice(0, 3);
 }
 
 function pickChallengeNumber() {
@@ -134,6 +136,70 @@ function startNumberChallenge() {
   lastSettingsScreen = 'numbers';
   lastDeckBuilder = buildNumberChallengeDeck;
   deck = buildNumberChallengeDeck();
+  current = 0; score = 0; wrong = 0; hints = 0; answered = false; missed = []; missedItems = [];
+  showScreen('drill');
+  renderQuestion();
+}
+
+/* ---------- Numbers and times the other way (17 Dec 2026, Andrew) ----------
+   The Japanese, read (listen = false) or heard (listen = true), and the
+   figure to pick. Scored apart from Reading numbers / times - a different
+   skill, and the one he needed in Japan (announcements, prices, times). The
+   wrong figures are the same near-misses the reading drills use: one digit
+   moved, am/pm swapped, から / まで / に / ごろ changed. */
+function buildNumberBackDeck(listen) {
+  const nums = [];
+  while (nums.length < 10) { const n = pickChallengeNumber(); if (!nums.includes(n)) nums.push(n); }
+  return nums.map(n => {
+    const jp = numToJapanese(n);
+    return {
+      disp: 'numback', groupKey: 'numbers', listen, jp, char: jp,
+      answer: n.toLocaleString(), answerRomaji: numReadingToRomaji(jp),
+      scoreKey: listen ? 'numbers-listen-consistency' : 'numbers-jp-consistency',
+      options: shuffle([n, ...genNumberDistractorNums(n)]).map(x => x.toLocaleString()),
+    };
+  });
+}
+function buildTimeBackDeck(listen) {
+  const used = new Set(), times = [];
+  while (times.length < 10) {
+    const hour = Math.floor(Math.random() * 12) + 1, minute = pickMinute(), frame = pickTimeFrame(), ampm = pickAmpm(frame);
+    const key = [hour, minute, ampm, frame].join('-');
+    if (used.has(key)) continue;
+    used.add(key); times.push({ hour, minute, ampm, frame });
+  }
+  return times.map(t => {
+    const jp = timeToKana(t.hour, t.minute, t.ampm, t.frame);
+    const fig = d => formatTimeDigital(d.hour, d.minute, d.ampm, d.frame);
+    return {
+      disp: 'timeback', groupKey: 'time-challenge', listen, jp, char: jp,
+      answer: fig(t), answerRomaji: timeToRomaji(t.hour, t.minute, t.ampm, t.frame),
+      scoreKey: listen ? 'times-listen-consistency' : 'times-jp-consistency',
+      options: shuffle([fig(t), ...timeBackDistractors(t)]),
+    };
+  });
+}
+// Near misses only, one kind each where it can: the hour, the minutes, am/pm,
+// から / まで / に / ごろ. (The reading drill's padding is a random time,
+// which as a figure stood out a mile.)
+function timeBackDistractors(t) {
+  const fig = d => formatTimeDigital(d.hour, d.minute, d.ampm, d.frame);
+  const ans = fig(t), out = [];
+  const add = d => { const f = fig(d); if (f === ans || out.includes(f)) return false; out.push(f); return true; };
+  const groups = [
+    shuffle([{ ...t, hour: t.hour === 12 ? 1 : t.hour + 1 }, { ...t, hour: t.hour === 1 ? 12 : t.hour - 1 }]),
+    shuffle([5, 10, 30, -5, -10].map(dm => ({ ...t, minute: (t.minute + dm + 60) % 60 }))),
+    t.ampm ? [{ ...t, ampm: t.ampm === 'gozen' ? 'gogo' : 'gozen' }] : [],
+    shuffle(['none', 'kara', 'made', 'ni', 'goro'].filter(f => f !== t.frame).map(f => ({ ...t, frame: f }))),
+  ];
+  for (const g of shuffle(groups.slice())) { if (out.length >= 3) break; for (const d of g) if (add(d)) break; }
+  for (const g of groups) for (const d of g) { if (out.length >= 3) break; add(d); }
+  return out.slice(0, 3);
+}
+function startBackChallenge(kind, listen) {
+  lastSettingsScreen = 'numbers';
+  lastDeckBuilder = () => (kind === 'time' ? buildTimeBackDeck : buildNumberBackDeck)(listen);
+  deck = lastDeckBuilder();
   current = 0; score = 0; wrong = 0; hints = 0; answered = false; missed = []; missedItems = [];
   showScreen('drill');
   renderQuestion();
@@ -549,6 +615,8 @@ function setSingleScoreBar(id, entry) {
 function updateNumberTimeSwatches() {
   setSingleScoreBar('numbers-score-swatch', kanaScores['numbers-consistency']);
   setSingleScoreBar('times-score-swatch', kanaScores['times-consistency']);
+  [['numbers', 'jp'], ['numbers', 'listen'], ['times', 'jp'], ['times', 'listen']].forEach(([k, m]) =>
+    setSingleScoreBar(k + '-' + m + '-score-swatch', kanaScores[k + '-' + m + '-consistency']));
   setSingleScoreBar('counters-score-swatch', kanaScores['counters-consistency']);
 }
 
