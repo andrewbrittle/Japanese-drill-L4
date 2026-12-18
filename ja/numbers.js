@@ -34,6 +34,7 @@ function setNumbersSection(section) {
   currentNumbersSection = section;
   const counterPill = document.getElementById('numbers-section-pill-counters');
   if (counterPill) counterPill.style.display = COUNTERS_ENABLED ? '' : 'none';
+  ['numbers-money-link', 'numbers-money-divider'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = section === 'money' ? 'none' : ''; });
   ['numbers', 'times', 'counters', 'money'].forEach(key => {
     const el = document.getElementById('numbers-section-' + key);
     if (el) el.style.display = key === section ? 'flex' : 'none';

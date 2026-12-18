@@ -102,46 +102,135 @@ function renderGrammarHub(level) {
   return list;
 }
 
-// GRAMMAR PAGE (2026-10-15, Andrew): the Grammar pill on the Vocab screen.
-// Sentence-building cards first ("top" entries, Level 3 then Level 2, plus
-// Desk sheets), then every other note newest first by its "added" date, so
-// the latest grammar covered is always near the top. Each shows its level.
+// GRAMMAR PAGE (2026-10-15; reorganised 18 Dec 2026, Andrew: "in date order
+// doesn't always work when you know the grammar point but can't remember
+// which level it came in"). Three ways in: By topic (the default), Newest
+// first (as before), and a search over every section of every note - its
+// heading, notes, examples and their English. A note that is one subject
+// (で's five jobs) is one entry; a note that bundles several points is split
+// by section, so each point sits under its own topic. New notes: add their
+// keys to GRAMMAR_TOPICS (card = the whole note, card#n = its nth heading).
+const GRAMMAR_TOPICS = [
+  ['Particles', ['object-particle', 'object-particle-l3', 'de-two-jobs', 'place-de', 'de-five-jobs', 'to-ya', 'family-l3#1', 'suki-kara-l4#0', 'plans-kata-l4#4']],
+  ['Verbs', ['fn:showVerbConjugationReference', 'fn:showObjectVerbConjugationReference', 'fn:showVerbConjugationL3Reference', 'noun-shimasu', 'word-parts#3', 'giving-receiving', 'jozu-arimasu-l4#1', 'plans-kata-l4#0', 'jozu-arimasu-l4#2', 'plans-kata-l4#3', 'word-parts#7']],
+  ['Describing — adjectives, likes, how much', ['adjectives-l4', 'adj-extras-l4#0', 'suki-kara-l4#0', 'suki-kara-l4#1', 'jozu-arimasu-l4#0', 'jozu-arimasu-l4#3']],
+  ['Questions', ['nan-nani', 'donna', 'adj-extras-l4#1', 'suki-kara-l4#2', 'plans-kata-l4#2', 'question-negation', 'object-particle-l3#1', 'eigo-de-nan']],
+  ['Invitations and plans', ['inviting', 'suki-kara-l4#5', 'plans-kata-l4#1', 'plans-kata-l4#0', 'mou-mada#3']],
+  ['Time and frequency', ['frequency', 'mou-mada', 'word-parts#4', 'sorekara#1']],
+  ['Joining sentences', ['fn:showL3SentenceOrderReference', 'sorekara', 'adj-extras-l4#2', 'suki-kara-l4#3', 'suki-kara-l4#4', 'plans-kata-l4#2', 'eigo-de-nan#0']],
+  ['Words and politeness', ['word-parts', 'polite-prefix', 'kono-ano', 'family-l3']],
+];
+// What a hand-built note (no sections) can be found by, beyond its title.
+const GRAMMAR_FN_WORDS = {
+  showVerbConjugationReference: 'ます ません ました ませんでした past negative tense conjugate',
+  showObjectVerbConjugationReference: 'を object ます ません ました ませんでした past negative',
+  showVerbConjugationL3Reference: 'ます ません ました ませんでした past negative tense conjugate conjugation',
+  showL3SentenceOrderReference: 'word order は が を に で へ と particles doing going giving receiving being',
+};
+let gpMode = 'topic', gpQuery = '';
+const gpPlain = h => String(h || '').replace(/<[^>]*>/g, '').toLowerCase();
+const gpKana = s => s.replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+// Every entry: the whole note (#-1) and each of its sections, with the text
+// search looks through.
+function gpEntries() {
+  if (gpEntries.cache) return gpEntries.cache;
+  const out = {};
+  [4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).forEach(e => {
+    if (e.fn) { out['fn:' + e.fn] = { key: 'fn:' + e.fn, lvl, label: e.label, note: e.label, fn: e.fn, idx: -1, text: gpPlain(e.label + ' ' + (GRAMMAR_FN_WORDS[e.fn] || '')), added: e.added || '', top: e.top }; return; }
+    const c = GRAMMAR.cards[e.card]; if (!c) return;
+    const whole = { key: e.card, lvl, label: e.label, note: e.label, card: e.card, idx: -1, text: gpPlain(e.label), added: e.added || '', top: e.top };
+    out[e.card] = whole;
+    let n = -1, cur = null;
+    c.blocks.forEach(b => {
+      const words = gpPlain(b.slice(1).filter(x => typeof x === 'string').join(' '));
+      whole.text += ' ' + words;
+      if (b[0] === 'heading') {
+        n++;
+        // A heading that says nothing alone ("Examples", "The trap") is shown with its note's title.
+        const plain = String(b[1]).replace(/<[^>]*>/g, '');
+        const bare = /^(examples?|the trap|answering a question)$/i.test(plain.trim());
+        cur = out[e.card + '#' + n] = { key: e.card + '#' + n, lvl, label: bare ? e.label.split(' — ')[0] + ' — ' + plain.toLowerCase() : plain, note: e.label, card: e.card, idx: n, text: words, added: e.added || '' };
+      } else if (cur) cur.text += ' ' + words;
+    });
+  }));
+  return (gpEntries.cache = out);
+}
+function openGrammarEntry(en) {
+  if (en.fn) { const f = window[en.fn]; if (typeof f === 'function') f(); return; }
+  showGrammarCard(en.card);
+  if (en.idx < 0) return;
+  requestAnimationFrame(() => {
+    const h = document.querySelectorAll('#vocab-ref-list .verb-conj-heading')[en.idx];
+    if (!h) return;
+    window.scrollTo(0, Math.max(0, h.getBoundingClientRect().top + window.scrollY - 90));   // a little room above it
+    h.classList.add('gp-flash'); setTimeout(() => h.classList.remove('gp-flash'), 1600);
+  });
+}
+function setGrammarMode(m) { gpMode = m; gpQuery = ''; renderGrammarPage(); }
 function renderGrammarPage() {
   const view = document.getElementById('match-grammar-view');
   if (!view) return;
   view.innerHTML = '';
-  const all = [];
-  [4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).forEach((e, i) => all.push(Object.assign({ lvl, order: all.length }, e))));
-  const head = text => { const h = document.createElement('div'); h.className = 'grammar-page-head'; h.textContent = text; view.appendChild(h); };
-  const card = (label, lvl, onclick, sub) => {
+  view.className = 'gp-view';
+  const sub = document.querySelector('#screen-grammar .settings-sub');
+  if (sub) sub.textContent = tx('gp.sub');
+  const all = gpEntries();
+  // The search box and the two views.
+  const bar = document.createElement('div');
+  bar.className = 'gp-bar';
+  bar.innerHTML = `<div class="vocab-search-pill gp-search"><input type="search" id="gp-search" class="vocab-search-input" placeholder="${escapeHtmlText(tx('gp.searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`
+    + `<div class="level-filter-row gp-modes"><button type="button" class="level-pill${gpMode === 'topic' ? ' active' : ''}" data-m="topic">${tx('gp.byTopic')}</button><button type="button" class="level-pill${gpMode === 'newest' ? ' active' : ''}" data-m="newest">${tx('gp.newest')}</button></div>`;
+  view.appendChild(bar);
+  bar.querySelectorAll('.gp-modes button').forEach(b => { b.onclick = () => setGrammarMode(b.dataset.m); });
+  const list = document.createElement('div');
+  list.className = 'gp-list';
+  view.appendChild(list);
+  const input = bar.querySelector('#gp-search');
+  input.value = gpQuery;
+  input.oninput = () => { gpQuery = input.value; fill(); };
+  const head = text => { const h = document.createElement('div'); h.className = 'grammar-page-head'; h.textContent = text; list.appendChild(h); };
+  const card = en => {
     const c = document.createElement('div');
     c.className = 'vocab-ref-card grammar-page-card';
-    // "Inviting — ませんか / ましょう": topic bold, the rest after " — " lighter.
-    const cut = label.indexOf(' — ');
-    const labelHtml = cut > 0 ? `${label.slice(0, cut)}<span class="gp-label-rest"> — ${label.slice(cut + 3)}</span>` : label;
-    c.innerHTML = `<span class="gp-text"><span class="gp-label">${labelHtml}</span>${sub ? `<span class="gp-sub">${sub}</span>` : ''}</span>`
-      + `${lvl ? `<span class="gp-lvl gp-lvl-${lvl}">L${lvl}</span>` : ''}<span class="vocab-ref-arrow">→</span>`;
-    c.onclick = onclick;
-    view.appendChild(c);
+    const label = en.label, cut = label.indexOf(' — ');
+    const labelHtml = cut > 0 ? `${markSmallKana(label.slice(0, cut))}<span class="gp-label-rest"> — ${markSmallKana(label.slice(cut + 3))}</span>` : markSmallKana(label);
+    const subLine = en.idx >= 0 ? `<span class="gp-sub">${tx('gp.inNote', { n: markSmallKana(en.note.split(' — ')[0]) })}</span>` : '';
+    c.innerHTML = `<span class="gp-text"><span class="gp-label">${labelHtml}</span>${subLine}</span><span class="gp-lvl gp-lvl-${en.lvl}">L${en.lvl}</span><span class="vocab-ref-arrow">→</span>`;
+    c.onclick = () => openGrammarEntry(en);
+    list.appendChild(c);
   };
-  const open = e => e.card ? () => showGrammarCard(e.card) : () => { const fn = window[e.fn]; if (typeof fn === 'function') fn(); };
-  // Sentence building moved to its own tab, 作文 (2026-10-23) - renderBuildPage.
-  // Study guides moved to Course (10 Dec 2026, navigation stage 2).
-  head('Grammar notes — newest first');
-  all.filter(e => !e.top).sort((a, b) => (b.added || '').localeCompare(a.added || '') || a.order - b.order)
-    .forEach(e => card(e.label, e.lvl, open(e)));
-  // TABLES (2026-11-05) moved to すうじ (10 Dec 2026, navigation stage 2):
-  // the time-word tables to Times, the counters tables were already beside
-  // the counters quiz.
-  // The two standalone notes pages, as before only with Untaught switched on.
-  if (appSettings.showUntaught) {
-    [['./sentence-structure-notes.html', 'Notes: Japanese sentence structure'], ['./japanese-vs-english-notes.html', 'Notes: Japanese vs English structure']].forEach(([href, label]) => {
-      const a = document.createElement('a');
-      a.className = 'vocab-ref-card grammar-page-card'; a.href = href; a.target = '_blank'; a.rel = 'noopener';
-      a.innerHTML = `<span class="gp-text"><span class="gp-label">${label.replace('Notes: ', 'Notes<span class="gp-label-rest"> — ') + '</span>'}</span></span><span class="vocab-ref-arrow">→</span>`;
-      view.appendChild(a);
-    });
-  }
+  const fill = () => {
+    list.innerHTML = '';
+    const q = gpKana(gpPlain(gpQuery).trim());
+    // "invite" finds inviting too: a long English word is also tried without its last e.
+    const q2 = /^[a-z]{5,}e$/.test(q) ? q.slice(0, -1) : '';
+    if (q) {
+      const hits = Object.values(all).filter(en => en.idx >= 0 || en.fn || !Object.keys(all).some(k => k.startsWith(en.key + '#')))
+        .filter(en => { const t = gpKana(en.text + ' ' + gpPlain(en.label)); return t.includes(q) || (q2 && t.includes(q2)); });
+      if (!hits.length) { const p = document.createElement('div'); p.className = 'gp-none'; p.textContent = tx('gp.none'); list.appendChild(p); return; }
+      head(tx('gp.found', { n: hits.length }));
+      // Sections with it in their heading first (a search for で lists で's own notes before every です).
+      const inHead = en => gpKana(gpPlain(en.label)).includes(q) ? 0 : 1;
+      hits.sort((a, b) => inHead(a) - inHead(b) || b.lvl - a.lvl).forEach(card);
+      return;
+    }
+    if (gpMode === 'topic') {
+      GRAMMAR_TOPICS.forEach(([t, keys]) => { head(t); keys.forEach(k => { if (all[k]) card(all[k]); }); });
+    } else {
+      Object.values(all).filter(en => en.idx < 0).sort((a, b) => (b.added || '').localeCompare(a.added || '')).forEach(card);
+    }
+    // The two standalone notes pages, as before only with Untaught switched on.
+    if (appSettings.showUntaught) {
+      head(tx('gp.more'));
+      [['./sentence-structure-notes.html', 'Notes: Japanese sentence structure'], ['./japanese-vs-english-notes.html', 'Notes: Japanese vs English structure']].forEach(([href, label]) => {
+        const a = document.createElement('a');
+        a.className = 'vocab-ref-card grammar-page-card'; a.href = href; a.target = '_blank'; a.rel = 'noopener';
+        a.innerHTML = `<span class="gp-text"><span class="gp-label">${label.replace('Notes: ', 'Notes<span class="gp-label-rest"> — ') + '</span>'}</span></span><span class="vocab-ref-arrow">→</span>`;
+        list.appendChild(a);
+      });
+    }
+  };
+  fill();
 }
 
 function showGrammarPage() {
@@ -160,38 +249,31 @@ function showBuildPage() {
 function renderBuildPage() {
   const view = document.getElementById('build-view');
   if (!view) return;
+  // Tiles like every other tab (18 Dec 2026, Andrew: the list was the odd
+  // one out). Two sections; a tile has a score bar only where its drill keeps
+  // per-word scores (Picture sentences). The builder's part scores - the
+  // "which parts need work" panels - sit full width under their section.
   view.innerHTML = '';
-  const head = text => { const h = document.createElement('div'); h.className = 'grammar-page-head'; h.textContent = text; view.appendChild(h); };
-  const card = (label, lvl, onclick, sub) => {
-    const c = document.createElement('div');
-    c.className = 'vocab-ref-card grammar-page-card';
-    const cut = label.indexOf(' — ');
-    const labelHtml = cut > 0 ? `${label.slice(0, cut)}<span class="gp-label-rest"> — ${label.slice(cut + 3)}</span>` : label;
-    c.innerHTML = `<span class="gp-text"><span class="gp-label">${labelHtml}</span>${sub ? `<span class="gp-sub">${sub}</span>` : ''}</span>`
-      + `${lvl ? `<span class="gp-lvl gp-lvl-${lvl}">L${lvl}</span>` : ''}<span class="vocab-ref-arrow">→</span>`;
-    c.onclick = onclick;
-    view.appendChild(c);
-  };
-  // (2026-10-23, Andrew) The references first, a fine line, then the two
-  // ways to practise - the builder (free) and the challenge (tested), with
-  // the challenge's part scores under it.
-  card('Sentences to read', null, showReadSentence, 'A sentence or short exchange like the daily card\'s — another at a tap, romaji and English optional');
-  card(tx('ri.title'), null, showReadIt, tx('ri.cardSub'));
-  [4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).filter(e => e.top).forEach(e =>
-    card(e.label, lvl, e.card ? () => showGrammarCard(e.card) : () => { const fn = window[e.fn]; if (typeof fn === 'function') fn(); })));
-  card('Desk sheets', null, showDeskSheets, 'Printable word lists for putting sentences together yourself, plus the verbs, adjectives, things and family sheets');
-  view.insertAdjacentHTML('beforeend', '<div class="section-divider build-divider"></div>');
-  card('Sentence builder', null, () => showSentenceBuilder(false), 'Tap a word from each column to make any sentence, and hear it');
-  card('Sentence challenge', null, () => showSentenceBuilder(true), 'An English sentence to build in Japanese, checked part by part');
-  const partsHtml = sbPartsPanelHtml(false);
-  if (partsHtml) view.insertAdjacentHTML('beforeend', partsHtml);
-  // Picture sentences moved here from Pictures (10 Dec 2026, navigation stage 2).
-  card(tx('page.picture-sentences'), null, () => nvGo(() => startPicSent('all')), tx('page.picture-sentences-desc'));
-  card('Answer it', null, () => showSentenceBuilder('answer'), 'A question in Japanese, like the ones in class — build your answer');
-  card('Reading challenge', null, () => showSentenceBuilder('reverse'), 'A Japanese sentence to read: pick the English for each part');
-  card('Reading passage', null, showReadingPassage, 'A short diary of someone\'s day to read, then true or false — like the handouts');
-  const partsHtmlR = sbPartsPanelHtml(true);
-  if (partsHtmlR) view.insertAdjacentHTML('beforeend', partsHtmlR);
+  view.className = 'nv-view'; view.style.display = '';
+  const grid = head => { view.appendChild(nvEl('div', 'grammar-page-head', head)); const g = nvEl('div', 'nv-grid'); view.appendChild(g); return g; };
+  const read = grid(tx('build.readOrder'));
+  read.appendChild(nvCard(tx('build.sentencesToRead'), tx('build.sentencesToReadSub'), null, showReadSentence));
+  read.appendChild(nvCard(tx('ri.title'), tx('build.readItSub'), null, showReadIt));
+  [4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).filter(e => e.top).forEach(e => {
+    const [name, rest] = e.label.split(' — ');
+    read.appendChild(nvCard(name, (rest ? rest.charAt(0).toUpperCase() + rest.slice(1) + ' · ' : '') + 'L' + lvl, null,
+      e.card ? () => showGrammarCard(e.card) : () => { const fn = window[e.fn]; if (typeof fn === 'function') fn(); }));
+  }));
+  read.appendChild(nvCard(tx('build.deskSheets'), tx('build.deskSheetsSub'), null, showDeskSheets));
+  const build = grid(tx('build.buildAnswer'));
+  build.appendChild(nvCard(tx('build.builder'), tx('build.builderSub'), null, () => showSentenceBuilder(false)));
+  build.appendChild(nvCard(tx('build.challenge'), tx('build.challengeSub'), null, () => showSentenceBuilder(true)));
+  build.appendChild(nvCard(tx('page.picture-sentences'), tx('build.picSentSub'), picSentScoreItems('all'), () => nvGo(() => startPicSent('all'))));
+  build.appendChild(nvCard(tx('build.answerIt'), tx('build.answerItSub'), null, () => showSentenceBuilder('answer')));
+  build.appendChild(nvCard(tx('build.readingChallenge'), tx('build.readingChallengeSub'), null, () => showSentenceBuilder('reverse')));
+  build.appendChild(nvCard(tx('build.passage'), tx('build.passageSub'), null, showReadingPassage));
+  const panels = sbPartsPanelHtml(false) + sbPartsPanelHtml(true);
+  if (panels) view.insertAdjacentHTML('beforeend', panels);
 }
 
 function showGrammarCard(key) {

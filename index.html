@@ -675,6 +675,12 @@
   .score-big { font-size: 56px; font-weight: 700; color: var(--accent); }
   .score-sub { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-top: 4px; margin-bottom: 1.5rem; }
   .missed-label { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 0.75rem; }
+  /* Results: missed words as small cards (18 Dec 2026). */
+  .missed-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+  .missed-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--red); background: var(--surface2); color: var(--text); cursor: pointer; font-family: inherit; max-width: 100%; }
+  .missed-chip-w { font-size: 19px; font-weight: 700; color: var(--red); word-break: keep-all; }
+  .missed-chip-m { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .missed-chip-w { font-family: 'BIZ UDPGothic', sans-serif; }
   .missed-chars { font-size: 32px; letter-spacing: 8px; line-height: 1.8; margin-bottom: 1.5rem; color: var(--red); font-family: 'BIZ UDPGothic', sans-serif; }
   .no-missed { font-size: 14px; font-weight: 600; color: var(--green); margin-bottom: 1.5rem; }
 
@@ -924,6 +930,14 @@
      gold/bold of other ref cards, so the gold headings stand out. The topic
      (before " — ") is bold; the explanation after it is lighter and grey. */
   .grammar-page-card { gap: 8px; }
+  /* Grammar notes page (18 Dec 2026): search, two views, a found section flashes. */
+  .gp-view { display: flex; flex-direction: column; gap: 0.6rem; }
+  .gp-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .gp-bar { display: flex; flex-direction: column; gap: 0.5rem; }
+  .gp-search { width: 100%; box-sizing: border-box; }
+  .gp-none { text-align: center; color: var(--text-muted); font-size: 14px; padding: 1rem 0; }
+  .grammar-page-card .gp-sub { display: block; font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 2px; font-family: 'BIZ UDPGothic', -apple-system, sans-serif; }
+  .verb-conj-heading.gp-flash { background: var(--accent-dim); border-radius: 6px; transition: background 0.3s; }
   #build-view { flex-direction: column; gap: 0.5rem; }
   .build-divider { margin: 0.6rem 0; }
   .vocab-ref-card.grammar-page-card { color: var(--text); font-weight: 500; font-size: 13.5px; } /* beats .vocab-ref-card's gold, defined later */
@@ -1527,6 +1541,7 @@
   .kanji-tile-grid .tile-row { display: flex; gap: 6px; flex-basis: 100%; }
   .kanji-tile-grid .tile-row .kana-ref-card { flex: 1 1 0; }
   .kana-ref-char {
+    display: block; max-width: 100%; word-break: keep-all; overflow-wrap: normal;
     font-family: 'BIZ UDPGothic', sans-serif;
     font-size: 28px; font-weight: 600; color: var(--text);
     line-height: 1;
@@ -1875,7 +1890,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261218.002</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261218.004</div>
   </div>
 
   <!-- How things look (16 Dec 2026): theme, layout, word-list tiles and the
@@ -2416,7 +2431,7 @@
       <button class="level-pill" id="numbers-section-pill-times" onclick="setNumbersSection('times')" data-t="types.times"></button>
       <button class="level-pill" id="numbers-section-pill-numbers" onclick="setNumbersSection('numbers')" data-t="types.numbers"></button>
       <button class="level-pill" id="numbers-section-pill-counters" onclick="setNumbersSection('counters')" data-t="page.counters"></button>
-      <button class="level-pill" id="numbers-section-pill-money" onclick="setNumbersSection('money')" data-t="page.money"></button>
+      <button class="level-pill" id="numbers-section-pill-money" onclick="setNumbersSection('money')" data-t="page.money" style="display:none;"></button>
     </div>
 
     <div id="numbers-section-numbers">
@@ -2615,6 +2630,13 @@
         <input class="number-tool-input" id="money-convert-input" type="number" inputmode="decimal" min="0" step="1" placeholder="0" oninput="updateMoneyConverter()">
         <div class="number-tool-output" id="money-convert-output"></div>
       </div>
+    </div>
+
+    <!-- Money is a trip calculator, not a drill (18 Dec 2026): a link at the
+         foot of the page instead of a fourth pill, which wrapped on a phone. -->
+    <div class="section-divider" id="numbers-money-divider"></div>
+    <div class="vocab-ref-card" id="numbers-money-link" onclick="setNumbersSection('money')">
+      <span data-t="page.money-link"></span><span class="vocab-ref-arrow">→</span>
     </div>
   </div>
 
@@ -3091,44 +3113,44 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=261218.002"></script>
-<script src="ja/groups.js?v=261218.002"></script>
-<script src="ja/grammar.js?v=261218.002"></script>
-<script src="ja/kana-strokes.js?v=261218.002"></script>
+<script src="ja/vocab.js?v=261218.004"></script>
+<script src="ja/groups.js?v=261218.004"></script>
+<script src="ja/grammar.js?v=261218.004"></script>
+<script src="ja/kana-strokes.js?v=261218.004"></script>
 <script type="module">
-import ja from './lang/ja.js?v=261218.002';
+import ja from './lang/ja.js?v=261218.004';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=261218.002"></script>
-<script defer src="ja/text-en.js?v=261218.002"></script>
-<script defer src="core/text.js?v=261218.002"></script>
-<script defer src="ja/app.js?v=261218.002"></script>
-<script defer src="core/core.js?v=261218.002"></script>
-<script defer src="core/layout.js?v=261218.002"></script>
-<script defer src="core/playthrough.js?v=261218.002"></script>
-<script defer src="core/progress.js?v=261218.002"></script>
-<script defer src="core/sync.js?v=261218.002"></script>
-<script defer src="core/picker.js?v=261218.002"></script>
-<script defer src="core/questions.js?v=261218.002"></script>
-<script defer src="core/pictures.js?v=261218.002"></script>
-<script defer src="ja/numbers.js?v=261218.002"></script>
-<script defer src="ja/forms.js?v=261218.002"></script>
-<script defer src="ja/notes.js?v=261218.002"></script>
-<script defer src="ja/reading.js?v=261218.002"></script>
-<script defer src="ja/sentences.js?v=261218.002"></script>
-<script defer src="core/builder.js?v=261218.002"></script>
-<script defer src="ja/builder.js?v=261218.002"></script>
-<script defer src="ja/daily.js?v=261218.002"></script>
-<script defer src="ja/readit.js?v=261218.002"></script>
-<script defer src="ja/pictures.js?v=261218.002"></script>
-<script defer src="ja/guides.js?v=261218.002"></script>
-<script defer src="ja/kana.js?v=261218.002"></script>
-<script defer src="ja/kanji-500.js?v=261218.002"></script>
-<script defer src="ja/kanji-seen.js?v=261218.002"></script>
-<script defer src="ja/kanji.js?v=261218.002"></script>
-<script defer src="ja/legacy.js?v=261218.002"></script>
-<script defer src="ja/questions.js?v=261218.002"></script>
-<script defer src="core/nav.js?v=261218.002"></script>
-<script defer src="ja/nav.js?v=261218.002"></script>
+<script defer src="ui/en.js?v=261218.004"></script>
+<script defer src="ja/text-en.js?v=261218.004"></script>
+<script defer src="core/text.js?v=261218.004"></script>
+<script defer src="ja/app.js?v=261218.004"></script>
+<script defer src="core/core.js?v=261218.004"></script>
+<script defer src="core/layout.js?v=261218.004"></script>
+<script defer src="core/playthrough.js?v=261218.004"></script>
+<script defer src="core/progress.js?v=261218.004"></script>
+<script defer src="core/sync.js?v=261218.004"></script>
+<script defer src="core/picker.js?v=261218.004"></script>
+<script defer src="core/questions.js?v=261218.004"></script>
+<script defer src="core/pictures.js?v=261218.004"></script>
+<script defer src="ja/numbers.js?v=261218.004"></script>
+<script defer src="ja/forms.js?v=261218.004"></script>
+<script defer src="ja/notes.js?v=261218.004"></script>
+<script defer src="ja/reading.js?v=261218.004"></script>
+<script defer src="ja/sentences.js?v=261218.004"></script>
+<script defer src="core/builder.js?v=261218.004"></script>
+<script defer src="ja/builder.js?v=261218.004"></script>
+<script defer src="ja/daily.js?v=261218.004"></script>
+<script defer src="ja/readit.js?v=261218.004"></script>
+<script defer src="ja/pictures.js?v=261218.004"></script>
+<script defer src="ja/guides.js?v=261218.004"></script>
+<script defer src="ja/kana.js?v=261218.004"></script>
+<script defer src="ja/kanji-500.js?v=261218.004"></script>
+<script defer src="ja/kanji-seen.js?v=261218.004"></script>
+<script defer src="ja/kanji.js?v=261218.004"></script>
+<script defer src="ja/legacy.js?v=261218.004"></script>
+<script defer src="ja/questions.js?v=261218.004"></script>
+<script defer src="core/nav.js?v=261218.004"></script>
+<script defer src="ja/nav.js?v=261218.004"></script>
 </body>
 </html>

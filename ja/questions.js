@@ -37,7 +37,16 @@ function jaAdjNoteHtml(q) {
 }
 function jaBadge(q) {
   if (q.disp === 'word' && q.adjKind) return q.adjKind === 'na' ? 'な-adjective' : 'い-adjective';
-  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'numback' ? (q.listen ? 'numbers, listening' : 'numbers, Japanese first') : q.disp === 'numtype' ? 'numbers, typing' : q.disp === 'countsay' ? 'counters' : q.disp === 'timetype' ? 'times, typing' : q.disp === 'timeback' ? (q.listen ? 'times, listening' : 'times, Japanese first') : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : ['picpick', 'picsent', 'picword', 'pichear'].includes(q.disp) ? 'pictures' : q.disp === 'picopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
+  // One style for every drill (18 Dec 2026): what it is · how it's asked.
+  const how = q.listen ? 'listening' : 'Japanese first';
+  const L = {
+    word: 'Words · reading', number: 'Numbers · reading', time: 'Times · reading',
+    numback: 'Numbers · ' + how, timeback: 'Times · ' + how, numtype: 'Numbers · typing', timetype: 'Times · typing',
+    counter: 'Counters · reading', countsay: 'Counters · say how many',
+    verbform: q.adj ? 'Adjective forms' : 'Verb forms', particle: 'Particles', sokuon: 'Small っ',
+    adjopp: 'Opposites', picopp: 'Opposites', picpick: 'Pictures', picsent: 'Pictures', picword: 'Pictures', pichear: 'Pictures',
+  };
+  return L[q.disp] || BADGE_LABELS[q.groupKey] || q.groupKey;
 }
 function jaBadgeClass(q) {
   if (q.disp === 'diacritic') return 'diacritic';
