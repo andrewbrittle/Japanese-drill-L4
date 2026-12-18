@@ -817,7 +817,7 @@ window.JP_DRILL_VOCAB = {
       {jp:'コロッケ', romaji:'korokke', en:'croquette', tags:['L3','food-drink-l3','food-type','loanwords-l3','taught','l3-5'], dateAdded:'2026-10-27'},
       {jp:'シュークリーム', romaji:'shuukuriimu', en:'cream puff', tags:['L3','food-drink-l3','food-type','loanwords-l3','taught','l3-5'], dateAdded:'2026-10-27'},
       {jp:'ソフトクリーム', romaji:'sofuto kuriimu', en:'soft-serve ice cream', tags:['L3','food-drink-l3','food-type','loanwords-l3','taught','l3-5'], dateAdded:'2026-10-27'},
-      {jp:'ショートケーキ', romaji:'shooto keeki', en:'strawberry sponge cake', tags:['L3','food-drink-l3','food-type','loanwords-l3','taught','l3-5'], dateAdded:'2026-10-27'},
+      {jp:'ショートケーキ', romaji:'shooto keeki', en:'strawberry shortcake', note:'In Japan: a light sponge cake with cream and strawberries, not a biscuit-style shortcake.', tags:['L3','food-drink-l3','food-type','loanwords-l3','taught','l3-5'], dateAdded:'2026-10-27'},
     ],
   },
   'vocab-verbs-l3': {

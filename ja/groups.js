@@ -110,7 +110,7 @@ window.JP_NAV_SECTIONS = [
     { key: "sweets", label: "Fruit, sweets and snacks", words: [
       "チョコレート|chocolate", "チョコ|chocolate (short for チョコレート)", "マシュマロ|marshmallow", "おかし|sweets / snacks", "ケーキ|cake", "マカロン|macaron",
       "ビスケット|biscuit", "ドーナッツ|doughnut", "アイスクリーム|ice cream", "どらやき|dorayaki (pancakes with sweet bean filling)", "シュークリーム|cream puff", "ソフトクリーム|soft-serve ice cream",
-      "ショートケーキ|strawberry sponge cake", "ポテトチップス|crisps", "りんご|apple", "バナナ|banana", "くだもの|fruit", "すいか|watermelon",
+      "ショートケーキ|strawberry shortcake", "ポテトチップス|crisps", "りんご|apple", "バナナ|banana", "くだもの|fruit", "すいか|watermelon",
       "ぶどう|grapes", "ヨーグルト|yoghurt", "パンケーキ|pancake",
     ] },
     { key: "drinks", label: "Drinks", words: [
