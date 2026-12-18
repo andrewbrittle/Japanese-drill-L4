@@ -25,7 +25,9 @@ let currentNumbersSection = 'times';
 // references, specific-counter tool, scores); this just hides the Counters
 // pill. Set to true to bring them back - check them against how the class
 // teaches them first (なな for 7 etc.).
-const COUNTERS_ENABLED = false;
+// Back on 18 Dec 2026 for the final L4 (Andrew): readings follow Minna no
+// Nihongo where it says, otherwise common usage; なな and しち both stand.
+const COUNTERS_ENABLED = true;
 
 function setNumbersSection(section) {
   if (section === 'counters' && !COUNTERS_ENABLED) section = 'times';
@@ -51,7 +53,7 @@ function setNumbersSection(section) {
 // itself (see showNumbersScreen), so it can't reliably answer "is the
 // pending drill genuinely mine" the way this needs.
 function isPendingDrillNumbers() {
-  return deck.length > 0 && current < deck.length && deck[0] && (deck[0].disp === 'number' || deck[0].disp === 'time' || deck[0].disp === 'counter');
+  return deck.length > 0 && current < deck.length && deck[0] && ['number', 'time', 'counter', 'numback', 'timeback', 'numtype', 'timetype', 'countsay'].includes(deck[0].disp);
 }
 
 function tryResumeOrNumbers() {
@@ -195,6 +197,63 @@ function timeBackDistractors(t) {
   for (const g of shuffle(groups.slice())) { if (out.length >= 3) break; for (const d of g) if (add(d)) break; }
   for (const g of groups) for (const d of g) { if (out.length >= 3) break; add(d); }
   return out.slice(0, 3);
+}
+// TYPING (18 Dec 2026, Andrew - the last piece for the final L4): the figure
+// is shown and its reading typed, in kana or in romaji, whichever comes to
+// hand. Both なな and しち are right for 7 (the course has moved from one to
+// the other; both are heard). Scored apart (numbers-type / times-type).
+function buildTypeDeck(kind) {
+  return (kind === 'time' ? buildTimeBackDeck(false) : buildNumberBackDeck(false)).map(q => Object.assign(q, {
+    disp: kind === 'time' ? 'timetype' : 'numtype',
+    figure: q.answer, answer: q.jp,
+    scoreKey: kind === 'time' ? 'times-type-consistency' : 'numbers-type-consistency',
+  }));
+}
+function startTypeChallenge(kind) {
+  lastSettingsScreen = 'numbers';
+  lastDeckBuilder = () => buildTypeDeck(kind);
+  deck = lastDeckBuilder();
+  current = 0; score = 0; wrong = 0; hints = 0; answered = false; missed = []; missedItems = [];
+  showScreen('drill');
+  renderQuestion();
+}
+// Every way of saying it that counts as right: なな and しち swapped either way.
+function readingForms(s, seven) {
+  const out = new Set([s]);
+  const [a, b] = seven;
+  out.add(s.split(a).join(b)); out.add(s.split(b).join(a));
+  return [...out];
+}
+function chooseTypedReading(raw, q) {
+  if (answered) return;
+  answered = true;
+  const input = document.getElementById('type-answer-input');
+  const btn = document.getElementById('type-answer-submit');
+  if (input) input.disabled = true;
+  if (btn) btn.disabled = true;
+  const isKana = /[\u3040-\u30ff]/.test(raw || '');
+  let typed, forms;
+  if (isKana) { typed = normaliseTypedJapanese(raw); forms = readingForms(q.jp, ['なな', 'しち']).map(normaliseTypedJapanese); }
+  else { const c = s => canonicalizeRomaji(s).replace(/[\s'-]/g, ''); typed = c(raw); forms = readingForms(q.answerRomaji, ['nana', 'shichi']).map(c); }
+  const isCorrect = !!typed && forms.includes(typed);
+  const nearly = !isCorrect && !!typed && forms.some(f => isNearly(typed, f, isKana));
+  if (input) input.classList.add(isCorrect ? 'correct' : nearly ? 'nearly' : 'wrong');
+  recordTypedAnswer(q, isCorrect ? 'exact' : nearly ? 'nearly' : 'wrong');
+  const fb = document.getElementById('q-feedback');
+  const shown = `${markSmallKana(q.jp)} (${escapeHtmlText(q.answerRomaji)})`;
+  if (isCorrect) { score++; fb.innerHTML = tx('drill.correct') + ' — ' + shown; fb.className = 'feedback good'; }
+  else if (nearly) { score++; fb.innerHTML = tx('q.nearlyCheckIt', { a: shown }); fb.className = 'feedback nearly'; }
+  else {
+    wrong++; fb.innerHTML = tx('drill.notQuite', { a: shown }); fb.className = 'feedback bad';
+    const k = q.figure + '|' + q.jp;
+    if (!missed.includes(k)) { missed.push(k); missedItems.push(q); }
+  }
+  document.getElementById('stat-correct').textContent = score;
+  document.getElementById('stat-wrong').textContent = wrong;
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.visibility = 'visible';
+  nextBtn.innerHTML = (current + 1 < deck.length ? tx('drill.next') : tx('drill.seeResults')) + '<span class="kbd-hint">' + tx('drill.keySpace') + '</span>';
+  speakTarget(q.jp);
 }
 function startBackChallenge(kind, listen) {
   lastSettingsScreen = 'numbers';
@@ -615,9 +674,10 @@ function setSingleScoreBar(id, entry) {
 function updateNumberTimeSwatches() {
   setSingleScoreBar('numbers-score-swatch', kanaScores['numbers-consistency']);
   setSingleScoreBar('times-score-swatch', kanaScores['times-consistency']);
-  [['numbers', 'jp'], ['numbers', 'listen'], ['times', 'jp'], ['times', 'listen']].forEach(([k, m]) =>
+  [['numbers', 'jp'], ['numbers', 'listen'], ['numbers', 'type'], ['times', 'jp'], ['times', 'listen'], ['times', 'type']].forEach(([k, m]) =>
     setSingleScoreBar(k + '-' + m + '-score-swatch', kanaScores[k + '-' + m + '-consistency']));
   setSingleScoreBar('counters-score-swatch', kanaScores['counters-consistency']);
+  setSingleScoreBar('counters-say-score-swatch', kanaScores['counters-say-consistency']);
 }
 
 // Day/week/month/year x past/present/future - the classic "kinou/kyou/ashita"
@@ -970,6 +1030,52 @@ function startCounterQuizChallenge(selectedKeys) {
   const builder = () => buildCounterQuizDeck(selectedKeys);
   lastDeckBuilder = builder;
   deck = builder();
+  current = 0; score = 0; wrong = 0; hints = 0; answered = false; missed = []; missedItems = [];
+  showScreen('drill');
+  renderQuestion();
+}
+
+// SAY HOW MANY (18 Dec 2026, Andrew: "three cats -> さんびき") - the other
+// way round from Reading counters: the English count is shown and the
+// Japanese picked. The wrong choices are what makes it worth doing: the same
+// counter with the wrong sound change (さんひき, さんぴき), the plain number
+// with no change (いちこ for いっこ), and the right number with another
+// counter (さんぼん). 8 keeps its plain form out of the wrong ones, since
+// はちほん, はちこ and the like are heard too. All ten counters, no choosing.
+const COUNTER_SUFFIX = { nin: 'にん', ko: 'こ', hon: 'ほん', mai: 'まい', hiki: 'ひき', satsu: 'さつ', dai: 'だい', kai: 'かい', sai: 'さい' };
+const PLAIN_NUM = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう', 'じゅう'];
+function counterWrongForms(key, n) {
+  const right = COUNTER_ITEM_UNITS[key].items[n - 1][0], suf = COUNTER_SUFFIX[key], out = new Set();
+  if (!suf) return [];
+  if (n !== 8) out.add(PLAIN_NUM[n] + suf);
+  if (key === 'hon' || key === 'hiki') {
+    const prefix = right.slice(0, right.length - suf.length), tail = suf.slice(1);
+    (key === 'hon' ? ['ほ', 'ぼ', 'ぽ'] : ['ひ', 'び', 'ぴ']).forEach(x => out.add(prefix + x + tail));
+  }
+  out.delete(right);
+  return shuffle([...out]);
+}
+function buildCounterSayDeck() {
+  const keys = Object.keys(COUNTER_ITEM_UNITS), used = new Set(), out = [];
+  let tries = 0;
+  while (out.length < 10 && tries++ < 300) {
+    const key = keys[Math.floor(Math.random() * keys.length)], n = Math.floor(Math.random() * 10) + 1;
+    if (used.has(key + n)) continue;
+    const [jp, romaji] = COUNTER_ITEM_UNITS[key].items[n - 1];
+    const opts = [jp];
+    counterWrongForms(key, n).slice(0, 2).forEach(w => { if (!opts.includes(w)) opts.push(w); });
+    shuffle(keys.filter(k => k !== key)).forEach(k => { const w = COUNTER_ITEM_UNITS[k].items[n - 1][0]; if (opts.length < 4 && !opts.includes(w)) opts.push(w); });
+    if (opts.length < 4) continue;
+    used.add(key + n);
+    out.push({ disp: 'countsay', groupKey: 'counter-quiz', char: counterQuizPhrase(key, n), answer: jp, jp, answerRomaji: romaji,
+      counterKey: key, n, options: shuffle(opts), scoreKey: 'counters-say-consistency' });
+  }
+  return out;
+}
+function startCounterSay() {
+  lastSettingsScreen = 'numbers';
+  lastDeckBuilder = buildCounterSayDeck;
+  deck = buildCounterSayDeck();
   current = 0; score = 0; wrong = 0; hints = 0; answered = false; missed = []; missedItems = [];
   showScreen('drill');
   renderQuestion();

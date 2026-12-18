@@ -37,13 +37,13 @@ function jaAdjNoteHtml(q) {
 }
 function jaBadge(q) {
   if (q.disp === 'word' && q.adjKind) return q.adjKind === 'na' ? 'な-adjective' : 'い-adjective';
-  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'numback' ? (q.listen ? 'numbers, listening' : 'numbers, Japanese first') : q.disp === 'timeback' ? (q.listen ? 'times, listening' : 'times, Japanese first') : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : ['picpick', 'picsent', 'picword', 'pichear'].includes(q.disp) ? 'pictures' : q.disp === 'picopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
+  return q.disp === 'number' ? 'numbers' : q.disp === 'word' ? 'word reading' : q.disp === 'time' ? 'time reading' : q.disp === 'numback' ? (q.listen ? 'numbers, listening' : 'numbers, Japanese first') : q.disp === 'numtype' ? 'numbers, typing' : q.disp === 'countsay' ? 'counters' : q.disp === 'timetype' ? 'times, typing' : q.disp === 'timeback' ? (q.listen ? 'times, listening' : 'times, Japanese first') : q.disp === 'counter' ? 'counter reading' : q.disp === 'verbform' ? (q.adj ? 'adjective forms' : 'verb forms') : q.disp === 'particle' ? 'particles' : q.disp === 'sokuon' ? 'small っ' : q.disp === 'adjopp' ? 'opposites' : ['picpick', 'picsent', 'picword', 'pichear'].includes(q.disp) ? 'pictures' : q.disp === 'picopp' ? 'opposites' : (BADGE_LABELS[q.groupKey] || q.groupKey);
 }
 function jaBadgeClass(q) {
   if (q.disp === 'diacritic') return 'diacritic';
   if (q.disp === 'kanji') return 'kanji';
   if (q.disp === 'survival') return 'survival';
-  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'numback' || q.disp === 'timeback' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp' || ['picpick', 'picsent', 'picword', 'picopp', 'pichear'].includes(q.disp)) return 'kanji';
+  if (q.disp === 'number' || q.disp === 'time' || q.disp === 'numback' || q.disp === 'timeback' || q.disp === 'numtype' || q.disp === 'timetype' || q.disp === 'countsay' || q.disp === 'counter' || q.disp === 'verbform' || q.disp === 'particle' || q.disp === 'sokuon' || q.disp === 'adjopp' || ['picpick', 'picsent', 'picword', 'picopp', 'pichear'].includes(q.disp)) return 'kanji';
   return 'base';
 }
 
@@ -382,6 +382,37 @@ registerJaType({
       o => o);
   },
 }));
+// Numbers and times typed (18 Dec 2026, ja/numbers.js startTypeChallenge):
+// the figure, and a box for its reading in kana or romaji.
+['numtype', 'timetype'].forEach(id => registerJaType({
+  id, scoring: 'consistency',
+  scoreKey: q => q.scoreKey, speechText: q => q.jp,
+  render: (q, { charDisplay, container, promptEl }) => {
+    charDisplay.style.fontFamily = SANS;
+    const len = q.figure.length;
+    charDisplay.style.fontSize = len <= 8 ? '56px' : len <= 13 ? '40px' : '32px';
+    charDisplay.textContent = q.figure;
+    promptEl.textContent = id === 'numtype' ? tx('q.typeNumber') : tx('q.typeTime');
+    renderTypeAnswerInput(container, tx('q.typeKanaOrRomaji'), raw => chooseTypedReading(raw, q), false);
+  },
+}));
+// Say how many (ja/numbers.js buildCounterSayDeck): the English count, and
+// four Japanese counts to pick from.
+registerJaType({
+  id: 'countsay', scoring: 'consistency',
+  scoreKey: q => q.scoreKey, speechText: q => q.jp,
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)}` + (q.counterKey === 'nin' && q.n === 7 ? ` ${tx('q.alsoShichinin')}` : ''),
+  answerHtml: (q, a) => markSmallKana(a),
+  render: (q, { charDisplay, container, promptEl }) => {
+    charDisplay.style.fontFamily = SANS;
+    charDisplay.style.fontSize = q.char.length <= 12 ? '40px' : q.char.length <= 20 ? '32px' : '26px';
+    charDisplay.textContent = q.char;
+    promptEl.textContent = tx('q.countSay');
+    jaOptions(container, q.options, q,
+      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o)}px">${markSmallKana(o)}</span>`,
+      o => o);
+  },
+});
 function showBackJapanese(q, el) {
   const len = [...q.jp].length;
   el.style.fontFamily = JP_FONT;
