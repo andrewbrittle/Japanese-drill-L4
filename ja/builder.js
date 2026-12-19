@@ -384,6 +384,14 @@ function sbNewTarget(opts = {}) {
       sbMode === 'give' || Math.random() < 0.55 ? 'on' : 'off', sbMode === 'give' ? (Math.random() < 0.3 ? 'on' : 'off') : (Math.random() < 0.7 ? 'on' : 'off'), 'on',
       opts.answer ? 'stmt' : vr < 0.08 ? 'mou' : vr < 0.17 ? 'mouq' : vr < 0.4 ? 'q' : 'stmt'];
     if (opts.answer) l3SentStates[2] = 'off'; // "How often…?" isn't a question word here
+    // Topic drills (19 Dec 2026): the same sentences, set towards one kind.
+    // Time and frequency: a how-often word, or もう / まだ. Questions: a か
+    // question (sometimes もう…か). newTarget checks the result fits.
+    if (opts.focus === 'time') {
+      l3SentStates[1] = 'on';
+      if (Math.random() < 0.6) { l3SentStates[2] = 'on'; l3SentStates[6] = Math.random() < 0.25 ? 'q' : 'stmt'; }
+      else l3SentStates[6] = Math.random() < 0.5 ? 'mou' : 'mouq';
+    } else if (opts.focus === 'questions') l3SentStates[6] = Math.random() < 0.7 ? 'q' : 'mouq';
     l3FreqIdx = Math.floor(Math.random() * L3_FREQ_WORDS.filter(f => !(l3SentStates[6] === 'q' && f.neg)).length);
     pickFreshL3SentenceWords();
     l3FixTimeForFreq();
@@ -773,8 +781,20 @@ setBuilderLanguage({
   },
   newTarget() {
     let t = null;
+    if (sbFocus) {
+      // A topic drill: the Sentence order engine's sentences, set towards the
+      // topic, kept only when they really have it.
+      const fits = x => x && (sbFocus === 'time' ? !!x.slots[2] : !!(x.slots[6] && x.slots[6].q));
+      for (let i = 0; i < 60 && !fits(t); i++) t = sbNewTarget({ focus: sbFocus });
+      return fits(t) ? t : sbNewTarget();
+    }
     for (let i = 0; i < 10 && !(t = sbAnswer ? sbNewTargetAnswer() : sbMode === 'being' ? sbNewTargetBeing() : sbMode === 'like' ? sbNewTargetLike() : sbNewTarget()); i++);
     return t;
+  },
+  // The topic drills: which modes the engine's sentences come in, and titles.
+  focus: {
+    time: { modes: ['do', 'go', 'give'], title: () => tx('sb.titleTime') },
+    questions: { modes: ['do', 'go', 'give'], title: () => tx('sb.titleQuestions') },
   },
   buildColumns: sbBuildColumns,
   targetSel: t => t.slots,

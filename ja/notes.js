@@ -117,9 +117,9 @@ const GRAMMAR_TOPICS = [
   ['Particles', ['object-particle', 'object-particle-l3', 'de-two-jobs', 'place-de', 'de-five-jobs', 'to-ya', 'family-l3#1', 'suki-kara-l4#0', 'plans-kata-l4#4'], ['particles']],
   ['Verbs', ['fn:showVerbConjugationReference', 'fn:showObjectVerbConjugationReference', 'fn:showVerbConjugationL3Reference', 'noun-shimasu', 'word-parts#3', 'giving-receiving', 'jozu-arimasu-l4#1', 'plans-kata-l4#0', 'jozu-arimasu-l4#2', 'plans-kata-l4#3', 'word-parts#7'], ['verbforms']],
   ['Describing — adjectives, likes, how much', ['adjectives-l4', 'adj-extras-l4#0', 'suki-kara-l4#0', 'suki-kara-l4#1', 'jozu-arimasu-l4#0', 'jozu-arimasu-l4#3'], ['adjforms', 'adjopps', 'picopp']],
-  ['Questions', ['nan-nani', 'donna', 'adj-extras-l4#1', 'suki-kara-l4#2', 'plans-kata-l4#2', 'question-negation', 'object-particle-l3#1', 'eigo-de-nan']],
+  ['Questions', ['nan-nani', 'donna', 'adj-extras-l4#1', 'suki-kara-l4#2', 'plans-kata-l4#2', 'question-negation', 'object-particle-l3#1', 'eigo-de-nan'], ['sb:questions', 'sb:answer']],
   ['Invitations and plans', ['inviting', 'suki-kara-l4#5', 'plans-kata-l4#1', 'plans-kata-l4#0', 'mou-mada#3']],
-  ['Time and frequency', ['frequency', 'mou-mada', 'word-parts#4', 'sorekara#1']],
+  ['Time and frequency', ['frequency', 'mou-mada', 'word-parts#4', 'sorekara#1'], ['sb:time']],
   ['Joining sentences', ['fn:showL3SentenceOrderReference', 'sorekara', 'adj-extras-l4#2', 'suki-kara-l4#3', 'suki-kara-l4#4', 'plans-kata-l4#2', 'eigo-de-nan#0']],
   ['Words and politeness', ['word-parts', 'polite-prefix', 'kono-ano', 'family-l3']],
 ];
@@ -178,12 +178,30 @@ let gpTopic = null;
 function showGrammarTopic(i) { gpTopic = i; showGrammarPage(); }
 function showAllGrammarNotes() { gpTopic = null; showGrammarPage(); }
 const gpTopicName = i => GRAMMAR_TOPICS[i][0].split(' — ')[0];
-const gpTopicDrills = i => (GRAMMAR_TOPICS[i][2] || []).map(k => APP.randomDrills[k] ? [k, APP.randomDrills[k]] : null).filter(Boolean);
-const gpDrillLabel = k => (APP.nav.practice.find(([key]) => key === k) || [k, k])[1];
-// Every word or form a topic's drills score - its card's bar.
+// A topic's drills: Practice drills (keys of APP.randomDrills, scored per
+// word or form) or sentence drills ('sb:<kind>': the sentence challenge kept
+// to the topic, or Answer it - scored by their last 20).
+const GP_SB_DRILLS = {
+  time: { label: 'gt.timeDrill', start: () => showSentenceBuilder(true, 'time') },
+  questions: { label: 'gt.questionsDrill', start: () => showSentenceBuilder(true, 'questions') },
+  answer: { label: 'build.answerIt', start: () => showSentenceBuilder('answer') },
+};
+const gpTopicDrills = i => (GRAMMAR_TOPICS[i][2] || []).map(k => {
+  if (k.startsWith('sb:')) { const s = GP_SB_DRILLS[k.slice(3)]; return s ? [k, { counts: () => sbWholeCounts(k.slice(3)), start: s.start, plain: true }] : null; }
+  return APP.randomDrills[k] ? [k, APP.randomDrills[k]] : null;
+}).filter(Boolean);
+const gpDrillLabel = k => k.startsWith('sb:') ? GP_SB_DRILLS[k.slice(3)].label : (APP.nav.practice.find(([key]) => key === k) || [k, k])[1];
+const gpDrillBar = d => d.items ? d.items() : { counts: d.counts() };
+// A topic card's bar: every word or form its drills score, or its sentence
+// drills' last 20s added together.
 function gpTopicItems(i) {
   const d = gpTopicDrills(i);
-  return d.length ? [].concat(...d.map(([, x]) => x.items())) : null;
+  if (!d.length) return null;
+  const words = d.filter(([, x]) => x.items), sents = d.filter(([, x]) => x.counts);
+  if (words.length) return [].concat(...words.map(([, x]) => x.items()));
+  const sum = {};
+  sents.forEach(([, x]) => { const c = x.counts(); Object.keys(c).forEach(b => { sum[b] = (sum[b] || 0) + c[b]; }); });
+  return { counts: sum };
 }
 // The ぶんぽう tab: a card per topic, then all the notes with the search.
 function jaGrammarHome() {
@@ -208,7 +226,7 @@ function renderGrammarTopic(view, i) {
   head(tx('gt.practise'));
   if (drills.length) {
     const grid = nvEl('div', 'nv-grid');
-    drills.forEach(([k, d]) => grid.appendChild(nvCard(tx(gpDrillLabel(k)), '', d.items(), () => nvStart(d.start))));
+    drills.forEach(([k, d]) => grid.appendChild(nvCard(tx(gpDrillLabel(k)), '', gpDrillBar(d), () => (d.plain ? d.start() : nvStart(d.start)))));
     view.appendChild(grid);
   } else view.appendChild(nvEl('div', 'gp-none', tx('gt.noDrill')));
   head(tx('gt.notesHead'));
