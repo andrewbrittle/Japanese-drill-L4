@@ -176,7 +176,7 @@ function dsColumns(mode) {
   const when = { role: tx('part.when'), particle: '(に)', note: 'に only after days: どようびに', items: dsPick(dsTimePool(), ['きのう', 'きょう', 'あした', 'しゅうまつ', 'まいにち'], 11) };
   const freq = { role: tx('part.howOften'), particle: '–', note: 'あまり / ぜんぜん → verb ends ません · もう → 〜ました', items: L3_FREQ_WORDS.map(f => ({ jp: f.jp, ro: f.romaji, en: f.en })).concat(sgW('もう') ? [{ jp: 'もう', ro: 'mou', en: 'already / yet' }] : []) };
   const compPool = dsWhoPool(false);
-  const comp = { role: tx('part.with'), particle: 'と', note: 'ひとりで = on my own (no と)', items: [{ jp: 'ひとりで', ro: 'hitori de', en: 'on my own' }].concat(dsPick(compPool, ['ともだち'], 6)) };
+  const comp = { role: tx('part.with'), particle: 'と', note: 'ひとりで = on my own, いっしょに = together (no と)', items: [{ jp: 'ひとりで', ro: 'hitori de', en: 'on my own' }].concat(sgW('いっしょに') ? [{ jp: 'いっしょに', ro: 'issho ni', en: 'together' }] : [], dsPick(compPool, ['ともだち'], 6)) };
   if (mode === 'do') {
     const placeSet = new Set();
     SG_OBJECT_VERBS.forEach(V => V.places.forEach(p => { if (!SG_PLACE_EN[p] || !SG_PLACE_EN[p][1]) placeSet.add(p); }));

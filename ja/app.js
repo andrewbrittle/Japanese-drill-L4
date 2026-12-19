@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-19d-L4',
+  latestChangelog: '2026-12-19f-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -134,6 +134,7 @@ window.APP = {
     sections: () => window.JP_NAV_SECTIONS,
     // A card per grammar topic, its drills and notes inside (19 Dec 2026), then all the notes.
     grammarHome: () => jaGrammarHome(),
+    grammarTop: view => jaGrammarSearchBox(view),
     practice: [['verbforms', 'page.verb-forms'], ['adjforms', 'page.adjective-forms'], ['adjopps', 'page.adjective-opposites'], ['picopp', 'page.picture-opposites'], ['particles', 'page.particles']],
     // Each card in its list's colour and dashed edge (19 Dec 2026); the private
     // word list (Genki) its own card where its file is loaded, named by the file.

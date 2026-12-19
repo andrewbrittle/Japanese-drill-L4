@@ -311,7 +311,21 @@ let sbShowKana = false, sbShowRomaji = false;
 // build your answer. The target is the answer; sbTarget.question is the prompt.
 let sbShowEn = false; // (sbAnswer is the core's since 11 Nov)
 
-const SB_ENDS = [['ます', 'masu', 'hab', false], ['ません', 'masen', 'hab', true], ['ました', 'mashita', 'past', false], ['ませんでした', 'masendeshita', 'past', true]];
+const SB_ENDS = [['ます', 'masu', 'hab', false], ['ません', 'masen', 'hab', true], ['ました', 'mashita', 'past', false], ['ませんでした', 'masendeshita', 'past', true],
+  // Inviting (19 Dec 2026, from the Sentence order card's ませんか / ましょう
+  // states): doing and going only - see sbEndsFor. ませんか has its own か.
+  ['ませんか', 'masen ka', 'inv', false], ['ましょう', 'mashou', 'lets', false]];
+const sbInviting = endIdx => SB_ENDS[endIdx] && (SB_ENDS[endIdx][2] === 'inv' || SB_ENDS[endIdx][2] === 'lets');
+// The endings a mode's verb can take: invitations are for doing and going.
+const sbEndsFor = mode => mode === 'do' || mode === 'go' ? SB_ENDS : SB_ENDS.slice(0, 4);
+// A verb in one of the endings (sgVerb knows the four tenses; inviting is the ます form's).
+function sbVerbForm(jp, endIdx) {
+  const e = SB_ENDS[endIdx] || SB_ENDS[0];
+  const v = sgVerb(jp, e[2] === 'past' ? 'past' : 'hab', e[3]);
+  if (e[2] === 'inv') return { jp: v.jp.replace(/ます$/, 'ませんか'), ro: v.ro.replace(/masu$/, 'masen ka') };
+  if (e[2] === 'lets') return { jp: v.jp.replace(/ます$/, 'ましょう'), ro: v.ro.replace(/masu$/, 'mashou') };
+  return v;
+}
 
 const sbNorm = s => String(s || '').replace(/\s/g, '');
 
@@ -321,7 +335,7 @@ function sbParticle(slot, it) {
   if (sbMode === 'being') return slot === 0 ? ['は', 'wa'] : slot === 4 ? beingLink(it.jp) : ['', ''];
   if (sbMode === 'like') return slot === 0 ? ['は', 'wa'] : slot === 1 ? ['が', 'ga'] : ['', ''];
   if (slot === 0) return ['は', 'wa'];
-  if (slot === 3) return /で$/.test(it.jp) ? ['', ''] : sbMode === 'give' ? ['に', 'ni'] : ['と', 'to'];
+  if (slot === 3) return /で$/.test(it.jp) || it.jp === 'いっしょに' ? ['', ''] : sbMode === 'give' ? ['に', 'ni'] : ['と', 'to'];
   if (slot === 4) return it.jp === 'あるいて' ? ['', ''] : ['で', 'de'];
   if (slot === 5) return sbMode === 'go' ? ['に', 'ni'] : ['を', 'o'];
   return ['', ''];
@@ -392,6 +406,7 @@ function sbNewTarget(opts = {}) {
       if (Math.random() < 0.6) { l3SentStates[2] = 'on'; l3SentStates[6] = Math.random() < 0.25 ? 'q' : 'stmt'; }
       else l3SentStates[6] = Math.random() < 0.5 ? 'mou' : 'mouq';
     } else if (opts.focus === 'questions') l3SentStates[6] = Math.random() < 0.7 ? 'q' : 'mouq';
+    else if (opts.focus === 'invite') { l3SentStates[6] = Math.random() < 0.6 ? 'inv' : 'lets'; l3SentStates[2] = 'off'; }
     l3FreqIdx = Math.floor(Math.random() * L3_FREQ_WORDS.filter(f => !(l3SentStates[6] === 'q' && f.neg)).length);
     pickFreshL3SentenceWords();
     l3FixTimeForFreq();
@@ -449,9 +464,9 @@ function sbNewTarget(opts = {}) {
     const tense = l3cMou() ? 'past' : f ? 'hab' : w.tense;
     const vIt = l3TaughtItem(w.verb);
     slots[6] = { word: w.verb, ro: sgW(w.verb).ro, en: vIt ? vIt.en : '', key: vIt ? vIt.jp + '|' + vIt.en : null,
-      end: (tense === 'past' ? 2 : 0) + (neg ? 1 : 0), q: l3cIsQ() };
+      end: l3SentStates[6] === 'inv' ? 4 : l3SentStates[6] === 'lets' ? 5 : (tense === 'past' ? 2 : 0) + (neg ? 1 : 0), q: l3cIsQ() };
     // "I" with no topic: わたし or nothing are both right.
-    let meImplied = !slots[0] && w.subj.me;
+    let meImplied = !slots[0] && w.subj.me && !l3cInviting();   // an invitation has no who at all
     let say = ex.parts.map((pt, k) => pt.slot === 0 && !(ex.parts[k + 1] && ex.parts[k + 1].slot === 0) ? pt.jp.replace(/は$/, 'わ') : pt.jp).join('');
     if (!question) return { slots, en: ex.en, jp: ex.jp, romaji: ex.romaji, meImplied, say, question };
     // Answer it: a question to you is answered without わたしは, as people
@@ -481,6 +496,7 @@ function sbEnglishOf(sel, endIdx, q) {
   if (M === 'being') return sbEnglishBeing(sel, endIdx, q);
   if (M === 'like') return sbEnglishLike(sel, endIdx, q);
   const e = SB_ENDS[endIdx], past = e[2] === 'past', neg = e[3];
+  const inviting = e[2] === 'inv' || e[2] === 'lets';   // a one-off: "on Tuesday", "at the weekend"
   // When
   let timeEn = '', timeKind = null;
   const tc = sel[1];
@@ -490,9 +506,9 @@ function sbEnglishOf(sel, endIdx, q) {
     if (T) {
       const only = T.tenses.length === 1 ? T.tenses[0] : null;
       timeKind = only === 'hab' ? null : only;
-      const tense = past ? 'past' : only === 'fut' ? 'fut' : 'hab';
+      const tense = past ? 'past' : only === 'fut' || inviting ? 'fut' : 'hab';
       timeEn = typeof T.en === 'string' ? T.en : (T.en[tense] || T.en.hab || T.en.fut);
-    } else if (day) timeEn = 'on ' + day[1] + (!past ? 's' : '');
+    } else if (day) timeEn = 'on ' + day[1] + (!past && !inviting ? 's' : '');
     else if (occ) timeEn = occ.en;
     else if (bare === 'たんじょうび') timeEn = M === 'give' && !sel[0] ? 'on my birthday' : 'for a birthday';
     else timeEn = tc.en || '';
@@ -515,7 +531,7 @@ function sbEnglishOf(sel, endIdx, q) {
   if (M === 'do') {
     const V = v && o ? SG_OBJECT_VERBS.find(V => V.v === v.jp && V.objs.some(x => x[0] === o.jp)) : null;
     if (V) {
-      const ph = sgActPhrase(V, V.objs.find(x => x[0] === o.jp), past ? 'past' : fut ? 'fut' : 'hab');
+      const ph = sgActPhrase(V, V.objs.find(x => x[0] === o.jp), past ? 'past' : fut || inviting ? 'fut' : 'hab');
       const sp = ph.indexOf(' ');
       vEn = sp < 0 ? ph : ph.slice(0, sp); objEn = sp < 0 ? '' : ph.slice(sp + 1);
     } else {
@@ -558,7 +574,7 @@ function sbEnglishOf(sel, endIdx, q) {
   if (objEn) tail.push(mk(5, objEn));
   if (sel[3]) {
     if (M === 'give') { const G = v && L3C_GIVE.find(G => G.v === v.jp); const prep = G ? (G.v === 'おしえます' && !o ? '' : G.prep) : 'to'; tail.push(mk(3, (prep ? prep + ' ' : '') + sel[3].en)); }
-    else tail.push(mk(3, sel[3].jp === 'ひとりで' ? (me ? 'on my own' : 'on their own') : 'with ' + (SB_A[sel[3].en] || sel[3].en)));
+    else tail.push(mk(3, sel[3].jp === 'ひとりで' ? (me ? 'on my own' : 'on their own') : sel[3].jp === 'いっしょに' ? 'together' : 'with ' + (SB_A[sel[3].en] || sel[3].en)));
   }
   if (sel[4]) tail.push(mk(4, M === 'go' ? ((SG_TRANSPORT.find(t => t[0] === sel[4].jp) || [])[1] || sel[4].en) : SG_TOOLS[sel[4].jp] || ((SG_PLACE_EN[sel[4].jp] || [])[0] || 'at ' + sel[4].en)));
   if (timeEn) tail.push(mk(1, timeEn));
@@ -575,6 +591,13 @@ function sbEnglishOf(sel, endIdx, q) {
         : l3cCap(`${subj}${me ? "'ve" : third ? ' has' : ' have'} ${mk(2, 'already')} ${pp}${TNT}${TM}.`);
       return { enM: enMou, notes };
     }
+  }
+  // Inviting: "Why don't we…?" / "Let's…", as the Sentence order card says it.
+  if (e[2] === 'inv' || e[2] === 'lets') {
+    if (w0) notes.push('An invitation leaves out who — ませんか / ましょう already means "we"');
+    if (sel[2]) notes.push(`${sel[2].jp} doesn't go in an invitation`);
+    const P = V6(vEn) + T;
+    return { enM: e[2] === 'lets' ? `Let's ${P}.`.replace(/…(\uE001)?\.$/, '…$1') : `Why don't we ${P}?`, notes };
   }
   let enM = q ? `${vp.aux} ${subj} ${vp.mid}${T}?` : l3cCap(`${subj}${String(vp).startsWith("'") ? '' : ' '}${vp}${T}.`);
   enM = enM.replace(/…(\uE001)?\.$/, '…$1'); // still building: no full stop after the gap
@@ -659,9 +682,9 @@ function sbPoolCard(slotIdx, jp) {
   return f().filter(Boolean).find(x => sbNorm(x.jp) === sbNorm(jp)) || null;
 }
 
-function sbSetEnd(i) { if (sbDone || (sbResult && sbResult[6] === 'right')) return; sbEnd = i; if (sbResult) delete sbResult[6]; sbRender(); sbSaySlot(6); }
+function sbSetEnd(i) { if (sbDone || (sbResult && sbResult[6] === 'right')) return; sbEnd = i; if (sbMode !== 'being' && sbMode !== 'like' && sbInviting(i)) sbQ = false; if (sbResult) delete sbResult[6]; sbRender(); sbSaySlot(6); }
 
-function sbToggleQ() { if (sbDone || (sbResult && sbResult[6] === 'right')) return; sbQ = !sbQ; if (sbResult) delete sbResult[6]; sbRender(); sbSaySlot(6); }
+function sbToggleQ() { if (sbDone || (sbResult && sbResult[6] === 'right')) return; if (sbMode !== 'being' && sbMode !== 'like' && sbInviting(sbEnd)) return; sbQ = !sbQ; if (sbResult) delete sbResult[6]; sbRender(); sbSaySlot(6); }
 
 // The sentence built so far, as coloured chunks.
 function sbBuilt() {
@@ -681,7 +704,7 @@ function sbBuilt() {
         } else chunks.push({ slot: 6, jp: b[0] + (sbQ ? 'か' : ''), ro: b[1] + (sbQ ? ' ka' : '') });
         return;
       }
-      const e = SB_ENDS[sbEnd], v = sgW(it.jp) ? sgVerb(it.jp, e[2], e[3]) : { jp: it.jp, ro: it.ro };
+      const v = sgW(it.jp) ? sbVerbForm(it.jp, sbEnd) : { jp: it.jp, ro: it.ro };
       chunks.push({ slot: 6, jp: v.jp + (sbQ ? 'か' : ''), ro: v.ro + (sbQ ? ' ka' : '') });
       return;
     }
@@ -723,7 +746,7 @@ function sbAnswerFits(i, s) {
   if (i === 1) {
     const st = typeof SG_TIMES !== 'undefined' && SG_TIMES[w];
     if (!st) return true; // a day, or an occasion
-    return T[6].end >= 2 ? st.tenses.includes('past') : st.tenses.includes('hab') || st.tenses.includes('fut');
+    return T[6].end === 2 || T[6].end === 3 ? st.tenses.includes('past') : st.tenses.includes('hab') || st.tenses.includes('fut');
   }
   if (i === 4 && sbMode === 'do') return !!sgIsTool(w) === !!(T[4] && sgIsTool(sbNorm(T[4].word)));
   if (i === 5 && sbMode === 'go') return verb !== 'かえります';
@@ -784,7 +807,7 @@ setBuilderLanguage({
     if (sbFocus) {
       // A topic drill: the Sentence order engine's sentences, set towards the
       // topic, kept only when they really have it.
-      const fits = x => x && (sbFocus === 'time' ? !!x.slots[2] : !!(x.slots[6] && x.slots[6].q));
+      const fits = x => x && (sbFocus === 'time' ? !!x.slots[2] : sbFocus === 'invite' ? !!(x.slots[6] && x.slots[6].end >= 4) : !!(x.slots[6] && x.slots[6].q));
       for (let i = 0; i < 60 && !fits(t); i++) t = sbNewTarget({ focus: sbFocus });
       return fits(t) ? t : sbNewTarget();
     }
@@ -795,6 +818,7 @@ setBuilderLanguage({
   focus: {
     time: { modes: ['do', 'go', 'give'], title: () => tx('sb.titleTime') },
     questions: { modes: ['do', 'go', 'give'], title: () => tx('sb.titleQuestions') },
+    invite: { modes: ['do', 'go'], title: () => tx('sb.titleInvite') },
   },
   buildColumns: sbBuildColumns,
   targetSel: t => t.slots,
@@ -944,8 +968,8 @@ function sbDrawColumns(colsEl) {
       // Reading: the endings by meaning first, the Japanese small.
       const being = sbMode === 'being', like = sbMode === 'like';
       const likeV = like && sbSel[6] && gaIsVerb(sbNorm(sbSel[6].jp));
-      const REV_EN = likeV ? ['does', "doesn't", 'did', "didn't"] : like ? ['like(s)', "don't / doesn't", 'liked (past)', "didn't (past)"] : being ? ['is / will be', "isn't / won't be", 'was', "wasn't", "isn't (い-word)", 'was (い-word)', "wasn't (い-word)"] : ['does / will', "doesn't / won't", 'did', "didn't"];
-      const ENDS = likeV ? SB_ENDS : like ? BEING_ENDS.slice(0, 4) : being ? BEING_ENDS : SB_ENDS;
+      const REV_EN = likeV ? ['does', "doesn't", 'did', "didn't"] : like ? ['like(s)', "don't / doesn't", 'liked (past)', "didn't (past)"] : being ? ['is / will be', "isn't / won't be", 'was', "wasn't", "isn't (い-word)", 'was (い-word)', "wasn't (い-word)"] : ['does / will', "doesn't / won't", 'did', "didn't", "why don't we…?", "let's…"];
+      const ENDS = likeV ? SB_ENDS.slice(0, 4) : like ? BEING_ENDS.slice(0, 4) : being ? BEING_ENDS : sbEndsFor(sbMode);
       // い-word endings show as 〜くないです (they replace the word's own い).
       const tl = e => likeV ? '〜' : like ? '' : !being ? '〜' : e[4] === 'i' ? '〜' : '';
       ends.innerHTML = ENDS.map((e, k) => `<button type="button" class="sb-end${being && e[4] === 'i' ? ' sb-end-i' : ''}${sbEnd === k ? ' active' : ''}" onclick="sbSetEnd(${k})">${sbReverse ? `${REV_EN[k]} <span class="sb-end-jp">${tl(e)}${e[0]}</span>` : tl(e) + e[0]}</button>`).join('')

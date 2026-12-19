@@ -118,7 +118,7 @@ const GRAMMAR_TOPICS = [
   ['Verbs', ['fn:showVerbConjugationReference', 'fn:showObjectVerbConjugationReference', 'fn:showVerbConjugationL3Reference', 'noun-shimasu', 'word-parts#3', 'giving-receiving', 'jozu-arimasu-l4#1', 'plans-kata-l4#0', 'jozu-arimasu-l4#2', 'plans-kata-l4#3', 'word-parts#7'], ['verbforms']],
   ['Describing — adjectives, likes, how much', ['adjectives-l4', 'adj-extras-l4#0', 'suki-kara-l4#0', 'suki-kara-l4#1', 'jozu-arimasu-l4#0', 'jozu-arimasu-l4#3'], ['adjforms', 'adjopps', 'picopp']],
   ['Questions', ['nan-nani', 'donna', 'adj-extras-l4#1', 'suki-kara-l4#2', 'plans-kata-l4#2', 'question-negation', 'object-particle-l3#1', 'eigo-de-nan'], ['sb:questions', 'sb:answer']],
-  ['Invitations and plans', ['inviting', 'suki-kara-l4#5', 'plans-kata-l4#1', 'plans-kata-l4#0', 'mou-mada#3']],
+  ['Invitations and plans', ['inviting', 'suki-kara-l4#5', 'plans-kata-l4#1', 'plans-kata-l4#0', 'mou-mada#3'], ['sb:invite']],
   ['Time and frequency', ['frequency', 'mou-mada', 'word-parts#4', 'sorekara#1'], ['sb:time']],
   ['Joining sentences', ['fn:showL3SentenceOrderReference', 'sorekara', 'adj-extras-l4#2', 'suki-kara-l4#3', 'suki-kara-l4#4', 'plans-kata-l4#2', 'eigo-de-nan#0']],
   ['Words and politeness', ['word-parts', 'polite-prefix', 'kono-ano', 'family-l3']],
@@ -184,6 +184,7 @@ const gpTopicName = i => GRAMMAR_TOPICS[i][0].split(' — ')[0];
 const GP_SB_DRILLS = {
   time: { label: 'gt.timeDrill', start: () => showSentenceBuilder(true, 'time') },
   questions: { label: 'gt.questionsDrill', start: () => showSentenceBuilder(true, 'questions') },
+  invite: { label: 'gt.inviteDrill', start: () => showSentenceBuilder(true, 'invite') },
   answer: { label: 'build.answerIt', start: () => showSentenceBuilder('answer') },
 };
 const gpTopicDrills = i => (GRAMMAR_TOPICS[i][2] || []).map(k => {
@@ -213,6 +214,19 @@ function jaGrammarHome() {
     return { label: () => gpTopicName(i), sub: () => (rest ? rest.charAt(0).toUpperCase() + rest.slice(1) + ' · ' : '') + counts,
       items: () => gpTopicItems(i), open: () => showGrammarTopic(i) };
   }).concat([{ label: () => tx('gt.allNotes'), sub: () => tx('gt.allNotesSub'), open: () => showAllGrammarNotes() }]);
+}
+// The notes' search on the ぶんぽう page itself (19 Dec 2026, Andrew couldn't
+// find it inside All grammar notes): Enter or the button opens All grammar
+// notes with the search already done.
+function jaGrammarSearchBox(view) {
+  const row = nvEl('div', 'level-filter-row');
+  row.innerHTML = `<div class="vocab-search-pill"><input type="text" class="vocab-search-input" id="gh-search" placeholder="${escapeHtmlText(tx('gp.searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`
+    + `<button type="button" class="vocab-search-btn" aria-label="${escapeHtmlText(tx('gp.searchGo'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>`;
+  const input = row.querySelector('input');
+  const go = () => { if (!input.value.trim()) return; gpQuery = input.value; showAllGrammarNotes(); };
+  input.onkeydown = e => { if (e.key === 'Enter') go(); };
+  row.querySelector('button').onclick = go;
+  view.appendChild(row);
 }
 function renderGrammarTopic(view, i) {
   const all = gpEntries();
