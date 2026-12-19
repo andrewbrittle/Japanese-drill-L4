@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-19b-L4',
+  latestChangelog: '2026-12-19c-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -52,7 +52,7 @@ window.APP = {
     'kanji-index': { home: 'kana-selection', onShow: () => refreshKanjiIndexSwatches() },
     numbers: { root: true, onShow: () => updateNumberTimeSwatches() },
     build: { root: true },
-    grammar: { home: 'grammar-home' },
+    grammar: { home: 'grammar-home', onShow: () => renderGrammarPage() },   // redrawn on return, so a topic's bars are current
     'hiragana-selection': { home: 'kana-selection', onShow: () => kanaPickers.hiragana && kanaPickers.hiragana.refresh() },
     'katakana-selection': { home: 'kana-selection', onShow: () => kanaPickers.katakana && kanaPickers.katakana.refresh() },
     'kanji-selection': { home: 'kanji-index', onShow: () => Object.keys(KANJI_SECTIONS).forEach(key => refreshKanaScoreShading('kanji-grid-' + key)) },
@@ -132,10 +132,8 @@ window.APP = {
   // The navigation (core/nav.js, 12 Dec 2026): what goes where.
   nav: {
     sections: () => window.JP_NAV_SECTIONS,
-    grammarHome: [
-      { label: () => tx('nv.notes'), sub: () => tx('nv.notesSub'), open: () => showGrammarPage() },
-      { label: () => tx('nv.practice'), sub: () => tx('nv.practiceSub'), open: () => showScreen('grammar-practice') },
-    ],
+    // A card per grammar topic, its drills and notes inside (19 Dec 2026), then all the notes.
+    grammarHome: () => jaGrammarHome(),
     practice: [['verbforms', 'page.verb-forms'], ['adjforms', 'page.adjective-forms'], ['adjopps', 'page.adjective-opposites'], ['picopp', 'page.picture-opposites'], ['particles', 'page.particles']],
     // Each card in its list's colour and dashed edge (19 Dec 2026); the private
     // word list (Genki) its own card where its file is loaded, named by the file.

@@ -170,7 +170,8 @@ function nvRenderGrammarHome() {
   if (!view) return;
   view.innerHTML = '';
   const grid = nvEl('div', 'nv-grid');
-  (APP.nav.grammarHome || []).forEach(t => grid.appendChild(nvCard(t.label(), t.sub ? t.sub() : '', t.items ? t.items() : null, t.open)));
+  const cards = typeof APP.nav.grammarHome === 'function' ? APP.nav.grammarHome() : (APP.nav.grammarHome || []);
+  cards.forEach(t => grid.appendChild(nvCard(t.label(), t.sub ? t.sub() : '', t.items ? t.items() : null, t.open)));
   view.appendChild(grid);
 }
 

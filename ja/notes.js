@@ -110,10 +110,13 @@ function renderGrammarHub(level) {
 // (で's five jobs) is one entry; a note that bundles several points is split
 // by section, so each point sits under its own topic. New notes: add their
 // keys to GRAMMAR_TOPICS (card = the whole note, card#n = its nth heading).
+// A topic's third part (19 Dec 2026): the drills that practise it - keys of
+// APP.randomDrills. Each topic is a card on ぶんぽう holding its drills and
+// its notes; a topic with no drill yet shows no bar, which marks the gap.
 const GRAMMAR_TOPICS = [
-  ['Particles', ['object-particle', 'object-particle-l3', 'de-two-jobs', 'place-de', 'de-five-jobs', 'to-ya', 'family-l3#1', 'suki-kara-l4#0', 'plans-kata-l4#4']],
-  ['Verbs', ['fn:showVerbConjugationReference', 'fn:showObjectVerbConjugationReference', 'fn:showVerbConjugationL3Reference', 'noun-shimasu', 'word-parts#3', 'giving-receiving', 'jozu-arimasu-l4#1', 'plans-kata-l4#0', 'jozu-arimasu-l4#2', 'plans-kata-l4#3', 'word-parts#7']],
-  ['Describing — adjectives, likes, how much', ['adjectives-l4', 'adj-extras-l4#0', 'suki-kara-l4#0', 'suki-kara-l4#1', 'jozu-arimasu-l4#0', 'jozu-arimasu-l4#3']],
+  ['Particles', ['object-particle', 'object-particle-l3', 'de-two-jobs', 'place-de', 'de-five-jobs', 'to-ya', 'family-l3#1', 'suki-kara-l4#0', 'plans-kata-l4#4'], ['particles']],
+  ['Verbs', ['fn:showVerbConjugationReference', 'fn:showObjectVerbConjugationReference', 'fn:showVerbConjugationL3Reference', 'noun-shimasu', 'word-parts#3', 'giving-receiving', 'jozu-arimasu-l4#1', 'plans-kata-l4#0', 'jozu-arimasu-l4#2', 'plans-kata-l4#3', 'word-parts#7'], ['verbforms']],
+  ['Describing — adjectives, likes, how much', ['adjectives-l4', 'adj-extras-l4#0', 'suki-kara-l4#0', 'suki-kara-l4#1', 'jozu-arimasu-l4#0', 'jozu-arimasu-l4#3'], ['adjforms', 'adjopps', 'picopp']],
   ['Questions', ['nan-nani', 'donna', 'adj-extras-l4#1', 'suki-kara-l4#2', 'plans-kata-l4#2', 'question-negation', 'object-particle-l3#1', 'eigo-de-nan']],
   ['Invitations and plans', ['inviting', 'suki-kara-l4#5', 'plans-kata-l4#1', 'plans-kata-l4#0', 'mou-mada#3']],
   ['Time and frequency', ['frequency', 'mou-mada', 'word-parts#4', 'sorekara#1']],
@@ -167,11 +170,71 @@ function openGrammarEntry(en) {
   });
 }
 function setGrammarMode(m) { gpMode = m; gpQuery = ''; renderGrammarPage(); }
+// ぶんぽう BY TOPIC (19 Dec 2026, Andrew): a card per topic, each holding its
+// drills and its notes, so the reference and the practice sit together. The
+// grammar screen shows one topic (gpTopic, an index into GRAMMAR_TOPICS) or,
+// with gpTopic null, every note with the search.
+let gpTopic = null;
+function showGrammarTopic(i) { gpTopic = i; showGrammarPage(); }
+function showAllGrammarNotes() { gpTopic = null; showGrammarPage(); }
+const gpTopicName = i => GRAMMAR_TOPICS[i][0].split(' — ')[0];
+const gpTopicDrills = i => (GRAMMAR_TOPICS[i][2] || []).map(k => APP.randomDrills[k] ? [k, APP.randomDrills[k]] : null).filter(Boolean);
+const gpDrillLabel = k => (APP.nav.practice.find(([key]) => key === k) || [k, k])[1];
+// Every word or form a topic's drills score - its card's bar.
+function gpTopicItems(i) {
+  const d = gpTopicDrills(i);
+  return d.length ? [].concat(...d.map(([, x]) => x.items())) : null;
+}
+// The ぶんぽう tab: a card per topic, then all the notes with the search.
+function jaGrammarHome() {
+  const all = gpEntries();
+  return GRAMMAR_TOPICS.map(([t, keys], i) => {
+    const notes = keys.filter(k => all[k]).length, drills = gpTopicDrills(i).length;
+    const rest = t.includes(' — ') ? t.split(' — ')[1] : '';
+    const counts = tx(drills === 1 ? 'gt.notesDrill' : drills ? 'gt.notesDrills' : 'gt.notes', { n: notes, d: drills });
+    return { label: () => gpTopicName(i), sub: () => (rest ? rest.charAt(0).toUpperCase() + rest.slice(1) + ' · ' : '') + counts,
+      items: () => gpTopicItems(i), open: () => showGrammarTopic(i) };
+  }).concat([{ label: () => tx('gt.allNotes'), sub: () => tx('gt.allNotesSub'), open: () => showAllGrammarNotes() }]);
+}
+function renderGrammarTopic(view, i) {
+  const all = gpEntries();
+  const title = document.querySelector('#screen-grammar .settings-title');
+  if (title) title.textContent = gpTopicName(i);
+  const sub = document.querySelector('#screen-grammar .settings-sub');
+  const rest = GRAMMAR_TOPICS[i][0].includes(' — ') ? GRAMMAR_TOPICS[i][0].split(' — ')[1] : '';
+  if (sub) sub.textContent = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : '';
+  const head = text => view.appendChild(nvEl('div', 'grammar-page-head', text));
+  const drills = gpTopicDrills(i);
+  head(tx('gt.practise'));
+  if (drills.length) {
+    const grid = nvEl('div', 'nv-grid');
+    drills.forEach(([k, d]) => grid.appendChild(nvCard(tx(gpDrillLabel(k)), '', d.items(), () => nvStart(d.start))));
+    view.appendChild(grid);
+  } else view.appendChild(nvEl('div', 'gp-none', tx('gt.noDrill')));
+  head(tx('gt.notesHead'));
+  const list = nvEl('div', 'gp-list');
+  view.appendChild(list);
+  GRAMMAR_TOPICS[i][1].forEach(k => { if (all[k]) list.appendChild(gpCard(all[k])); });
+}
+// One note's row (the topic pages and the full list).
+function gpCard(en) {
+  const c = document.createElement('div');
+  c.className = 'vocab-ref-card grammar-page-card';
+  const label = en.label, cut = label.indexOf(' — ');
+  const labelHtml = cut > 0 ? `${markSmallKana(label.slice(0, cut))}<span class="gp-label-rest"> — ${markSmallKana(label.slice(cut + 3))}</span>` : markSmallKana(label);
+  const subLine = en.idx >= 0 ? `<span class="gp-sub">${tx('gp.inNote', { n: markSmallKana(en.note.split(' — ')[0]) })}</span>` : '';
+  c.innerHTML = `<span class="gp-text"><span class="gp-label">${labelHtml}</span>${subLine}</span><span class="gp-lvl gp-lvl-${en.lvl}">L${en.lvl}</span><span class="vocab-ref-arrow">→</span>`;
+  c.onclick = () => openGrammarEntry(en);
+  return c;
+}
 function renderGrammarPage() {
   const view = document.getElementById('match-grammar-view');
   if (!view) return;
   view.innerHTML = '';
   view.className = 'gp-view';
+  if (gpTopic !== null && GRAMMAR_TOPICS[gpTopic]) { renderGrammarTopic(view, gpTopic); return; }
+  const title = document.querySelector('#screen-grammar .settings-title');
+  if (title) title.textContent = tx('gt.allNotes');
   const sub = document.querySelector('#screen-grammar .settings-sub');
   if (sub) sub.textContent = tx('gp.sub');
   const all = gpEntries();
@@ -198,16 +261,7 @@ function renderGrammarPage() {
   bar.querySelector('#gp-search-btn').onclick = () => input.blur();   // it searches as you type; this puts the keyboard away
   syncClear();
   const head = text => { const h = document.createElement('div'); h.className = 'grammar-page-head'; h.textContent = text; list.appendChild(h); };
-  const card = en => {
-    const c = document.createElement('div');
-    c.className = 'vocab-ref-card grammar-page-card';
-    const label = en.label, cut = label.indexOf(' — ');
-    const labelHtml = cut > 0 ? `${markSmallKana(label.slice(0, cut))}<span class="gp-label-rest"> — ${markSmallKana(label.slice(cut + 3))}</span>` : markSmallKana(label);
-    const subLine = en.idx >= 0 ? `<span class="gp-sub">${tx('gp.inNote', { n: markSmallKana(en.note.split(' — ')[0]) })}</span>` : '';
-    c.innerHTML = `<span class="gp-text"><span class="gp-label">${labelHtml}</span>${subLine}</span><span class="gp-lvl gp-lvl-${en.lvl}">L${en.lvl}</span><span class="vocab-ref-arrow">→</span>`;
-    c.onclick = () => openGrammarEntry(en);
-    list.appendChild(c);
-  };
+  const card = en => list.appendChild(gpCard(en));
   const fill = () => {
     list.innerHTML = '';
     const q = gpKana(gpPlain(gpQuery).trim());
@@ -266,20 +320,23 @@ function renderBuildPage() {
   view.innerHTML = '';
   view.className = 'nv-view'; view.style.display = '';
   const grid = head => { view.appendChild(nvEl('div', 'grammar-page-head', head)); const g = nvEl('div', 'nv-grid'); view.appendChild(g); return g; };
-  const read = grid(tx('build.readOrder'));
+  // By direction (19 Dec 2026, Andrew: "I tend to go by direction first") -
+  // making Japanese (production) or understanding it (recognition), each
+  // with its parts panels under it.
+  const make = grid(tx('build.makeIt'));
+  make.appendChild(nvCard(tx('build.challenge'), tx('build.challengeSub'), { counts: sbWholeCounts('challenge') }, () => showSentenceBuilder(true)));
+  make.appendChild(nvCard(tx('page.picture-sentences'), tx('build.picSentSub'), picSentScoreItems('all'), () => nvGo(() => startPicSent('all'))));
+  make.appendChild(nvCard(tx('build.answerIt'), tx('build.answerItSub'), { counts: sbWholeCounts('answer') }, () => showSentenceBuilder('answer')));
+  make.appendChild(nvCard(tx('build.builder'), tx('build.builderSub'), null, () => showSentenceBuilder(false)));
+  const makePanels = sbPartsPanelHtml(false) + sbPartsPanelHtml('answer');
+  if (makePanels) view.insertAdjacentHTML('beforeend', makePanels);
+  const read = grid(tx('build.understand'));
+  read.appendChild(nvCard(tx('build.readingChallenge'), tx('build.readingChallengeSub'), { counts: sbWholeCounts('reading') }, () => showSentenceBuilder('reverse')));
+  read.appendChild(nvCard(tx('build.passage'), tx('build.passageSub'), { counts: sbWholeCounts('passage') }, showReadingPassage));
   read.appendChild(nvCard(tx('build.sentencesToRead'), tx('build.sentencesToReadSub'), null, showReadSentence));
   read.appendChild(nvCard(tx('ri.title'), tx('build.readItSub'), null, showReadIt));
-  // (19 Dec 2026: the Sentence order card is a grammar note, and Desk
-  // sheets moved to Course - reference, not composing.)
-  const build = grid(tx('build.buildAnswer'));
-  build.appendChild(nvCard(tx('build.builder'), tx('build.builderSub'), null, () => showSentenceBuilder(false)));
-  build.appendChild(nvCard(tx('build.challenge'), tx('build.challengeSub'), { counts: sbWholeCounts('challenge') }, () => showSentenceBuilder(true)));
-  build.appendChild(nvCard(tx('page.picture-sentences'), tx('build.picSentSub'), picSentScoreItems('all'), () => nvGo(() => startPicSent('all'))));
-  build.appendChild(nvCard(tx('build.answerIt'), tx('build.answerItSub'), { counts: sbWholeCounts('answer') }, () => showSentenceBuilder('answer')));
-  build.appendChild(nvCard(tx('build.readingChallenge'), tx('build.readingChallengeSub'), { counts: sbWholeCounts('reading') }, () => showSentenceBuilder('reverse')));
-  build.appendChild(nvCard(tx('build.passage'), tx('build.passageSub'), { counts: sbWholeCounts('passage') }, showReadingPassage));
-  const panels = sbPartsPanelHtml(false) + sbPartsPanelHtml('answer') + sbPartsPanelHtml(true);
-  if (panels) view.insertAdjacentHTML('beforeend', panels);
+  const readPanel = sbPartsPanelHtml(true);
+  if (readPanel) view.insertAdjacentHTML('beforeend', readPanel);
 }
 
 function showGrammarCard(key) {
