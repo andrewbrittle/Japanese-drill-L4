@@ -125,6 +125,7 @@ function rpAnswer(k, val) {
   if (!c || c.ans !== undefined) return;
   c.ans = val;
   rpStats.total++; if (val === c.truth) rpStats.right++;
+  sbRecordWhole('passage', val === c.truth); sbSaveParts();   // its tile's bar: the last 20 statements (19 Dec 2026)
   rpRender();
 }
 

@@ -455,7 +455,7 @@ registerJaType({
 
 // See it, pick the word (core/pictures.js) and Opposites with pictures (ja/pictures.js).
 registerJaType(Object.assign({}, PICTURE_TYPES.picword, {
-  feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerEn)}`,   // no romaji after a picture answer: it's a hold away (19 Dec 2026)
 }));
 registerJaType({
   id: 'picopp', scoreKey: q => q.scoreKey,
@@ -469,11 +469,11 @@ registerJaType({
 // Hear it, pick the picture (core/pictures.js): after answering, every
 // picture shows its word.
 registerJaType(Object.assign({}, PICTURE_TYPES.picpick, {
-  feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerEn)}`,   // no romaji after a picture answer: it's a hold away (19 Dec 2026)
 }));
 // See it, hear the words (core/pictures.js, 17 Dec 2026).
 registerJaType(Object.assign({}, PICTURE_TYPES.pichear, {
-  feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)} · ${escapeHtmlText(q.answerEn)}`,
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerEn)}`,   // no romaji after a picture answer: it's a hold away (19 Dec 2026)
 }));
 
 // Adjective opposites (ja/forms.js): after answering, every choice shows

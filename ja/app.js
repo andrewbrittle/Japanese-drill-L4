@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-18d-L4',
+  latestChangelog: '2026-12-19b-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -58,7 +58,7 @@ window.APP = {
     'kanji-selection': { home: 'kanji-index', onShow: () => Object.keys(KANJI_SECTIONS).forEach(key => refreshKanaScoreShading('kanji-grid-' + key)) },
     'kanji-view': { home: 'kanji-index', onShow: () => refreshKanjiViewBar() },
     'counter-quiz-selection': { home: 'numbers', onShow: () => buildCounterQuizSelectionList() },
-    'desk-sheets': { home: 'build' },
+    'desk-sheets': { home: 'course' },
     'read-sentence': { home: 'build' },
     'read-it': { home: 'build' },
     'study-guide': { home: 'course' },
@@ -78,6 +78,7 @@ window.APP = {
   randomDrills: Object.assign(
     ...[1, 2, 3, 4].map(n => ({ ['L' + n]: { items: () => scanVocabByTag('L' + n), swatch: 'random-l' + n + '-swatch', start: () => startRandomForLevel(n) } })),
     {
+      genki: { items: () => jaPrivateItems(), shown: () => PRIVATE_VOCAB_KEYS.length > 0, start: () => startRandomForLevel('genki') },
       untaught: { items: () => scanVocabByTag(UNTAUGHT_ONLY_QUERY), swatch: 'random-untaught-swatch', card: 'random-untaught-card', shown: () => !!appSettings.showUntaught, start: () => startRandomForLevel('untaught') },
       tourist: { items: () => scanVocabByTag('tourist'), swatch: 'random-tourist-swatch', card: 'random-tourist-card', shown: () => !!appSettings.showTourist, start: () => startRandomForLevel('tourist') },
       verbforms: { items: () => verbFormScoreItems(), swatch: 'random-verbforms-swatch', start: () => startVerbFormDrill(), notFor: ['drill-mode-toggle-card', 'listen-toggle-card'] },
@@ -136,11 +137,13 @@ window.APP = {
       { label: () => tx('nv.practice'), sub: () => tx('nv.practiceSub'), open: () => showScreen('grammar-practice') },
     ],
     practice: [['verbforms', 'page.verb-forms'], ['adjforms', 'page.adjective-forms'], ['adjopps', 'page.adjective-opposites'], ['picopp', 'page.picture-opposites'], ['particles', 'page.particles']],
+    // Each card in its list's colour and dashed edge (19 Dec 2026); the private
+    // word list (Genki) its own card where its file is loaded, named by the file.
     lists: () => [
-      { label: tx('page.tourist-words'), open: () => nvOpenLevel('tourist', tx('page.tourist-words')) },
-      { label: tx('page.untaught-words'), open: () => nvOpenLevel('untaught', tx('page.untaught-words')) },
-    ],
-    levelRandom: l => l === 'l12' ? [['L1', 'L1'], ['L2', 'L2']] : ({ 1: [['L1', null]], 2: [['L2', null]], 3: [['L3', null]], 4: [['L4', null]], tourist: [['tourist', null]], untaught: [['untaught', null]] }[l] || []),
+      { label: tx('page.tourist-words'), open: () => nvOpenLevel('tourist', tx('page.tourist-words')), style: c => jaEdge(c, 'curated') },
+      { label: tx('page.untaught-words'), open: () => nvOpenLevel('untaught', tx('page.untaught-words')), style: c => jaEdge(c, 'encountered') },
+    ].concat(PRIVATE_VOCAB_KEYS.length ? [{ label: jaPrivateLabel(), sub: tx('nv.privateSub', { n: jaPrivateItems().length }), open: () => nvOpenLevel('genki', jaPrivateLabel()), style: c => jaEdge(c, 'genki') }] : []),
+    levelRandom: l => l === 'l12' ? [['L1', 'L1'], ['L2', 'L2']] : ({ 1: [['L1', null]], 2: [['L2', null]], 3: [['L3', null]], 4: [['L4', null]], tourist: [['tourist', null]], untaught: [['untaught', null]], genki: [['genki', null]] }[l] || []),
     course: view => jaRenderCourse(view),
   },
   // Pictures has its own page since 10 Dec 2026 (screens: pictures, above),
@@ -171,7 +174,7 @@ window.APP = {
     },
   },
   // The Vocab page's level pills and their lists (see jaPickMatchLevel).
-  matchLevel: { pick: l => jaPickMatchLevel(l), pills: l => jaMatchLevelPills(l), lists: ['l12', 1, 2, 3, 4, 'untaught', 'tourist'], list: (c, l) => jaLevelList(c, l) },
+  matchLevel: { pick: l => jaPickMatchLevel(l), pills: l => jaMatchLevelPills(l), lists: ['l12', 1, 2, 3, 4, 'untaught', 'tourist', 'genki'], list: (c, l) => jaLevelList(c, l) },
   // Word lists: Latest words defaults to the last week; Groups sorted by
   // name; what Back calls each word-list view.
   // Optional tiers: words shown only when their setting is on. The first
@@ -241,6 +244,8 @@ window.APP = {
     }
     const modeCard = document.getElementById('vocab-tile-drill-mode-card');
     if (modeCard) modeCard.style.display = cat.noMeaningMode ? 'none' : 'flex';
+    jaRenderColourKey(cat);
+    jaRenderSearchHomes(key === VOCAB_SEARCH_KEY);
   },
   onTileDrill: (key, cat) => { drillByMeaning = !cat.noMeaningMode && !!appSettings.meaningFirst && !vocabTileReversedMode[key] && !vocabTileTypeAnswerMode[key]; },
   // Screens: what happens on leaving one, which tab is lit, the すうじ tab.
@@ -313,7 +318,7 @@ window.APP = {
   privateVocab: { format: 'jp-drill-private-vocab', wordOk: it => typeof it.jp === 'string' && typeof it.romaji === 'string' },
   groupOrder: 'alphabetical',
   vocabLabel: tx('page.vocabulary'),
-  matchLevelLabels: { grammar: tx('page.grammar'), l12: 'L1/L2', 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', tourist: tx('level.tourist'), untaught: tx('level.untaught') },
+  matchLevelLabels: { grammar: tx('page.grammar'), l12: 'L1/L2', 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', tourist: tx('level.tourist'), untaught: tx('level.untaught'), genki: tx('nv.privateWords') },
   // Japanese's own settings, applied with the core's.
   onApplySettings: [() => applyMeaningFirstUI(), () => applyHideRomajiUI(), () => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
   voiceNotes: {

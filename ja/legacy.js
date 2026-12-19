@@ -1112,8 +1112,7 @@ function jaLevelList(container, level) {
     // loaded; then one alphabetical set of the Untaught Groups (show:
     // 'untaught') and categories (level:'untaught'). Cards whose words are
     // all tourist words are empty here (those are on Tourist), so left out.
-    PRIVATE_VOCAB_KEYS.forEach(key => container.appendChild(buildCategoryTile(key)));
-    container.appendChild(document.createElement('div')).className = 'section-divider';
+    // (The private word lists have their own page on Lists since 19 Dec 2026.)
     const untaughtThemeKeys = Object.keys(THEMES).filter(key => THEMES[key].show === 'untaught');
     const untaughtVocabKeys = Object.keys(VOCAB).filter(key =>
       (VOCAB[key].level || 1) === 'untaught' && VOCAB[key].standaloneCard !== false);
@@ -1137,6 +1136,11 @@ function jaLevelList(container, level) {
         '<span class="cat-lvl-badges">' + lvls.map(l => `<span class="gp-lvl gp-lvl-${l}">L${l}</span>`).join('') + '</span>');
       container.appendChild(card);
     });
+    return;
+  }
+  // The private word lists (Genki), on their own page (19 Dec 2026).
+  if (level === 'genki') {
+    PRIVATE_VOCAB_KEYS.forEach(key => container.appendChild(buildCategoryTile(key)));
     return;
   }
   // Tourist: "All tourist words" first, then one card per section in data

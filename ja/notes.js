@@ -178,8 +178,11 @@ function renderGrammarPage() {
   // The search box and the two views.
   const bar = document.createElement('div');
   bar.className = 'gp-bar';
-  bar.innerHTML = `<div class="vocab-search-pill gp-search"><input type="search" id="gp-search" class="vocab-search-input" placeholder="${escapeHtmlText(tx('gp.searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`
-    + `<div class="level-filter-row gp-modes"><button type="button" class="level-pill${gpMode === 'topic' ? ' active' : ''}" data-m="topic">${tx('gp.byTopic')}</button><button type="button" class="level-pill${gpMode === 'newest' ? ' active' : ''}" data-m="newest">${tx('gp.newest')}</button></div>`;
+  // The same search box and buttons as the words tab (19 Dec 2026, Andrew: they didn't match).
+  bar.innerHTML = `<div class="level-filter-row"><div class="vocab-search-pill"><input type="text" id="gp-search" class="vocab-search-input" placeholder="${escapeHtmlText(tx('gp.searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false">`
+    + `<button type="button" class="vocab-search-clear" id="gp-search-clear" style="display:none;" aria-label="${escapeHtmlText(tx('page.clear-search'))}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button></div>`
+    + `<button type="button" class="vocab-search-btn" id="gp-search-btn" aria-label="${escapeHtmlText(tx('page.search'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button></div>`
+    + `<div class="nv-pills gp-modes"><button type="button" class="level-pill${gpMode === 'topic' ? ' active' : ''}" data-m="topic">${tx('gp.byTopic')}</button><button type="button" class="level-pill${gpMode === 'newest' ? ' active' : ''}" data-m="newest">${tx('gp.newest')}</button></div>`;
   view.appendChild(bar);
   bar.querySelectorAll('.gp-modes button').forEach(b => { b.onclick = () => setGrammarMode(b.dataset.m); });
   const list = document.createElement('div');
@@ -187,7 +190,13 @@ function renderGrammarPage() {
   view.appendChild(list);
   const input = bar.querySelector('#gp-search');
   input.value = gpQuery;
-  input.oninput = () => { gpQuery = input.value; fill(); };
+  const clear = bar.querySelector('#gp-search-clear');
+  const syncClear = () => { clear.style.display = input.value ? 'flex' : 'none'; };
+  input.oninput = () => { gpQuery = input.value; syncClear(); fill(); };
+  input.onkeydown = e => { if (e.key === 'Enter') input.blur(); };
+  clear.onclick = () => { input.value = ''; gpQuery = ''; syncClear(); fill(); input.focus(); };
+  bar.querySelector('#gp-search-btn').onclick = () => input.blur();   // it searches as you type; this puts the keyboard away
+  syncClear();
   const head = text => { const h = document.createElement('div'); h.className = 'grammar-page-head'; h.textContent = text; list.appendChild(h); };
   const card = en => {
     const c = document.createElement('div');
@@ -250,8 +259,9 @@ function renderBuildPage() {
   const view = document.getElementById('build-view');
   if (!view) return;
   // Tiles like every other tab (18 Dec 2026, Andrew: the list was the odd
-  // one out). Two sections; a tile has a score bar only where its drill keeps
-  // per-word scores (Picture sentences). The builder's part scores - the
+  // one out). Two sections; a tile has a score bar wherever its exercise has
+  // an answer to mark (19 Dec 2026: the challenges and Reading passage too,
+  // from their last 20 - sbWholeCounts). The builder's part scores - the
   // "which parts need work" panels - sit full width under their section.
   view.innerHTML = '';
   view.className = 'nv-view'; view.style.display = '';
@@ -259,20 +269,16 @@ function renderBuildPage() {
   const read = grid(tx('build.readOrder'));
   read.appendChild(nvCard(tx('build.sentencesToRead'), tx('build.sentencesToReadSub'), null, showReadSentence));
   read.appendChild(nvCard(tx('ri.title'), tx('build.readItSub'), null, showReadIt));
-  [4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).filter(e => e.top).forEach(e => {
-    const [name, rest] = e.label.split(' — ');
-    read.appendChild(nvCard(name, (rest ? rest.charAt(0).toUpperCase() + rest.slice(1) + ' · ' : '') + 'L' + lvl, null,
-      e.card ? () => showGrammarCard(e.card) : () => { const fn = window[e.fn]; if (typeof fn === 'function') fn(); }));
-  }));
-  read.appendChild(nvCard(tx('build.deskSheets'), tx('build.deskSheetsSub'), null, showDeskSheets));
+  // (19 Dec 2026: the Sentence order card is a grammar note, and Desk
+  // sheets moved to Course - reference, not composing.)
   const build = grid(tx('build.buildAnswer'));
   build.appendChild(nvCard(tx('build.builder'), tx('build.builderSub'), null, () => showSentenceBuilder(false)));
-  build.appendChild(nvCard(tx('build.challenge'), tx('build.challengeSub'), null, () => showSentenceBuilder(true)));
+  build.appendChild(nvCard(tx('build.challenge'), tx('build.challengeSub'), { counts: sbWholeCounts('challenge') }, () => showSentenceBuilder(true)));
   build.appendChild(nvCard(tx('page.picture-sentences'), tx('build.picSentSub'), picSentScoreItems('all'), () => nvGo(() => startPicSent('all'))));
-  build.appendChild(nvCard(tx('build.answerIt'), tx('build.answerItSub'), null, () => showSentenceBuilder('answer')));
-  build.appendChild(nvCard(tx('build.readingChallenge'), tx('build.readingChallengeSub'), null, () => showSentenceBuilder('reverse')));
-  build.appendChild(nvCard(tx('build.passage'), tx('build.passageSub'), null, showReadingPassage));
-  const panels = sbPartsPanelHtml(false) + sbPartsPanelHtml(true);
+  build.appendChild(nvCard(tx('build.answerIt'), tx('build.answerItSub'), { counts: sbWholeCounts('answer') }, () => showSentenceBuilder('answer')));
+  build.appendChild(nvCard(tx('build.readingChallenge'), tx('build.readingChallengeSub'), { counts: sbWholeCounts('reading') }, () => showSentenceBuilder('reverse')));
+  build.appendChild(nvCard(tx('build.passage'), tx('build.passageSub'), { counts: sbWholeCounts('passage') }, showReadingPassage));
+  const panels = sbPartsPanelHtml(false) + sbPartsPanelHtml('answer') + sbPartsPanelHtml(true);
   if (panels) view.insertAdjacentHTML('beforeend', panels);
 }
 
