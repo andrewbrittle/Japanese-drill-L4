@@ -8,13 +8,13 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-20-L4',
+  latestChangelog: '2026-12-20d-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
 
   // The app's own settings, with their defaults, beside the core's.
-  settings: { meaningFirst: false, showKanji: true, showExtra: true, showUntaught: true, showTourist: true, gbpJpyRate: 215, tileShowRomaji: false, hideRomaji: false },
+  settings: { meaningFirst: false, showKanji: true, showExtra: true, showUntaught: true, showTourist: true, gbpJpyRate: 215, tileShowRomaji: false, hideRomaji: false, sentenceRound: 15 },
   // Drill by meaning, beside the core's reversed / type / listen.
   randomModes: { meaning: false },
   // Filled in by ja/legacy.js once its reference pages exist.
@@ -257,7 +257,8 @@ window.APP = {
   defaultDeck: { build: () => buildDeck(), screen: 'hiragana-selection' },
   rebuildMissed: set => jaRebuildMissed(set),
   clearSelection: screen => jaClearSelection(screen),
-  refBack: t => (t === 'grammar-notes-hub' || t === 'grammar-notes-hub-l3') ? () => showGrammarPage() : null,
+  refBack: t => (t === 'grammar-notes-hub' || t === 'grammar-notes-hub-l3') ? () => showGrammarPage()
+    : String(t).startsWith('card:') ? () => showGrammarCard(String(t).slice(5)) : null,   // back to the particle page a link came from
   groupRandomPick: 20,
   tapToHearIn: key => ROMAJI_VIEW_CATEGORIES.includes(key),
   itemColorKey: item => jaItemColorKey(item),
@@ -319,7 +320,7 @@ window.APP = {
   vocabLabel: tx('page.vocabulary'),
   matchLevelLabels: { grammar: tx('page.grammar'), l12: 'L1/L2', 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', tourist: tx('level.tourist'), untaught: tx('level.untaught'), genki: tx('nv.privateWords') },
   // Japanese's own settings, applied with the core's.
-  onApplySettings: [() => applyMeaningFirstUI(), () => applyHideRomajiUI(), () => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
+  onApplySettings: [() => applyMeaningFirstUI(), () => applyHideRomajiUI(), () => applySentenceRoundUI(), () => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
   voiceNotes: {
     fallback: '',
     none: tx('voice.noneJa'),

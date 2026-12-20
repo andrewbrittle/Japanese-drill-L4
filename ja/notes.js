@@ -151,7 +151,7 @@ function gpEntries() {
         n++;
         // A heading that says nothing alone ("Examples", "The trap") is shown with its note's title.
         const plain = String(b[1]).replace(/<[^>]*>/g, '');
-        const bare = /^(examples?|the trap|answering a question|watch out|more on this|not taught yet)$/i.test(plain.trim());
+        const bare = /^(examples?|the trap|answering a question|watch out|lesson notes on this|see also|not taught yet)$/i.test(plain.trim());
         cur = out[e.card + '#' + n] = { key: e.card + '#' + n, lvl, label: bare ? e.label.split(' — ')[0] + ' — ' + plain.toLowerCase() : plain, note: e.label, card: e.card, idx: n, text: words, added: e.added || '' };
       } else if (cur) cur.text += ' ' + words;
     });
@@ -306,7 +306,7 @@ function renderGrammarPage() {
       // particle is searched for (に finds "に — to, at, on, from"); its
       // "More on this" lines only list other pages, so they're never a result.
       const isParticle = en => en.lvl === 'ref' && en.idx < 0 && gpKana(gpPlain(en.label.split(' — ')[0])).split(/\s*and\s*|\s+/).includes(q);
-      const hits = Object.values(all).filter(en => isParticle(en) || ((en.idx >= 0 || en.fn || !Object.keys(all).some(k => k.startsWith(en.key + '#'))) && !(en.lvl === 'ref' && /more on this$/.test(en.label))))
+      const hits = Object.values(all).filter(en => isParticle(en) || ((en.idx >= 0 || en.fn || !Object.keys(all).some(k => k.startsWith(en.key + '#'))) && !(en.lvl === 'ref' && /(lesson notes on this|see also)$/.test(en.label))))
         .filter(en => isParticle(en) || (() => { const t = gpKana(en.text + ' ' + gpPlain(en.label)); return t.includes(q) || (q2 && t.includes(q2)); })());
       if (!hits.length) { const p = document.createElement('div'); p.className = 'gp-none'; p.textContent = tx('gp.none'); list.appendChild(p); return; }
       head(tx('gp.found', { n: hits.length }));
@@ -378,17 +378,54 @@ function renderBuildPage() {
   if (readPanel) view.insertAdjacentHTML('beforeend', readPanel);
 }
 
+// A particle's uses with a bar each - how the Particles drill has gone for that use.
+function gpParticleUses(list, p) {
+  const box = nvEl('div', 'pt-uses');
+  box.appendChild(nvEl('div', 'pt-uses-title', tx('gt.usesTitle')));
+  PARTICLE_USES[p].forEach(([use, label]) => {
+    const row = nvEl('div', 'pt-use-row');
+    row.appendChild(nvEl('span', 'pt-use-label', label));
+    const bar = nvEl('div', 'cat-bar');
+    bar._showUntested = true;
+    row.appendChild(bar);
+    box.appendChild(row);
+    setupCatBar(bar, getCategoryBandCounts([{ jp: 'particle', en: p + '|' + use }]));
+  });
+  const go = nvEl('button', 'btn-secondary pt-uses-go', tx('gt.drillParticles'));
+  go.type = 'button';
+  go.onclick = () => nvStart(APP.randomDrills.particles.start);
+  box.appendChild(go);
+  list.appendChild(box);
+}
 function showGrammarCard(key) {
   const card = GRAMMAR.cards[key];
   if (!card) return;
   const level = Object.keys(GRAMMAR.hubs).find(l => GRAMMAR.hubs[l].entries.some(e => e.card === key));
   const list = l3RefOpen(card.title);
   vocabRefBackTarget = String(level) === '3' ? 'grammar-notes-hub-l3' : 'grammar-notes-hub';
+  // A particle page: its uses' scores from the Particles drill (20 Dec 2026), after the opening line.
+  const useP = { 'particle-wa': 'は', 'particle-ga': 'が', 'particle-o': 'を', 'particle-ni': 'に', 'particle-de': 'で', 'particle-to': 'と', 'particle-no': 'の', 'particle-ka': 'か', 'particle-kara': 'から', 'particle-made': 'まで' }[key];
+  let usesShown = !useP;
   card.blocks.forEach(([type, a, b, c, d]) => {
+    if (!usesShown && type === 'heading') { usesShown = true; gpParticleUses(list, useP); }
     if (type === 'heading') l3Heading(list, a);
     else if (type === 'note') l3Note(list, a);
     else if (type === 'ex') l3Example(list, a, b, c);
     else if (type === 'two') l3TwoCol(list, a, b, c, d);
+    // Links to other notes (20 Dec 2026, Andrew: a list of page names didn't
+    // say what it was) - each opens that note, and Back comes here again.
+    else if (type === 'see') a.forEach(k => {
+      const en = gpEntries()[k];
+      if (!en) return;
+      const row = gpCard(en);
+      row.onclick = () => {
+        openGrammarEntry(en);
+        vocabRefBackTarget = 'card:' + key;
+        const nb = document.querySelector('#screen-vocab-reference .nav-back');
+        if (nb) { nb.textContent = '← ' + card.title.split(' — ')[0]; nb.onclick = () => showGrammarCard(key); }
+      };
+      list.appendChild(row);
+    });
     else if (type === 'two-en') {
       const row = document.createElement('div');
       row.className = 'vocab-ref-row two-col minute-row';

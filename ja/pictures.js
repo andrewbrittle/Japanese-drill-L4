@@ -988,7 +988,7 @@ function buildPicSentDeck(scope) {
     it => selectionWeight(decayedScore(kanaScores['psent:' + it.jp + '|sentence'])));
   const deck = [];
   picks.forEach(item => {
-    if (deck.length >= 20) return;
+    if (deck.length >= jaSentRound()) return;   // the sentence-drill round (Settings)
     const s = psentFor(item);
     if (!s) return;
     // たかい: the picture that fits the sentence (tall or expensive).

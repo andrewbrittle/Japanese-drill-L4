@@ -499,6 +499,8 @@ registerJaType({
 });
 registerJaType({
   id: 'particle', scoreKey: q => q.scoreKey,
+  // The use this gap shows (20 Dec 2026), as on the particle pages.
+  feedbackExtra: q => q.use ? `<div class="pt-use">${escapeHtmlText(q.answer + ' — ' + particleUseLabel(q.answer, q.use))}</div>` : '',
   render: (q, ui) => renderParticleQuestion(q, ui.charDisplay, ui.container),
   // Fill the gap; accepted alternatives light up too, so it's clear both
   // are right.

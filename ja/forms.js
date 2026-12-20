@@ -736,7 +736,7 @@ function startAdjOppDrill() {
 // always writes に, so へ is only ever an accepted alternative). が since
 // 7 Dec 2026: only the particle - the "but" が is always written with its
 // comma (が、 / ですが、), a token of its own that's never blanked.
-const PARTICLE_BLANKABLE = ['は', 'が', 'を', 'に', 'で', 'と', 'の'];
+const PARTICLE_BLANKABLE = ['は', 'が', 'を', 'に', 'で', 'と', 'の', 'か', 'から', 'まで'];   // へ is only ever accepted for に
 
 // The words that take が for their thing (Lessons 4-5), as they're written
 // in the sentences: すき です, じょうず じゃありません, わかりません...
@@ -786,6 +786,80 @@ function particleAlternatives(p, prev, next, ts, ti) {
   return [];
 }
 
+// PARTICLE USES (20 Dec 2026, Andrew: "it's particular uses that are letting
+// me down"). Each gap is sorted into the use it shows - the uses on the
+// particle pages - from the words around it, and scored under
+// 'particle|<p>|<use>' as well as 'particle|<p>' (q.alsoScore). The weaker
+// use is picked more often, the use is named after answering, and each
+// particle page shows its uses' bars.
+const PARTICLE_USES = {
+  は: [['topic', 'the topic'], ['compare', 'comparing two things']],
+  が: [['thing', 'the thing liked, had or known'], ['but', 'but, between two sentences']],
+  を: [['object', 'the object']],
+  に: [['going', 'where you\'re going'], ['time', 'when'], ['person', 'the person, to or from'], ['meet', 'who you meet']],
+  // (で for a language is on its page, but the sentences don't make it yet.)
+  で: [['place', 'where it happens'], ['transport', 'how you travel'], ['people', 'how many of you'], ['tool', 'the tool']],
+  と: [['with', 'with someone'], ['and', 'and, in a whole list']],
+  の: [['of', 'whose, or what kind']],
+  か: [['question', 'a question'], ['invite', 'inviting (ませんか)']],
+  から: [['because', 'because, so'], ['from', 'from (a time)']],
+  まで: [['until', 'until']],
+};
+const particleUseLabel = (p, use) => ((PARTICLE_USES[p] || []).find(u => u[0] === use) || [use, use])[1];
+const particleUseItems = p => (PARTICLE_USES[p] || []).map(([use]) => ({ jp: 'particle', en: p + '|' + use }));
+function particleClauseVerb(ts, ti) {
+  for (let j = ti + 1; j < ts.length; j++) {
+    const t = ts[j].replace(/[。、？！]+$/, '');
+    if (/(ます|ました|ません|ませんでした|ましょう|ませんか)$/.test(t)) return t;
+  }
+  return '';
+}
+// People: the sentences' who list, every family word (mine and other
+// people's), names (〜さん), わたし / あなた, and だれ.
+let particlePeople = null;
+function isParticlePerson(w) {
+  if (!particlePeople) {
+    particlePeople = new Set((typeof dsWhoPool === 'function' ? dsWhoPool(true) : []).map(x => x.jp).concat(['わたし', 'あなた', 'だれ', 'ともだち']));
+    Object.values(VOCAB).forEach(cat => (cat.items || []).forEach(i => { if ((i.tags || []).some(t => /family/.test(t))) particlePeople.add(i.jp); }));
+  }
+  return particlePeople.has(w) || /さん$/.test(w || '');
+}
+// "…ですが、" - the が that joins two sentences (blanked with its comma kept).
+const isButBoundary = (ts, j) => ts[j] === 'が、' || (ts[j] === 'が' && /^、/.test(ts[j + 1] || ''));
+function particleUse(p, ts, ti, en) {
+  const prev = (ts[ti - 1] || '').replace(/[。、]+$/, ''), verb = particleClauseVerb(ts, ti);
+  if (p === 'は') {
+    // Comparing (…は …が、 …は …): the two things either side of the "but" -
+    // not the person whose sentence it is (わたしは ねこが すきですが、いぬは…).
+    const b = ts.findIndex((t, j) => isButBoundary(ts, j));
+    if (b < 0 || !ts.some((t, j) => j > b && t === 'は')) return 'topic';
+    if (ti > b) return 'compare';
+    const lastBefore = ts.map((t, j) => t === 'は' && j < b ? j : -1).filter(j => j >= 0).pop();
+    return ti === lastBefore && !isParticlePerson(prev) ? 'compare' : 'topic';
+  }
+  if (p === 'が') return /(です|ます|でした|ました|ません)$/.test(prev) ? 'but' : 'thing';
+  if (p === 'を') return 'object';
+  if (p === 'に') {
+    if (isParticleTimeWord(prev) || isParticleDay(prev) || /^(たんじょうび|クリスマス)$/.test(prev) || (typeof L3C_OCCASIONS !== 'undefined' && L3C_OCCASIONS.some(o => o.jp === prev))) return 'time';
+    if (/^(いき|き|かえり)ま/.test(verb)) return 'going';
+    if (/^あいま/.test(verb)) return 'meet';
+    return 'person';
+  }
+  if (p === 'で') {
+    if (/(えい|にほん|ちゅうごく|かんこく|フランス|スペイン|ドイツ|ポルトガル|イタリア)ご$/.test(prev)) return 'language';
+    if (SG_TRANSPORT.some(t => t[0] === prev)) return 'transport';
+    if (/^(ひとり|ふたり|みんな)$|にん$/.test(prev)) return 'people';
+    if (sgIsTool(prev)) return 'tool';
+    return 'place';
+  }
+  // "And": two things side by side before を / が (みずと こうちゃを) - never after a person.
+  if (p === 'か') return /^(why don't we|shall we|won't you)/i.test(en || '') ? 'invite' : 'question';
+  if (p === 'から') return /(です|ます|ません|ました|でした)$/.test(prev) ? 'because' : 'from';
+  if (p === 'まで') return 'until';
+  if (p === 'と') return !isParticlePerson(prev) && !/^あいま/.test(verb) && ['を', 'が', 'は', 'も'].includes(ts[ti + 2]) ? 'and' : 'with';
+  return 'of';
+}
+
 function particleScoreItems() {
   return PARTICLE_BLANKABLE.map(p => ({ jp: 'particle', en: p }));
 }
@@ -793,27 +867,35 @@ function particleScoreItems() {
 function buildParticleQuestion(lines, weightOf) {
   const toks = lines.map(l => l.jp.split(' '));
   const found = [];
-  toks.forEach((ts, li) => ts.forEach((t, ti) => { if (PARTICLE_BLANKABLE.includes(t) && ti > 0) found.push({ li, ti, p: t }); }));
+  // A particle with its punctuation (が、 か。 から、) counts, the punctuation
+  // kept after the gap (20 Dec 2026).
+  toks.forEach((ts, li) => ts.forEach((t, ti) => {
+    if (ti === 0) return;
+    const m = t.match(/^(.*?)([、。？！]*)$/);
+    if (PARTICLE_BLANKABLE.includes(m[1])) found.push({ li, ti, p: m[1], tail: m[2] });
+  }));
   if (!found.length) return null;
   // Pick which particle to test (weaker ones more often), then one place it occurs.
   const kinds = [...new Set(found.map(f => f.p))];
   const p = weightedSampleWithoutReplacement(kinds, 1, weightOf)[0];
-  const spots = found.filter(f => f.p === p);
-  const { li, ti } = spots[Math.floor(Math.random() * spots.length)];
+  // Then a place it occurs, the weaker use more often.
+  const spots = found.filter(f => f.p === p).map(f => Object.assign(f, { use: particleUse(p, toks[f.li], f.ti, lines[f.li].en) }));
+  const { li, ti, use, tail } = weightedSampleWithoutReplacement(spots, 1, f => selectionWeight(decayedScore(kanaScores['particle|' + p + '|' + f.use])))[0];
   const ts = toks[li];
   // Romaji: the same occurrence of the same particle in the romaji line.
-  const nth = ts.slice(0, ti).filter(t => t === p).length;
+  const bareT = t => t.replace(/[、。？！]+$/, ''), bareR = w => w.replace(/[,.?!]+$/, '');
+  const nth = ts.slice(0, ti).filter(t => bareT(t) === p).length;
   const ro = lines[li].ro.split(' ');
   let seen = -1, roIdx = -1;
-  ro.forEach((w, i) => { if (roIdx < 0 && w === PARTICLE_ROMAJI[p] && ++seen === nth) roIdx = i; });
-  const roLines = lines.map((l, i) => i !== li ? l.ro : ro.map((w, j) => j === roIdx ? '___' : w).join(' '));
-  const blankedJp = ts.map((t, j) => j === ti ? '＿' : t).join(' ');
+  ro.forEach((w, i) => { if (roIdx < 0 && bareR(w) === PARTICLE_ROMAJI[p] && ++seen === nth) roIdx = i; });
+  const roLines = lines.map((l, i) => i !== li ? l.ro : ro.map((w, j) => j === roIdx ? '___' + (w.match(/[,.?!]+$/) || [''])[0] : w).join(' '));
+  const blankedJp = ts.map((t, j) => j === ti ? '＿' + tail : t).join(' ');
   const alts = particleAlternatives(p, ts[ti - 1], ts[ti + 1], ts, ti);
   return {
     disp: 'particle', groupKey: 'particles', answer: p, accepted: alts,
-    scoreKey: 'particle|' + p,
+    scoreKey: 'particle|' + p, use, alsoScore: ['particle|' + p + '|' + use],
     char: blankedJp,
-    lines: lines.map((l, i) => ({ jp: l.jp, en: l.en, blank: i === li ? ti : -1 })),
+    lines: lines.map((l, i) => ({ jp: l.jp, en: l.en, blank: i === li ? ti : -1, tail: i === li ? tail : '' })),
     roBlank: roLines.join('  '),
     hint: alts.length ? alts.map(a => a + ' works here too').join(', ') : '',
   };
@@ -822,7 +904,7 @@ function buildParticleQuestion(lines, weightOf) {
 function buildParticleDeck() {
   const weightOf = p => selectionWeight(decayedScore(kanaScores['particle|' + p]));
   const deck = [], seen = new Set();
-  for (let tries = 0; deck.length < 20 && tries < 400; tries++) {
+  for (let tries = 0; deck.length < jaSentRound() && tries < 400; tries++) {   // the sentence-drill round (Settings)
     const lines = sgGenerate();
     if (!lines) continue;
     const q = buildParticleQuestion(lines, weightOf);
@@ -847,7 +929,7 @@ function renderParticleQuestion(q, charDisplay, container) {
   charDisplay.style.fontFamily = "'BIZ UDPGothic', sans-serif";
   charDisplay.style.fontSize = '22px';
   charDisplay.innerHTML = q.lines.map(l => {
-    const jp = l.jp.split(' ').map((t, j) => j === l.blank ? '<span class="pt-blank">　</span>' : '<span class="pt-tok">' + markSmallKana(t) + '</span>').join(' ');
+    const jp = l.jp.split(' ').map((t, j) => j === l.blank ? (l.tail ? '<span style="white-space:nowrap"><span class="pt-blank">　</span>' + l.tail + '</span>' : '<span class="pt-blank">　</span>') : '<span class="pt-tok">' + markSmallKana(t) + '</span>').join(' ');
     return `<div class="pt-line" data-say="${sayParticles(l.jp)}"><div class="pt-jp">${jp}</div><div class="pt-en">${l.en}</div></div>`;
   }).join('');
   // Once answered, tap a line to hear the whole sentence.
@@ -861,7 +943,7 @@ function renderParticleQuestion(q, charDisplay, container) {
   PARTICLE_SET.forEach((p, idx) => {
     const btn = document.createElement('button');
     btn.className = 'opt';
-    btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-jp">${p}</span><span class="opt-en">${PARTICLE_ROMAJI[p]}</span>`;
+    btn.innerHTML = `<span class="opt-num">${idx < 9 ? idx + 1 : idx === 9 ? '0' : '−'}</span><span class="opt-jp">${p}</span><span class="opt-en">${PARTICLE_ROMAJI[p]}</span>`;
     btn.dataset.value = p;
     // An accepted alternative counts as the answer itself.
     btn.onclick = () => choose(btn, (q.accepted || []).includes(p) ? q.answer : p, q.answer, q.char);

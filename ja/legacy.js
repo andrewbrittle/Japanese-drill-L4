@@ -82,6 +82,15 @@ function toggleHideRomaji() {
   saveSettings();
   applyHideRomajiUI();
 }
+// ROUND LENGTH FOR SENTENCE DRILLS (20 Dec 2026, Andrew: at under 30 kana a
+// minute, 20 sentences takes a long time; 10 feels short). Particles and
+// Picture sentences use it; word drills stay at 20. Scores are over each
+// item's last 20 whatever the round.
+const jaSentRound = () => [10, 15, 20].includes(appSettings.sentenceRound) ? appSettings.sentenceRound : 15;
+function setSentenceRound(n) { appSettings.sentenceRound = n; saveSettings(); applySentenceRoundUI(); }
+function applySentenceRoundUI() {
+  [10, 15, 20].forEach(n => { const b = document.getElementById('sent-round-' + n); if (b) b.classList.toggle('active', jaSentRound() === n); });
+}
 function applyHideRomajiUI() {
   document.body.classList.toggle('hide-romaji', !!appSettings.hideRomaji);
   const c = document.getElementById('hide-romaji-toggle-card');
@@ -1392,7 +1401,8 @@ function handleDrillKeydown(e) {
     if (reveal && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal.click(); return; }
     const play = document.getElementById('pichear-play');   // See it, hear the words: Space plays
     if (play && play.style.display !== 'none' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); play.click(); return; }
-    const idx = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].indexOf(e.key);
+    // 0 and - for a tenth and eleventh choice (the particles, 20 Dec 2026).
+    const idx = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'].indexOf(e.key);
     if (idx === -1) return;
     const opts = document.querySelectorAll('#q-options .opt');
     if (opts[idx]) {
