@@ -114,7 +114,7 @@ function renderGrammarHub(level) {
 // APP.randomDrills. Each topic is a card on ぶんぽう holding its drills and
 // its notes; a topic with no drill yet shows no bar, which marks the gap.
 const GRAMMAR_TOPICS = [
-  ['Particles', ['object-particle', 'object-particle-l3', 'de-two-jobs', 'place-de', 'de-five-jobs', 'to-ya', 'family-l3#1', 'suki-kara-l4#0', 'plans-kata-l4#4'], ['particles']],
+  ['Particles', ['particle-wa', 'particle-ga', 'particle-o', 'particle-ni', 'particle-e', 'particle-de', 'particle-to', 'particle-ya', 'particle-no', 'particle-mo', 'particle-ka', 'particle-kara', 'particle-made', 'particle-ne-yo', 'object-particle', 'object-particle-l3', 'de-two-jobs', 'place-de', 'de-five-jobs', 'to-ya', 'family-l3#1', 'suki-kara-l4#0', 'plans-kata-l4#4'], ['particles']],
   ['Verbs', ['fn:showVerbConjugationReference', 'fn:showObjectVerbConjugationReference', 'fn:showVerbConjugationL3Reference', 'noun-shimasu', 'word-parts#3', 'giving-receiving', 'jozu-arimasu-l4#1', 'plans-kata-l4#0', 'jozu-arimasu-l4#2', 'plans-kata-l4#3', 'word-parts#7'], ['verbforms']],
   ['Describing — adjectives, likes, how much', ['adjectives-l4', 'adj-extras-l4#0', 'suki-kara-l4#0', 'suki-kara-l4#1', 'jozu-arimasu-l4#0', 'jozu-arimasu-l4#3'], ['adjforms', 'adjopps', 'picopp']],
   ['Questions', ['nan-nani', 'donna', 'adj-extras-l4#1', 'suki-kara-l4#2', 'plans-kata-l4#2', 'question-negation', 'object-particle-l3#1', 'eigo-de-nan'], ['sb:questions', 'sb:answer']],
@@ -138,7 +138,7 @@ const gpKana = s => s.replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.c
 function gpEntries() {
   if (gpEntries.cache) return gpEntries.cache;
   const out = {};
-  [4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).forEach(e => {
+  ['ref', 4, 3, 2].forEach(lvl => ((GRAMMAR.hubs[lvl] || {}).entries || []).forEach(e => {   // ref: the particle pages (no level)
     if (e.fn) { out['fn:' + e.fn] = { key: 'fn:' + e.fn, lvl, label: e.label, note: e.label, fn: e.fn, idx: -1, text: gpPlain(e.label + ' ' + (GRAMMAR_FN_WORDS[e.fn] || '')), added: e.added || '', top: e.top }; return; }
     const c = GRAMMAR.cards[e.card]; if (!c) return;
     const whole = { key: e.card, lvl, label: e.label, note: e.label, card: e.card, idx: -1, text: gpPlain(e.label), added: e.added || '', top: e.top };
@@ -151,7 +151,7 @@ function gpEntries() {
         n++;
         // A heading that says nothing alone ("Examples", "The trap") is shown with its note's title.
         const plain = String(b[1]).replace(/<[^>]*>/g, '');
-        const bare = /^(examples?|the trap|answering a question)$/i.test(plain.trim());
+        const bare = /^(examples?|the trap|answering a question|watch out|more on this|not taught yet)$/i.test(plain.trim());
         cur = out[e.card + '#' + n] = { key: e.card + '#' + n, lvl, label: bare ? e.label.split(' — ')[0] + ' — ' + plain.toLowerCase() : plain, note: e.label, card: e.card, idx: n, text: words, added: e.added || '' };
       } else if (cur) cur.text += ' ' + words;
     });
@@ -255,7 +255,9 @@ function gpCard(en) {
   const label = en.label, cut = label.indexOf(' — ');
   const labelHtml = cut > 0 ? `${markSmallKana(label.slice(0, cut))}<span class="gp-label-rest"> — ${markSmallKana(label.slice(cut + 3))}</span>` : markSmallKana(label);
   const subLine = en.idx >= 0 ? `<span class="gp-sub">${tx('gp.inNote', { n: markSmallKana(en.note.split(' — ')[0]) })}</span>` : '';
-  c.innerHTML = `<span class="gp-text"><span class="gp-label">${labelHtml}</span>${subLine}</span><span class="gp-lvl gp-lvl-${en.lvl}">L${en.lvl}</span><span class="vocab-ref-arrow">→</span>`;
+  // The particle pages span the levels: no level badge.
+  const lvlBadge = en.lvl === 'ref' ? '' : `<span class="gp-lvl gp-lvl-${en.lvl}">L${en.lvl}</span>`;
+  c.innerHTML = `<span class="gp-text"><span class="gp-label">${labelHtml}</span>${subLine}</span>${lvlBadge}<span class="vocab-ref-arrow">→</span>`;
   c.onclick = () => openGrammarEntry(en);
   return c;
 }
@@ -300,13 +302,18 @@ function renderGrammarPage() {
     // "invite" finds inviting too: a long English word is also tried without its last e.
     const q2 = /^[a-z]{5,}e$/.test(q) ? q.slice(0, -1) : '';
     if (q) {
-      const hits = Object.values(all).filter(en => en.idx >= 0 || en.fn || !Object.keys(all).some(k => k.startsWith(en.key + '#')))
-        .filter(en => { const t = gpKana(en.text + ' ' + gpPlain(en.label)); return t.includes(q) || (q2 && t.includes(q2)); });
+      // A particle page (20 Dec 2026): the page itself is found when its
+      // particle is searched for (に finds "に — to, at, on, from"); its
+      // "More on this" lines only list other pages, so they're never a result.
+      const isParticle = en => en.lvl === 'ref' && en.idx < 0 && gpKana(gpPlain(en.label.split(' — ')[0])).split(/\s*and\s*|\s+/).includes(q);
+      const hits = Object.values(all).filter(en => isParticle(en) || ((en.idx >= 0 || en.fn || !Object.keys(all).some(k => k.startsWith(en.key + '#'))) && !(en.lvl === 'ref' && /more on this$/.test(en.label))))
+        .filter(en => isParticle(en) || (() => { const t = gpKana(en.text + ' ' + gpPlain(en.label)); return t.includes(q) || (q2 && t.includes(q2)); })());
       if (!hits.length) { const p = document.createElement('div'); p.className = 'gp-none'; p.textContent = tx('gp.none'); list.appendChild(p); return; }
       head(tx('gp.found', { n: hits.length }));
       // Sections with it in their heading first (a search for で lists で's own notes before every です).
       const inHead = en => gpKana(gpPlain(en.label)).includes(q) ? 0 : 1;
-      hits.sort((a, b) => inHead(a) - inHead(b) || b.lvl - a.lvl).forEach(card);
+      const lv = en => en.lvl === 'ref' ? 9 : en.lvl;   // the particle pages first, then the newest level
+      hits.sort((a, b) => (isParticle(b) - isParticle(a)) || inHead(a) - inHead(b) || lv(b) - lv(a)).forEach(card);
       return;
     }
     if (gpMode === 'topic') {
