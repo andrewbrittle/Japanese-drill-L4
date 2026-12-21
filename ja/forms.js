@@ -874,7 +874,9 @@ function particleScoreItems() {
   return PARTICLE_BLANKABLE.map(p => ({ jp: 'particle', en: p }));
 }
 
-function buildParticleQuestion(lines, weightOf) {
+// want (21 Dec 2026, the retry): { p, use? } - only a gap of that particle
+// (and use), or nothing.
+function buildParticleQuestion(lines, weightOf, want) {
   const toks = lines.map(l => l.jp.split(' '));
   const found = [];
   // A particle with its punctuation (が、 か。 から、) counts, the punctuation
@@ -885,11 +887,13 @@ function buildParticleQuestion(lines, weightOf) {
     if (PARTICLE_BLANKABLE.includes(m[1])) found.push({ li, ti, p: m[1], tail: m[2] });
   }));
   if (!found.length) return null;
+  if (want && !found.some(f => f.p === want.p)) return null;
   // Pick which particle to test (weaker ones more often), then one place it occurs.
-  const kinds = [...new Set(found.map(f => f.p))];
+  const kinds = want ? [want.p] : [...new Set(found.map(f => f.p))];
   const p = weightedSampleWithoutReplacement(kinds, 1, weightOf)[0];
   // Then a place it occurs, the weaker use more often.
-  const spots = found.filter(f => f.p === p).map(f => Object.assign(f, { use: particleUse(p, toks[f.li], f.ti, lines[f.li].en) }));
+  let spots = found.filter(f => f.p === p).map(f => Object.assign(f, { use: particleUse(p, toks[f.li], f.ti, lines[f.li].en) }));
+  if (want && want.use) { spots = spots.filter(f => f.use === want.use); if (!spots.length) return null; }
   const { li, ti, use, tail } = weightedSampleWithoutReplacement(spots, 1, f => selectionWeight(decayedScore(kanaScores['particle|' + p + '|' + f.use])))[0];
   const ts = toks[li];
   // Romaji: the same occurrence of the same particle in the romaji line.
@@ -909,6 +913,31 @@ function buildParticleQuestion(lines, weightOf) {
     roBlank: roLines.join('  '),
     hint: alts.length ? alts.map(a => a + ' works here too').join(', ') : '',
   };
+}
+
+// THE RETRY (21 Dec 2026, Andrew: the same sentences again only test that you
+// remember the answer you were just shown). Each miss comes back as two NEW
+// sentences, shuffled in with the rest: one needing the right particle in the
+// use that was missed, one needing the particle picked instead - a wrong
+// answer is two mistakes, the particle missed and the one misused. A gap no
+// fresh sentence can be found for is left out rather than repeated.
+function particleRetryDeck(items) {
+  const targets = [];
+  items.forEach(q => {
+    targets.push({ p: q.answer, use: q.use });
+    if (q.picked && q.picked !== q.answer && PARTICLE_BLANKABLE.includes(q.picked) && !(q.accepted || []).includes(q.picked)) targets.push({ p: q.picked });
+  });
+  const deck = [], seen = new Set(items.map(q => q.char));
+  const weightOf = p => selectionWeight(decayedScore(kanaScores['particle|' + p]));
+  targets.forEach(t => {
+    for (let i = 0; i < 400; i++) {
+      const lines = sgGenerate();
+      if (!lines) continue;
+      const nq = buildParticleQuestion(lines, weightOf, t);
+      if (nq && !seen.has(nq.char)) { seen.add(nq.char); deck.push(nq); return; }
+    }
+  });
+  return deck;
 }
 
 function buildParticleDeck() {
@@ -956,7 +985,15 @@ function renderParticleQuestion(q, charDisplay, container) {
     btn.innerHTML = `<span class="opt-num">${idx < 9 ? idx + 1 : idx === 9 ? '0' : '−'}</span><span class="opt-jp">${p}</span><span class="opt-en">${PARTICLE_ROMAJI[p]}</span>`;
     btn.dataset.value = p;
     // An accepted alternative counts as the answer itself.
-    btn.onclick = () => choose(btn, (q.accepted || []).includes(p) ? q.answer : p, q.answer, q.char);
+    btn.onclick = () => {
+      if (answered) return;
+      q.picked = p;   // for the retry
+      const ok = p === q.answer || (q.accepted || []).includes(p);
+      choose(btn, ok ? q.answer : p, q.answer, q.char);
+      // A wrong pick misuses that particle too: a small knock to its own score,
+      // so it comes up more often (21 Dec 2026).
+      if (!ok) recordKanaResult({ disp: 'particle', scoreKey: 'particle|' + p }, false, false, true);
+    };
     container.appendChild(btn);
   });
 }

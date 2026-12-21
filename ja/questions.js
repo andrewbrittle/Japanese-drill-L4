@@ -499,6 +499,8 @@ registerJaType({
 });
 registerJaType({
   id: 'particle', scoreKey: q => q.scoreKey,
+  // Drill missed: fresh sentences, never the same ones again (21 Dec 2026).
+  retry: items => particleRetryDeck(items),
   // The use this gap shows (20 Dec 2026), as on the particle pages.
   feedbackExtra: q => q.use ? `<div class="pt-use">${escapeHtmlText(q.answer + ' — ' + particleUseLabel(q.answer, q.use))}</div>` : '',
   render: (q, ui) => renderParticleQuestion(q, ui.charDisplay, ui.container),
