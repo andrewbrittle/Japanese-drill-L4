@@ -796,9 +796,8 @@ const PARTICLE_USES = {
   は: [['topic', 'the topic'], ['compare', 'comparing two things']],
   が: [['thing', 'the thing liked, had or known'], ['but', 'but, between two sentences']],
   を: [['object', 'the object']],
-  に: [['going', 'where you\'re going'], ['time', 'when'], ['person', 'the person, to or from'], ['meet', 'who you meet']],
-  // (で for a language is on its page, but the sentences don't make it yet.)
-  で: [['place', 'where it happens'], ['transport', 'how you travel'], ['people', 'how many of you'], ['tool', 'the tool']],
+  に: [['going', 'where you\'re going'], ['time', 'when'], ['person', 'the person, to or from'], ['meet', 'who you meet'], ['into', 'getting into (はいります)']],
+  で: [['place', 'where it happens'], ['transport', 'how you travel'], ['people', 'how many of you'], ['tool', 'the tool'], ['language', 'the language']],
   と: [['with', 'with someone'], ['and', 'and, in a whole list']],
   の: [['of', 'whose, or what kind']],
   か: [['question', 'a question'], ['invite', 'inviting (ませんか)']],
@@ -824,6 +823,16 @@ function isParticlePerson(w) {
   }
   return particlePeople.has(w) || /さん$/.test(w || '');
 }
+// Transport: the sentences' list and every word the word list tags as
+// transport (21 Dec 2026: ひこうきで was counted as a place).
+let particleTransport = null;
+function isParticleTransport(w) {
+  if (!particleTransport) {
+    particleTransport = new Set(SG_TRANSPORT.map(t => t[0]));
+    Object.values(VOCAB).forEach(cat => (cat.items || []).forEach(i => { if ((i.tags || []).includes('transport')) particleTransport.add(i.jp); }));
+  }
+  return particleTransport.has(w);
+}
 // "…ですが、" - the が that joins two sentences (blanked with its comma kept).
 const isButBoundary = (ts, j) => ts[j] === 'が、' || (ts[j] === 'が' && /^、/.test(ts[j + 1] || ''));
 function particleUse(p, ts, ti, en) {
@@ -843,11 +852,12 @@ function particleUse(p, ts, ti, en) {
     if (isParticleTimeWord(prev) || isParticleDay(prev) || /^(たんじょうび|クリスマス)$/.test(prev) || (typeof L3C_OCCASIONS !== 'undefined' && L3C_OCCASIONS.some(o => o.jp === prev))) return 'time';
     if (/^(いき|き|かえり)ま/.test(verb)) return 'going';
     if (/^あいま/.test(verb)) return 'meet';
+    if (/^はいりま/.test(verb)) return 'into';   // おふろに はいります (21 Dec 2026: was counted as a person)
     return 'person';
   }
   if (p === 'で') {
     if (/(えい|にほん|ちゅうごく|かんこく|フランス|スペイン|ドイツ|ポルトガル|イタリア)ご$/.test(prev)) return 'language';
-    if (SG_TRANSPORT.some(t => t[0] === prev)) return 'transport';
+    if (isParticleTransport(prev)) return 'transport';
     if (/^(ひとり|ふたり|みんな)$|にん$/.test(prev)) return 'people';
     if (sgIsTool(prev)) return 'tool';
     return 'place';
