@@ -249,6 +249,8 @@ function renderGrammarTopic(view, i) {
   GRAMMAR_TOPICS[i][1].forEach(k => { if (all[k]) list.appendChild(gpCard(all[k])); });
 }
 // One note's row (the topic pages and the full list).
+// The particle pages whose particle the Particles drill scores.
+const GP_DRILLED = { 'particle-wa': 'は', 'particle-ga': 'が', 'particle-o': 'を', 'particle-ni': 'に', 'particle-de': 'で', 'particle-to': 'と', 'particle-no': 'の', 'particle-ka': 'か', 'particle-kara': 'から', 'particle-made': 'まで' };
 function gpCard(en) {
   const c = document.createElement('div');
   c.className = 'vocab-ref-card grammar-page-card';
@@ -258,6 +260,14 @@ function gpCard(en) {
   // The particle pages span the levels: no level badge.
   const lvlBadge = en.lvl === 'ref' ? '' : `<span class="gp-lvl gp-lvl-${en.lvl}">L${en.lvl}</span>`;
   c.innerHTML = `<span class="gp-text"><span class="gp-label">${labelHtml}</span>${subLine}</span>${lvlBadge}<span class="vocab-ref-arrow">→</span>`;
+  // A drilled particle's page: its uses' scores as one bar (21 Dec 2026), so
+  // the list shows which particles need attention.
+  const bp = en.lvl === 'ref' && en.idx < 0 && GP_DRILLED[en.card];
+  if (bp) {
+    const bar = nvEl('div', 'cat-bar gp-bar');
+    c.querySelector('.gp-text').appendChild(bar);
+    setupCatBar(bar, getCategoryBandCounts(particleUseItems(bp)));
+  }
   c.onclick = () => openGrammarEntry(en);
   return c;
 }
@@ -404,12 +414,13 @@ function showGrammarCard(key) {
   const list = l3RefOpen(card.title);
   vocabRefBackTarget = String(level) === '3' ? 'grammar-notes-hub-l3' : 'grammar-notes-hub';
   // A particle page: its uses' scores from the Particles drill (20 Dec 2026), after the opening line.
-  const useP = { 'particle-wa': 'は', 'particle-ga': 'が', 'particle-o': 'を', 'particle-ni': 'に', 'particle-de': 'で', 'particle-to': 'と', 'particle-no': 'の', 'particle-ka': 'か', 'particle-kara': 'から', 'particle-made': 'まで' }[key];
+  const useP = GP_DRILLED[key];
   let usesShown = !useP;
   card.blocks.forEach(([type, a, b, c, d]) => {
     if (!usesShown && type === 'heading') { usesShown = true; gpParticleUses(list, useP); }
     if (type === 'heading') l3Heading(list, a);
     else if (type === 'note') l3Note(list, a);
+    else if (type === 'ex' && key.startsWith('particle-')) l3ExampleWords(list, a, b, c);   // words to hold
     else if (type === 'ex') l3Example(list, a, b, c);
     else if (type === 'two') l3TwoCol(list, a, b, c, d);
     // Links to other notes (20 Dec 2026, Andrew: a list of page names didn't
@@ -492,6 +503,66 @@ function l3Example(list, jp, romaji, en) {
     <div class="vocab-ref-romaji minute-romaji">${romaji}${en ? ' — ' + en : ''}</div>
   `;
   list.appendChild(row);
+}
+
+// WORDS TO HOLD ON THE PARTICLE PAGES (21 Dec 2026, Andrew: as in the study
+// guides). Each example is split into its words and particles; a word found
+// in the word list, or a particle, becomes a block - hold it for its bubble.
+const GP_PARTS = ['じゃありません', 'から', 'まで', 'ですか', 'です', 'は', 'が', 'を', 'に', 'へ', 'で', 'と', 'や', 'の', 'も', 'か', 'ね', 'よ'];
+const GP_PART_ROMAJI = { じゃありません: 'ja arimasen', から: 'kara', まで: 'made', ですか: 'desu ka', です: 'desu', は: 'wa', が: 'ga', を: 'o', に: 'ni', へ: 'e', で: 'de', と: 'to', や: 'ya', の: 'no', も: 'mo', か: 'ka', ね: 'ne', よ: 'yo' };
+// Words the examples use that aren't entries in the word list.
+const GP_EXTRA_WORDS = { わたし: ['watashi', 'I, me'], くじ: ['kuji', "nine o'clock"], ごじ: ['goji', "five o'clock"], さとうさん: ['Satou-san', 'Satou-san (a name)'], たかい: ['takai', 'expensive; tall'] };
+function gpLookupWord(w) {
+  const x = GP_EXTRA_WORDS[w];
+  return l3TaughtItem(w) || l3TaughtItem(w.replace(/(ました|ません|ませんでした|ましょう|ませんか)$/, 'ます'))
+    || (x ? { jp: w, romaji: x[0], en: x[1] } : null);
+}
+function gpSplitChunk(c) {
+  if (gpLookupWord(c)) return [[c, 'w']];
+  if (GP_PARTS.includes(c)) return [[c, 'p']];   // a particle or ending on its own (「ねこ」は, "cat"ですよ)
+  for (const p of GP_PARTS) {
+    if (c.length > p.length && c.endsWith(p)) {
+      const head = gpSplitChunk(c.slice(0, -p.length));
+      if (head.some(x => x[1] !== '?')) return head.concat([[p, 'p']]);
+    }
+  }
+  return [[c, '?']];
+}
+function gpPartItem(p) {
+  const key = { は: 'particle-wa', が: 'particle-ga', を: 'particle-o', に: 'particle-ni', へ: 'particle-e', で: 'particle-de', と: 'particle-to', や: 'particle-ya', の: 'particle-no', も: 'particle-mo', か: 'particle-ka', から: 'particle-kara', まで: 'particle-made', ね: 'particle-ne-yo', よ: 'particle-ne-yo' }[p];
+  const title = key && GRAMMAR.cards[key] ? GRAMMAR.cards[key].title.split(' — ').slice(1).join(' — ') : (/^です/.test(p) ? 'is, am, are (polite)' + (p === 'ですか' ? ' + a question' : '') : p === 'じゃありません' ? "isn't, aren't (polite)" : '');
+  return { jp: p, romaji: GP_PART_ROMAJI[p] || '', en: title, speakAs: ({ は: 'わ', へ: 'え' })[p] };
+}
+function l3ExampleWords(list, jp, romaji, en) {
+  const row = document.createElement('div');
+  row.className = 'vocab-ref-row minute-row';
+  const jpEl = document.createElement('div');
+  jpEl.className = 'vocab-ref-jp minute-jp';
+  const holds = [];
+  jp.split(' ').forEach((chunk, ci) => {
+    if (ci) jpEl.appendChild(document.createTextNode(' '));
+    // Punctuation and quotes split a chunk too (すきですが、さかなは).
+    chunk.split(/([「」、。？！"]+)/).forEach(piece => {
+    if (!piece) return;
+    if (/^[「」、。？！"]+$/.test(piece)) { jpEl.appendChild(document.createTextNode(piece)); return; }
+    gpSplitChunk(piece).forEach(([t, kind]) => {
+      if (kind === '?') { jpEl.insertAdjacentHTML('beforeend', markSmallKana(t)); return; }
+      const s = document.createElement('span');
+      s.className = 'gp-w' + (kind === 'p' ? ' gp-w-p' : '');
+      s.innerHTML = markSmallKana(t);
+      jpEl.appendChild(s);
+      const it = kind === 'p' ? gpPartItem(t) : gpLookupWord(t);
+      holds.push([s, kind === 'p' ? it : { jp: t, romaji: it.romaji || '', en: it.en || '' }]);
+    });
+    });
+  });
+  row.appendChild(jpEl);
+  const ro = document.createElement('div');
+  ro.className = 'vocab-ref-romaji minute-romaji';
+  ro.innerHTML = romaji + (en ? ' — ' + en : '');
+  row.appendChild(ro);
+  list.appendChild(row);
+  holds.forEach(([s, item]) => attachTilePeek(s, item));
 }
 
 function l3TwoCol(list, leftJp, leftSub, rightJp, rightSub) {

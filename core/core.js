@@ -1195,6 +1195,10 @@ const PEEK_SLIDE_PX = 40;
 function attachTilePeek(tile, item) {
   let timer = null, peeking = false, startX = 0, startY = 0, pointerId = null;
   let bubble = null, armed = false;
+  // Holding mustn't start the phone's own text selection (21 Dec 2026, Andrew:
+  // held on the kana, the bubble flickered as the text got selected).
+  tile.style.webkitUserSelect = 'none'; tile.style.userSelect = 'none'; tile.style.webkitTouchCallout = 'none';
+  tile.addEventListener('contextmenu', e => e.preventDefault());
   const slide = APP.peekSlide ? APP.peekSlide(item) : null;
   const begin = () => {
     timer = null;
