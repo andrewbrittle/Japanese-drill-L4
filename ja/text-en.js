@@ -408,6 +408,7 @@ Object.assign(window.UI_TEXT, {
   "ri.allRight": "All right!",
   "ri.slipAs": "you typed {got}",
   "ri.slipMissed": "missed",
+  "ri.slipSwap": "swapped round - you typed {got}",
   "ri.noteParticle": "(particle)",
   "ri.noteLong": "(long vowel)",
   "ri.noteSmallTsu": "(small っ doubles the next sound)",

@@ -125,6 +125,20 @@ function riAlign(units, typed) {
         // A missed long vowel or small っ is the likelier story than a misread
         // kana beside it (koohii typed kouhi: the ー is what's missing).
         set(i + 1, j, c + (u.kind === 'long' || u.kind === 'sokuon' ? 8 : 10), { t: 'del', i, j, p: 2 });
+        // Two kana typed the wrong way round (22 Dec 2026): one slip, cheaper
+        // than two misreads, and named as a swap. Either the whole kana
+        // (sushi typed shisu) or just their consonants (resutoran typed
+        // resurotan - to-ra came out ro-ta).
+        const v = units[i + 1];
+        if (v && u.kind === 'kana' && v.kind === 'kana' && u.k !== v.k) {
+          v.forms.forEach(fv => u.forms.forEach(fu => {
+            if (!fu || !fv || fu === fv) return;
+            const cu = fu.match(/^[^aeiou]*/)[0], cv = fv.match(/^[^aeiou]*/)[0];
+            const tries = [fv + fu];
+            if (cu && cv && cu !== cv) tries.push(cv + fu.slice(cu.length) + cu + fv.slice(cv.length));
+            tries.forEach(tw => { if (typed.startsWith(tw, j)) set(i + 2, j + tw.length, c + 12, { t: 'swap', i, j, p: 1, got: tw }); });
+          }));
+        }
       }
       // A letter too many (desuu) is cheaper than calling the kana beside it misread.
       if (j < m) set(i, j + 1, c + 9, { t: 'ins', i, j, p: 3 });
@@ -137,6 +151,7 @@ function riAlign(units, typed) {
     if (!b) break;
     if (b.t === 'ok') res[b.i] = { ok: true, got: '' };
     else if (b.t === 'sub') res[b.i] = { ok: false, got: b.got };
+    else if (b.t === 'swap') { res[b.i] = { ok: false, got: b.got, swap: 'first' }; res[b.i + 1] = { ok: false, got: '', swap: 'second' }; }
     else if (b.t === 'del') res[b.i] = { ok: false, got: '' };
     else extra++;
     i = b.i; j = b.j;
@@ -281,6 +296,10 @@ function checkReadIt() {
   const slips = [];
   units.forEach((u, i) => {
     if (res[i].ok) return;
+    // A swap is one slip shown once, and it's the typing order that went
+    // wrong, not the reading - so it isn't sent to the kana drills.
+    if (res[i].swap === 'second') return;
+    if (res[i].swap) { slips.push({ u, swapWith: units[i + 1], got: res[i].got }); return; }
     slips.push({ u, got: res[i].got });
     if (u.kind === 'kana') {
       d.slips.log.push({ t, c: u.k, as: res[i].got, m: readIt.mode });
@@ -295,9 +314,12 @@ function checkReadIt() {
   if (!slips.length && !extra) html += `<div class="ri-allright">${tx('ri.allRight')}</div>`;
   if (slips.length) {
     const note = u => u.kind === 'particle' ? ' ' + tx('ri.noteParticle') : u.kind === 'long' ? ' ' + tx('ri.noteLong') : u.kind === 'sokuon' ? ' ' + tx('ri.noteSmallTsu') : '';
-    html += '<div class="ri-slips">' + slips.map(s => `<div class="ri-slip-row"><span class="ri-slip-k">${markSmallKana(s.u.k)}</span> ${s.u.forms[0] || ''} · `
+    html += '<div class="ri-slips">' + slips.map(s => s.swapWith
+      ? `<div class="ri-slip-row"><span class="ri-slip-k">${markSmallKana(s.u.k + s.swapWith.k)}</span> ${(s.u.forms[0] || '') + (s.swapWith.forms[0] || '')} · `
+        + tx('ri.slipSwap', { got: s.got }) + '</div>'
+      : `<div class="ri-slip-row"><span class="ri-slip-k">${markSmallKana(s.u.k)}</span> ${s.u.forms[0] || ''} · `
       + (s.got ? tx('ri.slipAs', { got: s.got }) : tx('ri.slipMissed')) + note(s.u) + '</div>').join('') + '</div>';
-    if (slips.some(s => s.u.kind === 'kana')) html += `<div class="ri-note">${tx('ri.toDrills')}</div>`;
+    if (slips.some(s => s.u.kind === 'kana' && !s.swapWith)) html += `<div class="ri-note">${tx('ri.toDrills')}</div>`;
   }
   if (extra) html += `<div class="ri-note">${tx('ri.extra', { n: extra })}</div>`;
   out.innerHTML = html;

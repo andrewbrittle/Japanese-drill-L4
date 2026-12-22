@@ -211,6 +211,20 @@ function renderKanaKanjiQuestion(q, ui) {
 
 // ---- Words ----------------------------------------------------------------------
 
+// A bracket in a meaning that holds the word itself gives the answer away
+// (22 Dec 2026: よく's "often / well (よく わかります)" was the only option with
+// よく in it). Such a bracket is hidden until the question is answered, then
+// shown, where the example helps. Brackets without the word (なん's "before
+// です/だ…") stay: they help choose without giving anything away.
+function jaGiveawayHtml(text, word) {
+  const w = String(word || '').replace(/[〜~]/g, '');
+  const L = Math.min(2, w.length), bits = [];
+  for (let i = 0; L && i + L <= w.length; i++) bits.push(w.slice(i, i + L));
+  return escapeHtmlText(String(text || '')).replace(/\s*\([^()]*\)/g, br =>
+    bits.some(b => br.includes(b)) ? `<span class="jp-give" style="display:none">${br}</span>` : br);
+}
+function jaRevealGiveaways() { document.querySelectorAll('.jp-give').forEach(s => { s.style.display = ''; }); }
+
 registerJaType({
   id: 'word',
   // A word's question (word lists, tiles, Random): the answer is the
@@ -261,6 +275,7 @@ registerJaType({
   // Some words are ambiguous to a voice (骨: hone or kotsu), so they carry
   // the kana to say (speakAs).
   speechText: q => q.speakAs || q.char,
+  reveal: () => jaRevealGiveaways(),
   // After a listening answer, the word heard is shown (tap to hear again).
   revealListen: q => {
     if (!(listenMode && !vocabReversed)) return;
@@ -281,7 +296,7 @@ registerJaType({
       charDisplay.style.fontFamily = SANS;
       const len = promptText.length;
       charDisplay.style.fontSize = len <= 8 ? '56px' : len <= 16 ? '40px' : '30px';
-      charDisplay.textContent = promptText;
+      charDisplay.innerHTML = jaGiveawayHtml(promptText, q.char);
       promptEl.textContent = typeAnswerMode ? tx('drill.typeThis') : tx('q.whichWordMatches');
       q.answer = q.char;
       if (typeAnswerMode) {
@@ -311,7 +326,10 @@ registerJaType({
       return;
     }
     jaOptions(container, q.options, q,
-      (o, idx) => `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${o[topField]}</span><span class="opt-en${drillByMeaning ? ' ro-aid' : ''}">(${o[bottomField]})</span>`,
+      (o, idx) => {
+        const show = f => f === 'en' ? jaGiveawayHtml(o.en, o.jp) : o[f];
+        return `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${show(topField)}</span><span class="opt-en${drillByMeaning ? ' ro-aid' : ''}">(${show(bottomField)})</span>`;
+      },
       o => o[topField]);
   },
 });
