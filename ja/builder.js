@@ -344,6 +344,36 @@ function sbParticle(slot, it) {
 // Columns for the current mode, from the desk sheets. In a challenge the
 // "what" groups are flattened (the group would give the verb away) and the
 // target word is slipped into every column it needs.
+// Two words that are equally right for the same English (23 Dec 2026 review):
+// both cards say "my husband" / "my wife" / "café"; しんせつ and やさしい are
+// both "kind" for a person (やさしい only when the sentence says kind). Typed
+// answers use the same list (ja/legacy.js: カフェ typed for きっさてん).
+const JA_SAME_MEANING = [['おっと', 'しゅじん'], ['つま', 'かない'], ['カフェ', 'きっさてん'], ['すこし', 'ちょっと'], ['チケット', 'きっぷ']];
+const SB_SAME_MEANING = JA_SAME_MEANING;
+function sbSameMeaning(a, b) {
+  a = sbNorm(a); b = sbNorm(b);
+  if (a === b) return true;
+  if (SB_SAME_MEANING.some(p => p.includes(a) && p.includes(b))) return true;
+  const kind = w => w === 'しんせつ' || w === 'しんせつな' || w === 'やさしい';
+  return kind(a) && kind(b) && /\bkind\b/.test(String(sbTarget && sbTarget.en || ''));
+}
+
+// Hold a card to peek at what Hide romaji / Hide English hid (23 Dec 2026).
+// A hold of a third of a second shows it until the finger lifts; that tap
+// doesn't pick the card.
+function sbAttachPeek(el) {
+  let t = null;
+  const stop = () => { if (t) { clearTimeout(t); t = null; } el.classList.remove('sb-peek'); };
+  el.style.webkitUserSelect = 'none'; el.style.userSelect = 'none'; el.style.webkitTouchCallout = 'none';
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('pointerdown', () => {
+    if (!document.body.classList.contains('hide-english') && !document.body.classList.contains('hide-romaji')) return;
+    t = setTimeout(() => { t = null; el.classList.add('sb-peek'); el.dataset.peeked = String(Date.now()); }, 350);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+}
+const sbPeekedJustNow = el => { const p = +(el.dataset.peeked || 0); el.dataset.peeked = ''; return p && Date.now() - p < 3000; };
+
 function sbBuildColumns() {
   const cols = dsColumns(sbMode).map((c, i) => Object.assign({}, c, { slotIdx: (c.slot || i + 1) - 1 }));
   // Doing lists its object verbs (たべます, のみます…) as group heads, not in
@@ -382,6 +412,24 @@ function sbBuildColumns() {
     const kind = shuffle(likeAllThings().filter(t => t.cat === sbTarget.likeCat).map(t => ({ jp: t.jp, ro: t.ro, en: t.en })));
     if (col) col.items = shuffle(kind.concat(shuffle(all.filter(t => !kind.some(k => k.jp === t.jp))).slice(0, Math.max(3, 12 - kind.length))));
   }
+  // Two cards in a column with the same English but different meanings
+  // (さむい and つめたい both "cold") get their word list notes back -
+  // "cold (weather)", "cold (to the touch)" - unless they're the same in
+  // meaning (SB_SAME_MEANING: either is right).
+  cols.forEach(c => {
+    const items = c.items || [], by = {}, relabel = new Map();
+    items.forEach(x => { const k = String(x.en || '').toLowerCase(); (by[k] = by[k] || []).push(x); });
+    Object.values(by).forEach(list => {
+      if (list.length < 2 || !list[0].en || list.every(x => sbSameMeaning(x.jp, list[0].jp))) return;
+      list.forEach(x => {
+        const it = l3TaughtItem(sbNorm(x.jp));
+        if (!it || !it.en || it.en === x.en) return;
+        const the = /^the /i.test(x.en) && !/^the /i.test(it.en) ? 'the ' : '';   // "the building" keeps its "the"
+        relabel.set(x, Object.assign({}, x, { en: the + it.en }));   // a copy: the shared card keeps its own label
+      });
+    });
+    if (relabel.size) c.items = items.map(x => relabel.get(x) || x);
+  });
   sbCols = cols;
 }
 
@@ -743,15 +791,21 @@ function sbAnswerFits(i, s) {
   if (col.groups) return col.groups.some(g => g.verb.jp.split(/\s*\/\s*/).includes(verb) && g.items.some(x => sbNorm(x.jp) === w));
   const shown = sbCols.find(c => c.slotIdx === i);
   if (!shown || !(shown.items || []).some(x => sbNorm(x.jp) === w)) return false;
+  // Liking's What column is also slot 1: its どんな / category checks come
+  // before the When check below (23 Dec 2026 review: "What kind of music?"
+  // accepted さかな, as the When check passed anything that isn't a time word).
+  if (i === 1 && sbMode === 'like' && sbTarget.likeKindAsk) return gaThings(sbTarget.likeKindAsk).some(t => sbNorm(t.jp) === w);
+  if (i === 1 && sbMode === 'like') return !!sbTarget.likeCat && likeAllThings().some(t => t.cat === sbTarget.likeCat && sbNorm(t.jp) === w);
   if (i === 1) {
     const st = typeof SG_TIMES !== 'undefined' && SG_TIMES[w];
     if (!st) return true; // a day, or an occasion
+    if (w === 'きょう') return true; // きょう … ました is fine (Lesson 6), and so is きょう … ます
     return T[6].end === 2 || T[6].end === 3 ? st.tenses.includes('past') : st.tenses.includes('hab') || st.tenses.includes('fut');
   }
+  // "Who with?" wants a who (or ひとりで), not いっしょに "together".
+  if (i === 3 && w === 'いっしょに') return false;
   if (i === 4 && sbMode === 'do') return !!sgIsTool(w) === !!(T[4] && sgIsTool(sbNorm(T[4].word)));
   if (i === 5 && sbMode === 'go') return verb !== 'かえります';
-  if (i === 1 && sbMode === 'like' && sbTarget.likeKindAsk) return gaThings(sbTarget.likeKindAsk).some(t => sbNorm(t.jp) === w);
-  if (i === 1 && sbMode === 'like') return !!sbTarget.likeCat && likeAllThings().some(t => t.cat === sbTarget.likeCat && sbNorm(t.jp) === w);
   return true;
 }
 
@@ -833,6 +887,10 @@ setBuilderLanguage({
   // "I" with no topic: わたし or nothing are both right; Being's Answer it
   // topic likewise.
   mark(i, s, t) {
+    // "I" can always be left out when building (23 Dec 2026 review: Doing put
+    // わたしは in every "I" target, so the allowance below never applied). Not
+    // in the reading challenge, where わたしは is on screen to be read.
+    if (i === 0 && t && sbNorm(t.word) === 'わたし' && !s && !sbReverse) return null;
     if (i === 0 && !t && sbTarget.meImplied) return !s || s.jp === 'わたし' ? (s ? 'right' : null) : 'wrong';
     if (i === 0 && !t && sbTarget.optional0) return !s ? null : sbNorm(s.jp) === sbNorm(sbTarget.optional0) ? 'right' : 'wrong';
     // Liking's yes / no answer: the thing can be said again or left out.
@@ -840,7 +898,7 @@ setBuilderLanguage({
     return undefined;
   },
   compare(i, s, t) {
-    let ok = sbNorm(s.jp) === sbNorm(t.word);
+    let ok = sbNorm(s.jp) === sbNorm(t.word) || sbSameMeaning(s.jp, t.word);
     // Answer it: the part asked about is yours to choose ("Where do you do
     // your homework?" - at home, at the library…), so any card that fits is
     // right, and the answer shown becomes yours (Andrew, 10 Nov).
@@ -868,9 +926,11 @@ setBuilderLanguage({
     });
   },
   // Counted: the answer's parts.
+  // A card the sentence doesn't need counts against it too (23 Dec 2026
+  // review: an extra card on the second go still ended "All right").
   counts(res) {
-    const ids = Object.keys(sbTarget.slots);
-    return { r: ids.filter(i => res[i] === 'right').length, n: ids.length };
+    const ids = Object.keys(sbTarget.slots), extras = Object.keys(res).filter(i => res[i] === 'extra').length;
+    return { r: ids.filter(i => res[i] === 'right').length, n: ids.length + extras };
   },
   recordParts(res) {
     const T = sbTarget.slots;
@@ -956,8 +1016,12 @@ function sbDrawColumns(colsEl) {
       const isAns = target && sbNorm(it.jp) === sbNorm(target.word);
       el.className = 'ds-card sb-card' + (i === 6 ? ' ds-verb' : '') + (picked ? ' sb-picked' : '') + (picked && sbResult && sbResult[i] === 'right' ? ' sb-ok' : '') + (isAns && !picked ? ' sb-should' : '');
       const len = [...it.jp].length;
-      el.innerHTML = `<div class="ds-jp${len >= 8 ? ' xlong' : len >= 6 ? ' long' : ''}">${markSmallKana(it.jp)}</div><div class="ds-ro">${it.ro}</div><div class="ds-en">${it.en || ''}</div>`;
-      el.onclick = () => sbPick(i, it, groupVerb);
+      // Until Check, in a challenge: the romaji and (building Japanese) the
+      // English are aids Hide romaji / Hide English can hide (23 Dec 2026).
+      const aid = sbChallenge && !sbDone, roAid = aid ? ' sb-ro-aid' : '', enAid = aid && !sbReverse ? ' sb-en-aid' : '';
+      el.innerHTML = `<div class="ds-jp${len >= 8 ? ' xlong' : len >= 6 ? ' long' : ''}">${markSmallKana(it.jp)}</div><div class="ds-ro${roAid}">${it.ro}</div><div class="ds-en${enAid}">${it.en || ''}</div>`;
+      el.onclick = () => { if (sbPeekedJustNow(el)) return; sbPick(i, it, groupVerb); };
+      if (aid) sbAttachPeek(el);
       col.appendChild(el);
     };
     if (c.groups) c.groups.forEach(g => {

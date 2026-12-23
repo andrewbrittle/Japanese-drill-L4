@@ -96,6 +96,23 @@ function applyHideRomajiUI() {
   const c = document.getElementById('hide-romaji-toggle-card');
   if (c) c.classList.toggle('selected', !!appSettings.hideRomaji);
 }
+// The Settings switch (23 Dec 2026, from the review): Hide English. In the
+// sentence challenges that build Japanese (Building challenge, its topic
+// drills, Answer it), the cards' English is hidden until Check - otherwise
+// the English prompt can be matched to the English on the cards without
+// reading any Japanese. Hold a card to peek. Hide romaji does the same for
+// the cards' romaji, in every challenge (Building and Reading). Marked
+// .sb-en-aid / .sb-ro-aid; the rules are in index.html.
+function toggleHideEnglish() {
+  appSettings.hideEnglish = !appSettings.hideEnglish;
+  saveSettings();
+  applyHideEnglishUI();
+}
+function applyHideEnglishUI() {
+  document.body.classList.toggle('hide-english', !!appSettings.hideEnglish);
+  const c = document.getElementById('hide-english-toggle-card');
+  if (c) c.classList.toggle('selected', !!appSettings.hideEnglish);
+}
 
 // DICE PAGE SWITCHES (2026-10-11): the dice page keeps its OWN copy of the
 // four switches (randomModes). They used to be the shared globals above,
@@ -794,6 +811,31 @@ function isNearly(typed, target, kana) {
   const allow = kana ? (len >= 3 ? 1 : 0) : (len >= 9 ? 2 : len >= 4 ? 1 : 0);
   return allow > 0 && editDistance(typed, target) <= allow;
 }
+// A "slip" that spells another real word isn't a slip (23 Dec 2026 review:
+// かようび typed for どようび, よみます for のみます, おばあさん for おかあさん all
+// scored "Nearly"). Every word in the lists, in kana and in romaji, so a
+// typed answer can be checked against them. Built once, when first needed.
+let jaWordFormsCache = null;
+function jaWordForms() {
+  if (jaWordFormsCache) return jaWordFormsCache;
+  const kana = new Set(), roma = new Set();
+  Object.values(VOCAB).forEach(cat => (cat.items || []).forEach(i => {
+    String(i.jp || '').split(/\s*[\/／]\s*/).forEach(f => { const k = normaliseTypedJapanese(f); if (k) kana.add(k); });
+    if (i.romaji) roma.add(canonicalizeRomaji(i.romaji));
+  }));
+  return (jaWordFormsCache = { kana, roma });
+}
+// Nearly, unless what was typed is itself another word (not one of the
+// answer's own forms).
+function isNearlyNotAWord(typed, target, kana, ownForms) {
+  if (!isNearly(typed, target, kana)) return false;
+  const f = jaWordForms();
+  if ((ownForms || []).includes(typed) || (ownForms || []).includes(String(typed).replace(/\s+/g, ''))) return true;
+  return !(kana ? f.kana : f.roma).has(typed);
+}
+// Words that are equally right for the same English (ja/builder.js
+// JA_SAME_MEANING): typing カフェ for the card きっさてん is right.
+const jaSameMeaningAs = w => (typeof JA_SAME_MEANING !== 'undefined' ? JA_SAME_MEANING : []).filter(p => p.includes(w)).flat().filter(x => x !== w);
 // One typed answer: production credit, and recognition only ever goes up.
 // Returns the credit (1 / 0.6 / 0.5 / 0.3 / 0).
 // One typed answer (2026-11-08, decided: the core's rule). Right adds, as
@@ -976,15 +1018,19 @@ function chooseTypedJapanese(rawInput, q) {
   if (submitBtn) submitBtn.disabled = true;
   const typed = normaliseTypedJapanese(rawInput);
   const forms = [q.char, q.altForm, q.speakAs, ...(VERB_TYPING_KANJI[q.char] || []), ...String(q.char).split(/\s*[\/／]\s*/)].filter(Boolean);
-  const isCorrect = !!typed && forms.some(f => normaliseTypedJapanese(f) === typed);
-  const nearly = !isCorrect && forms.some(f => isNearly(typed, normaliseTypedJapanese(f), true));
+  const same = jaSameMeaningAs(q.char);
+  const sameTyped = !!typed && same.some(f => normaliseTypedJapanese(f) === typed);
+  const isCorrect = !!typed && (forms.some(f => normaliseTypedJapanese(f) === typed) || sameTyped);
+  const own = forms.map(normaliseTypedJapanese);
+  const nearly = !isCorrect && forms.some(f => isNearlyNotAWord(typed, normaliseTypedJapanese(f), true, own));
   if (input) input.classList.add(isCorrect ? 'correct' : nearly ? 'nearly' : 'wrong');
   // Right, but not as it's usually written (other script, or kana for a word
   // normally in kanji) - say how it's normally written.
   const asTyped = (rawInput || '').normalize('NFKC').replace(/\s/g, '');
   const usual = (q.altIsStandard && q.altForm) ? q.altForm : q.char;
   let note = '';
-  if (isCorrect && (asTyped === String(usual).replace(/\s/g, '') || (VERB_TYPING_KANJI[q.char] || []).includes(asTyped))) note = '';
+  if (sameTyped) note = `<div class="feedback-standard-note">${tx('q.alsoRightCard', { w: markSmallKana(q.char) })}</div>`;
+  else if (isCorrect && (asTyped === String(usual).replace(/\s/g, '') || (VERB_TYPING_KANJI[q.char] || []).includes(asTyped))) note = '';
   else if (isCorrect && asTyped !== String(q.char).replace(/\s/g, '')) note = `<div class="feedback-standard-note">${tx('q.usuallyWritten', { w: markSmallKana(usual) })}</div>`;
   else if (q.altIsStandard && q.altForm) note = `<div class="feedback-standard-note">${tx('q.normallyShownAs', { w: markSmallKana(q.altForm) })}</div>`;
   else if (q.altAfterAnswer && q.altForm) note = `<div class="feedback-standard-note">${tx('q.alsoSeenAs', { w: markSmallKana(q.altForm) })}</div>`;
@@ -1031,7 +1077,7 @@ function chooseTyped(rawInput, answer, char) {
   if (submitBtn) submitBtn.disabled = true;
   const typedCanon = canonicalizeRomaji(rawInput), answerCanon = canonicalizeRomaji(answer);
   const isCorrect = typedCanon === answerCanon;
-  const nearly = !isCorrect && isNearly(typedCanon, answerCanon, false);
+  const nearly = !isCorrect && isNearlyNotAWord(typedCanon, answerCanon, false, [answerCanon, answerCanon.replace(/\s+/g, '')]);
   if (input) input.classList.add(isCorrect ? 'correct' : nearly ? 'nearly' : 'wrong');
   // Reveal the materials context card that renderQuestion held back for
   // typeAnswerMode (see the comment there) - content's already populated

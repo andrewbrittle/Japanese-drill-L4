@@ -589,6 +589,21 @@ function adjForms(item) {
   };
 }
 
+// The same form built with the OTHER kind's pattern - the mistake the drill
+// should offer (23 Dec 2026, the review: every choice was a correct form of
+// the word, so い against な was never tested). きれいかったです,
+// おおきいでした, おおきいな 〜. Null for the present, where both kinds say です.
+function adjWrongPatternForm(item, form) {
+  const na = isNaAdj(item);
+  if (form === 'pres') return null;
+  if (na) {   // the い pattern stuck on the whole word: きれいくないです, しずかかったです
+    return { presNeg: [item.jp + 'くないです', item.romaji + 'kunai desu'], past: [item.jp + 'かったです', item.romaji + 'katta desu'],
+      pastNeg: [item.jp + 'くなかったです', item.romaji + 'kunakatta desu'], attr: [item.jp + ' 〜', item.romaji + ' ~'] }[form];
+  }
+  return { presNeg: [item.jp + 'じゃありません', item.romaji + ' ja arimasen'], past: [item.jp + 'でした', item.romaji + ' deshita'],
+    pastNeg: [item.jp + 'じゃありませんでした', item.romaji + ' ja arimasen deshita'], attr: [item.jp + 'な 〜', item.romaji + ' na ~'] }[form];
+}
+
 // Kanji spellings of a form (難しくないです), so a keyboard that converts
 // by itself is still marked right when typing.
 function adjFormKanji(item, form) {
@@ -618,7 +633,9 @@ function buildAdjFormDeck(reverse, typed) {
       disp: 'verbform', adj: true, kindWord: 'adjective', groupKey: 'adj-forms', verbForm: form, reverse: !!reverse,
       formLabel: ADJ_FORM_LABELS[form],
       scoreKey: 'adjform:' + adj.jp + '|' + form,
-      verbJp: adj.jp, verbRomaji: adj.romaji, verbEn: adj.en + ' · ' + kind, formJp: f[form][0], formRomaji: f[form][1],
+      // The kind isn't named on the question (23 Dec 2026, the review): knowing
+      // whether a word is い or な is part of what's tested. It's in the hint.
+      verbJp: adj.jp, verbRomaji: adj.romaji, verbEn: reverse ? adj.en : adj.en + ' · ' + kind, formJp: f[form][0], formRomaji: f[form][1],
       formKanji: adjFormKanji(adj, form),
       typed: !!(reverse && typed && form !== 'attr'),
       hint: f[form][1] + ' — ' + f[form][2] + ' (' + kind + ')',
@@ -629,9 +646,16 @@ function buildAdjFormDeck(reverse, typed) {
         options: ADJ_FORM_KEYS.map(k => ({ value: ADJ_FORM_LABELS[k], top: ADJ_FORM_LABELS[k] })),
       });
     }
+    // Four choices: the answer, the same form built with the other kind's
+    // pattern (when there is one), and other forms of the word. A form before
+    // a noun is shown without 〜, so it doesn't stand out as the only one.
+    const show = s => s.replace(/\s*〜$/, ''), showR = s => s.replace(/\s*~$/, '');
+    const wrong = adjWrongPatternForm(adj, form);
+    const others = shuffle(ADJ_FORM_KEYS.filter(k => k !== form)).slice(0, wrong ? 2 : 3).map(k => f[k]);
+    const opts = [f[form]].concat(wrong ? [wrong] : [], others);
     return Object.assign(base, {
-      char: ADJ_FORM_LABELS[form] + ' · ' + adj.jp, answer: f[form][0],
-      options: shuffle(ADJ_FORM_KEYS.map(k => ({ value: f[k][0], top: f[k][0], sub: f[k][1], jp: true }))),
+      char: ADJ_FORM_LABELS[form] + ' · ' + adj.jp, answer: show(f[form][0]),
+      options: shuffle(opts.map(o => ({ value: show(o[0]), top: show(o[0]), sub: showR(o[1]), jp: true }))),
     });
   });
 }
@@ -950,10 +974,17 @@ function particleRetryDeck(items) {
 function buildParticleDeck() {
   const weightOf = p => selectionWeight(decayedScore(kanaScores['particle|' + p]));
   const deck = [], seen = new Set();
+  // か at most about one in seven (23 Dec 2026, the review: with no scores
+  // yet it was 88 of 450 - and a gap at the very end is the easiest there is).
+  const kaCap = Math.max(1, Math.round(jaSentRound() / 7));
   for (let tries = 0; deck.length < jaSentRound() && tries < 400; tries++) {   // the sentence-drill round (Settings)
     const lines = sgGenerate();
     if (!lines) continue;
-    const q = buildParticleQuestion(lines, weightOf);
+    let q = buildParticleQuestion(lines, weightOf);
+    if (q && q.answer === 'か' && deck.filter(x => x.answer === 'か').length >= kaCap) {
+      q = buildParticleQuestion(lines, p => p === 'か' ? 1e-6 : weightOf(p));
+      if (q && q.answer === 'か') continue;
+    }
     if (!q || seen.has(q.char)) continue;
     seen.add(q.char);
     deck.push(q);
@@ -1003,10 +1034,18 @@ function buildParticlePairDeck() {
     const pair = weightedSampleWithoutReplacement(usable, 1, pairWeight)[0];
     const prevs = [...index.get(pair.a).keys()].filter(k => index.get(pair.b).has(k));
     const prev = prevs[Math.floor(Math.random() * prevs.length)];
-    const qa = take(index.get(pair.a).get(prev)), qb = take(index.get(pair.b).get(prev));
-    if (!qa || !qb) continue;
-    seen.add(qa.char); seen.add(qb.char);
-    deck.push(...(Math.random() < 0.5 ? [qa, qb] : [qb, qa])); n++;
+    // About one pair in three wants the same particle twice (23 Dec 2026,
+    // the review: always different, so answering the first gave away the
+    // second). Then the second half has to be read as well.
+    const same = Math.random() < 1 / 3;
+    const side1 = Math.random() < 0.5 ? pair.a : pair.b, side2 = same ? side1 : (side1 === pair.a ? pair.b : pair.a);
+    const q1 = take(index.get(side1).get(prev));
+    if (!q1) continue;
+    seen.add(q1.char);
+    const q2 = take(index.get(side2).get(prev) || []);
+    if (!q2) { seen.delete(q1.char); continue; }
+    seen.add(q2.char);
+    deck.push(q1, q2); n++;
   }
   return deck;
 }

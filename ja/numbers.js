@@ -73,39 +73,46 @@ function tryResumeOrNumbers() {
 
 function genNumberDistractors(n) { return genNumberDistractorNums(n).map(c => numToJapanese(c)); }
 // The wrong figures themselves (17 Dec 2026: the other-way drill shows figures).
+// A SQUARE OF CHOICES (23 Dec 2026, from the review: every wrong figure was
+// the answer with one part changed, so the answer was always the one most
+// like the others - a script picking that alone scored 100%). Now two parts
+// are changed, one each, and both together: n, n with A changed, n with B
+// changed, n with both. Each choice is one change from two others and two
+// from the last, the answer included, so none stands out.
 function genNumberDistractorNums(n) {
-  // Generate 3 plausible wrong readings by mutating one component
-  const m = Math.floor(n / 10000);
-  const s = Math.floor((n % 10000) / 1000);
-  const h = Math.floor((n % 1000) / 100);
-  const t = Math.floor((n % 100) / 10);
-  const o = n % 10;
-
-  // Try swapping each non-zero component with a close alternative
-  const candidates = new Set();
-  const tries = [
-    [m, s, h, t, o === 0 ? 0 : (o % 9) + 1],
-    [m, s, h, t === 0 ? 0 : (t % 9) + 1, o],
-    [m, s, h === 0 ? 0 : (h % 9) + 1, t, o],
-    [m, s === 0 ? 0 : (s % 9) + 1, h, t, o],
-    [m === 0 ? 0 : (m % 9) + 1, s, h, t, o],
-    [m, s, h, t === 0 ? 1 : 0, o],
-    [m, s, h === 0 ? 1 : 0, t, o],
-    [m, s === 0 ? 1 : 0, h, t, o],
-  ];
-  for (const [tm, ts, th, tt, to] of tries) {
-    const candidate = tm * 10000 + ts * 1000 + th * 100 + tt * 10 + to;
-    if (candidate !== n && candidate > 0 && candidate <= 50000) {
-      candidates.add(candidate);
-      if (candidates.size >= 3) break;
+  const digits = String(n).padStart(5, '0').split('').map(Number);   // ten-thousands .. ones
+  const first = digits.findIndex(d => d > 0);
+  // The places that can change: those in the number, and one place above it
+  // (7 can become 17), never above 50,000.
+  const places = [];
+  for (let i = Math.max(0, first - 1); i < 5; i++) places.push(i);
+  const value = ds => Number(ds.join(''));
+  const alt = (ds, i) => {
+    const opts = [];
+    for (let d = 0; d <= 9; d++) if (d !== ds[i]) {
+      const x = ds.slice(); x[i] = d;
+      const v = value(x);
+      if (v > 0 && v <= 50000 && String(v).length >= String(n).length - (i === Math.max(0, first) ? 0 : 0)) opts.push(d);
     }
+    // A place that only drops the number's first digit to 0 would shorten it: avoid that.
+    const ok = opts.filter(d => !(i === first && d === 0));
+    return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;
+  };
+  for (let tries = 0; tries < 30; tries++) {
+    const [i, j] = shuffle(places.slice()).slice(0, 2);
+    if (i === undefined || j === undefined) break;
+    const ai = alt(digits, i), aj = alt(digits, j);
+    if (ai === null || aj === null) continue;
+    const A = digits.slice(); A[i] = ai;
+    const B = digits.slice(); B[j] = aj;
+    const AB = A.slice(); AB[j] = aj;
+    const out = [value(A), value(B), value(AB)];
+    if (new Set(out.concat(n)).size === 4 && out.every(v => v > 0 && v <= 50000)) return out;
   }
-  // Pad if needed
-  while (candidates.size < 3) {
-    const r = Math.floor(Math.random() * 9999) + 1;
-    if (r !== n) candidates.add(r);
-  }
-  return [...candidates].slice(0, 3);
+  // A one-figure number with nowhere to go: three other small numbers.
+  const out = new Set();
+  while (out.size < 3) { const r = Math.floor(Math.random() * 99) + 1; if (r !== n) out.add(r); }
+  return [...out];
 }
 
 function pickChallengeNumber() {
@@ -182,22 +189,32 @@ function buildTimeBackDeck(listen) {
     };
   });
 }
-// Near misses only, one kind each where it can: the hour, the minutes, am/pm,
-// から / まで / に / ごろ. (The reading drill's padding is a random time,
-// which as a figure stood out a mile.)
+// Near misses as a square (23 Dec 2026, the review - see
+// genNumberDistractorNums): two of hour, minutes, am/pm and から / まで / に /
+// ごろ are changed, each alone and both together, so no choice is the one
+// most like the rest.
+function timeSquare(t) {
+  const dims = [
+    x => ({ ...x, hour: Math.random() < 0.5 ? (x.hour === 12 ? 1 : x.hour + 1) : (x.hour === 1 ? 12 : x.hour - 1) }),
+    x => ({ ...x, minute: (x.minute + [5, 10, 30, 50, 55][Math.floor(Math.random() * 5)]) % 60 }),
+    ...(t.ampm ? [x => ({ ...x, ampm: x.ampm === 'gozen' ? 'gogo' : 'gozen' })] : []),
+    x => { const fs = ['none', 'kara', 'made', 'ni', 'goro'].filter(f => f !== x.frame); const fr = fs[Math.floor(Math.random() * fs.length)]; return { ...x, frame: fr, ampm: fr === 'none' || x.ampm ? x.ampm : x.ampm }; },
+  ];
+  const key = d => [d.hour, d.minute, d.ampm, d.frame].join('-');
+  for (let tries = 0; tries < 30; tries++) {
+    const [fa, fb] = shuffle(dims.slice()).slice(0, 2);
+    const A = fa(t), B = fb(t);
+    // Both changes together: B's change applied on top of A.
+    const AB = { ...A };
+    ['hour', 'minute', 'ampm', 'frame'].forEach(k => { if (B[k] !== t[k]) AB[k] = B[k]; });
+    const out = [A, B, AB];
+    if (new Set(out.concat(t).map(key)).size === 4) return out;
+  }
+  return [dims[0](t), dims[1](t), dims[1](dims[0](t))];
+}
 function timeBackDistractors(t) {
   const fig = d => formatTimeDigital(d.hour, d.minute, d.ampm, d.frame);
-  const ans = fig(t), out = [];
-  const add = d => { const f = fig(d); if (f === ans || out.includes(f)) return false; out.push(f); return true; };
-  const groups = [
-    shuffle([{ ...t, hour: t.hour === 12 ? 1 : t.hour + 1 }, { ...t, hour: t.hour === 1 ? 12 : t.hour - 1 }]),
-    shuffle([5, 10, 30, -5, -10].map(dm => ({ ...t, minute: (t.minute + dm + 60) % 60 }))),
-    t.ampm ? [{ ...t, ampm: t.ampm === 'gozen' ? 'gogo' : 'gozen' }] : [],
-    shuffle(['none', 'kara', 'made', 'ni', 'goro'].filter(f => f !== t.frame).map(f => ({ ...t, frame: f }))),
-  ];
-  for (const g of shuffle(groups.slice())) { if (out.length >= 3) break; for (const d of g) if (add(d)) break; }
-  for (const g of groups) for (const d of g) { if (out.length >= 3) break; add(d); }
-  return out.slice(0, 3);
+  return timeSquare(t).map(fig);
 }
 // TYPING (18 Dec 2026, Andrew - the last piece for the final L4): the figure
 // is shown and its reading typed, in kana or in romaji, whichever comes to
@@ -225,6 +242,30 @@ function readingForms(s, seven) {
   out.add(s.split(a).join(b)); out.add(s.split(b).join(a));
   return [...out];
 }
+// Every reading a figure of this kind can have, so a "slip" that is the
+// reading of a different number or time is wrong, not nearly (23 Dec 2026
+// review: じゅう for 9, ろっぴゃく for 800, よじはん for 2:30 all scored Nearly).
+let typedReadingCache = {};
+function otherValidReadings(q, isKana) {
+  const kind = q.disp === 'timetype' ? 'time' : 'num', key = kind + (isKana ? 'k' : 'r');
+  if (!typedReadingCache[key]) {
+    const out = new Set(), canon = s => isKana ? normaliseTypedJapanese(s) : canonicalizeRomaji(s).replace(/[\s'-]/g, '');
+    if (kind === 'time') {
+      for (let h = 1; h <= 12; h++) for (let m = 0; m < 60; m++) for (const ap of ['', 'gozen', 'gogo']) for (const fr of ['none', 'kara', 'made', 'ni', 'goro'])
+        out.add(canon(isKana ? timeToKana(h, m, ap, fr) : timeToRomaji(h, m, ap, fr)));
+    } else {
+      for (let n = 0; n <= 10000; n++) { const jp = numToJapanese(n); out.add(canon(isKana ? jp : numReadingToRomaji(jp))); }
+    }
+    typedReadingCache[key] = out;
+  }
+  const set = new Set(typedReadingCache[key]);
+  if (kind === 'num') {   // bigger numbers: the target's near neighbours by one digit
+    const n = Number(String(q.figure).replace(/[^0-9]/g, '')), ds = String(n);
+    const canon = s => isKana ? normaliseTypedJapanese(s) : canonicalizeRomaji(s).replace(/[\s'-]/g, '');
+    for (let i = 0; i < ds.length; i++) for (let d = 0; d <= 9; d++) { const m = Number(ds.slice(0, i) + d + ds.slice(i + 1)); const jp = numToJapanese(m); set.add(canon(isKana ? jp : numReadingToRomaji(jp))); }
+  }
+  return set;
+}
 function chooseTypedReading(raw, q) {
   if (answered) return;
   answered = true;
@@ -234,10 +275,15 @@ function chooseTypedReading(raw, q) {
   if (btn) btn.disabled = true;
   const isKana = /[\u3040-\u30ff]/.test(raw || '');
   let typed, forms;
-  if (isKana) { typed = normaliseTypedJapanese(raw); forms = readingForms(q.jp, ['なな', 'しち']).map(normaliseTypedJapanese); }
-  else { const c = s => canonicalizeRomaji(s).replace(/[\s'-]/g, ''); typed = c(raw); forms = readingForms(q.answerRomaji, ['nana', 'shichi']).map(c); }
+  // Half past can be said in full too: にじ さんじゅっぷん is 2:30 as much as
+  // にじはん (23 Dec 2026 review).
+  const halfKana = s => s.includes('はん') ? [s, s.replace('はん', 'さんじゅっぷん')] : [s];
+  const halfRoma = s => /\bhan\b/.test(s) ? [s, s.replace(/\bhan\b/, 'sanjuppun')] : [s];
+  if (isKana) { typed = normaliseTypedJapanese(raw); forms = readingForms(q.jp, ['なな', 'しち']).flatMap(halfKana).map(normaliseTypedJapanese); }
+  else { const c = s => canonicalizeRomaji(s).replace(/[\s'-]/g, ''); typed = c(raw); forms = readingForms(q.answerRomaji, ['nana', 'shichi']).flatMap(halfRoma).map(c); }
   const isCorrect = !!typed && forms.includes(typed);
-  const nearly = !isCorrect && !!typed && forms.some(f => isNearly(typed, f, isKana));
+  const other = !isCorrect && typed ? otherValidReadings(q, isKana) : null;
+  const nearly = !isCorrect && !!typed && !other.has(typed) && forms.some(f => isNearly(typed, f, isKana));
   if (input) input.classList.add(isCorrect ? 'correct' : nearly ? 'nearly' : 'wrong');
   recordTypedAnswer(q, isCorrect ? 'exact' : nearly ? 'nearly' : 'wrong');
   const fb = document.getElementById('q-feedback');
@@ -314,45 +360,7 @@ function pickMinute() {
 }
 
 function genTimeDistractors(hour, minute, ampm, frame) {
-  const key = (h, m, ap, fr) => `${h}-${m}-${ap}-${fr}`;
-  const seen = new Set([key(hour, minute, ampm, frame)]);
-  const distractors = [];
-
-  const tryAdd = (h, m, ap, fr) => {
-    const k = key(h, m, ap, fr);
-    if (!seen.has(k)) { seen.add(k); distractors.push({ hour: h, minute: m, ampm: ap, frame: fr }); return true; }
-    return false;
-  };
-
-  // 1) Wrong time (hour or minute changed), same am/pm and frame — tests time reading itself
-  const timeOptions = shuffle([
-    [hour === 12 ? 1 : hour + 1, minute],
-    [hour === 1 ? 12 : hour - 1, minute],
-    [hour, (minute + 5) % 60],
-    [hour, (minute + 55) % 60],
-  ]);
-  for (const [h, m] of timeOptions) { if (tryAdd(h, m, ampm, frame)) break; }
-
-  // 2) Same time & frame, opposite am/pm — tests gozen/gogo (skipped if ampm is omitted, nothing to invert)
-  if (ampm !== null) {
-    const oppAmpm = ampm === 'gozen' ? 'gogo' : 'gozen';
-    tryAdd(hour, minute, oppAmpm, frame);
-  }
-
-  // 3) Same time & am/pm, different frame — tests から/まで/に (can't just match on the time)
-  const otherFrames = shuffle(['none', 'kara', 'made', 'ni', 'goro'].filter(f => f !== frame));
-  for (const fr of otherFrames) { if (tryAdd(hour, minute, ampm, fr)) break; }
-
-  // Fallback padding (shouldn't normally trigger)
-  while (distractors.length < 3) {
-    const h = Math.floor(Math.random() * 12) + 1;
-    const m = pickMinute();
-    const fr = pickTimeFrame();
-    const ap = pickAmpm(fr);
-    tryAdd(h, m, ap, fr);
-  }
-
-  return distractors.slice(0, 3);
+  return timeSquare({ hour, minute, ampm, frame });
 }
 
 function buildTimeChallengeDeck() {
@@ -1065,7 +1073,10 @@ function buildCounterSayDeck() {
     const [jp, romaji] = COUNTER_ITEM_UNITS[key].items[n - 1];
     const opts = [jp];
     counterWrongForms(key, n).slice(0, 2).forEach(w => { if (!opts.includes(w)) opts.push(w); });
-    shuffle(keys.filter(k => k !== key)).forEach(k => { const w = COUNTER_ITEM_UNITS[k].items[n - 1][0]; if (opts.length < 4 && !opts.includes(w)) opts.push(w); });
+    // つ and こ both count small things (よっつ and よんこ are both four apples),
+    // so neither is offered as the wrong choice for the other (23 Dec 2026 review).
+    const alsoRight = { ko: 'tsu', tsu: 'ko' }[key];
+    shuffle(keys.filter(k => k !== key && k !== alsoRight)).forEach(k => { const w = COUNTER_ITEM_UNITS[k].items[n - 1][0]; if (opts.length < 4 && !opts.includes(w)) opts.push(w); });
     if (opts.length < 4) continue;
     used.add(key + n);
     out.push({ disp: 'countsay', groupKey: 'counter-quiz', char: counterQuizPhrase(key, n), answer: jp, jp, answerRomaji: romaji,
