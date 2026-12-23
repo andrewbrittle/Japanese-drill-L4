@@ -114,7 +114,7 @@ function renderGrammarHub(level) {
 // APP.randomDrills. Each topic is a card on ぶんぽう holding its drills and
 // its notes; a topic with no drill yet shows no bar, which marks the gap.
 const GRAMMAR_TOPICS = [
-  ['Particles', ['particle-wa', 'particle-ga', 'particle-o', 'particle-ni', 'particle-e', 'particle-de', 'particle-to', 'particle-ya', 'particle-no', 'particle-mo', 'particle-ka', 'particle-kara', 'particle-made', 'particle-ne-yo', 'object-particle', 'object-particle-l3', 'de-two-jobs', 'place-de', 'de-five-jobs', 'to-ya', 'family-l3#1', 'suki-kara-l4#0', 'plans-kata-l4#4'], ['particles']],
+  ['Particles', ['particle-wa', 'particle-ga', 'particle-o', 'particle-ni', 'particle-e', 'particle-de', 'particle-to', 'particle-ya', 'particle-no', 'particle-mo', 'particle-ka', 'particle-kara', 'particle-made', 'particle-ne-yo', 'object-particle', 'object-particle-l3', 'de-two-jobs', 'place-de', 'de-five-jobs', 'to-ya', 'family-l3#1', 'suki-kara-l4#0', 'plans-kata-l4#4'], ['particles', 'pp:pairs']],
   ['Verbs', ['fn:showVerbConjugationReference', 'fn:showObjectVerbConjugationReference', 'fn:showVerbConjugationL3Reference', 'noun-shimasu', 'word-parts#3', 'giving-receiving', 'jozu-arimasu-l4#1', 'plans-kata-l4#0', 'jozu-arimasu-l4#2', 'plans-kata-l4#3', 'word-parts#7'], ['verbforms']],
   ['Describing — adjectives, likes, how much', ['adjectives-l4', 'adj-extras-l4#0', 'suki-kara-l4#0', 'suki-kara-l4#1', 'jozu-arimasu-l4#0', 'jozu-arimasu-l4#3'], ['adjforms', 'adjopps', 'picopp']],
   ['Questions', ['nan-nani', 'donna', 'adj-extras-l4#1', 'suki-kara-l4#2', 'plans-kata-l4#2', 'question-negation', 'object-particle-l3#1', 'eigo-de-nan'], ['sb:questions', 'sb:answer']],
@@ -187,11 +187,16 @@ const GP_SB_DRILLS = {
   invite: { label: 'gt.inviteDrill', start: () => showSentenceBuilder(true, 'invite') },
   answer: { label: 'build.answerIt', start: () => showSentenceBuilder('answer') },
 };
+// Drills of their own that aren't Practice drills (23 Dec 2026, Particle pairs).
+const GP_OWN_DRILLS = {
+  pairs: { label: 'gt.particlePairs', items: () => particlePairItems(), start: () => startParticlePairDrill() },
+};
 const gpTopicDrills = i => (GRAMMAR_TOPICS[i][2] || []).map(k => {
+  if (k.startsWith('pp:')) { const o = GP_OWN_DRILLS[k.slice(3)]; return o ? [k, o] : null; }
   if (k.startsWith('sb:')) { const s = GP_SB_DRILLS[k.slice(3)]; return s ? [k, { counts: () => sbWholeCounts(k.slice(3)), start: s.start, plain: true }] : null; }
   return APP.randomDrills[k] ? [k, APP.randomDrills[k]] : null;
 }).filter(Boolean);
-const gpDrillLabel = k => k.startsWith('sb:') ? GP_SB_DRILLS[k.slice(3)].label : (APP.nav.practice.find(([key]) => key === k) || [k, k])[1];
+const gpDrillLabel = k => k.startsWith('pp:') ? GP_OWN_DRILLS[k.slice(3)].label : k.startsWith('sb:') ? GP_SB_DRILLS[k.slice(3)].label : (APP.nav.practice.find(([key]) => key === k) || [k, k])[1];
 const gpDrillBar = d => d.items ? d.items() : { counts: d.counts() };
 // A topic card's bar: every word or form its drills score, or its sentence
 // drills' last 20s added together.

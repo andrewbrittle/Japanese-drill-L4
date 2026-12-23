@@ -137,6 +137,7 @@ Object.assign(window.UI_TEXT, {
   "opp.none": "No clear opposite",
   "page.20-random-adjective-forms-which-form": "20 random adjective forms — おもしろくないです, しずかでした, きれいな 〜 — which form is it? Reverse to build the form, Type to write it",
   "page.particles": "Particles",
+  "gt.particlePairs": "Particle pairs - same word before, different particle",
   "page.20-sentences-with-a-particle-missing": "20 sentences with a particle missing — pick the one that fits. Grows with every lesson",
   "page.20-word-pairs-like-hear-one": "20 word pairs like きて / きって — hear one and pick it. With sound off, read the romaji instead",
   "page.random-level-1": "Random – Level 1",

@@ -657,7 +657,10 @@ function startAdjFormDrill() {
 // paired), and other adjectives, paired ones more often so elimination
 // doesn't work. After answering, every choice shows its meaning.
 // Opposites: each word's opp (both ways), plus ADJ_OPP_EXTRA.
-const ADJ_OPP_EXTRA = [['さむい', 'あつい']];
+// Pairs beyond each word's own opp (23 Dec 2026: たのしい had none, so
+// "No clear opposite" was the answer and つまらない, offered alongside it,
+// marked wrong - fun ↔ boring is how Japanese pairs them too).
+const ADJ_OPP_EXTRA = [['さむい', 'あつい'], ['たのしい', 'つまらない']];
 const ADJ_OPP_NONE = '(none)';
 function adjOppPool() {
   const by = new Map();
@@ -874,8 +877,9 @@ function particleScoreItems() {
   return PARTICLE_BLANKABLE.map(p => ({ jp: 'particle', en: p }));
 }
 
-// want (21 Dec 2026, the retry): { p, use? } - only a gap of that particle
-// (and use), or nothing.
+// want (21 Dec 2026, the retry): { p, use?, uses?, prev? } - only a gap of
+// that particle (in that use, or one of those uses; straight after that
+// word - Particle pairs), or nothing.
 function buildParticleQuestion(lines, weightOf, want) {
   const toks = lines.map(l => l.jp.split(' '));
   const found = [];
@@ -894,6 +898,9 @@ function buildParticleQuestion(lines, weightOf, want) {
   // Then a place it occurs, the weaker use more often.
   let spots = found.filter(f => f.p === p).map(f => Object.assign(f, { use: particleUse(p, toks[f.li], f.ti, lines[f.li].en) }));
   if (want && want.use) { spots = spots.filter(f => f.use === want.use); if (!spots.length) return null; }
+  if (want && want.uses) { spots = spots.filter(f => want.uses.includes(f.use)); if (!spots.length) return null; }
+  const prevOf = f => toks[f.li][f.ti - 1].replace(/[、。？！]+$/, '');
+  if (want && want.prev) { spots = spots.filter(f => prevOf(f) === want.prev); if (!spots.length) return null; }
   const { li, ti, use, tail } = weightedSampleWithoutReplacement(spots, 1, f => selectionWeight(decayedScore(kanaScores['particle|' + p + '|' + f.use])))[0];
   const ts = toks[li];
   // Romaji: the same occurrence of the same particle in the romaji line.
@@ -906,7 +913,7 @@ function buildParticleQuestion(lines, weightOf, want) {
   const blankedJp = ts.map((t, j) => j === ti ? '＿' + tail : t).join(' ');
   const alts = particleAlternatives(p, ts[ti - 1], ts[ti + 1], ts, ti);
   return {
-    disp: 'particle', groupKey: 'particles', answer: p, accepted: alts,
+    disp: 'particle', groupKey: 'particles', answer: p, accepted: alts, prev: ts[ti - 1].replace(/[、。？！]+$/, ''),
     scoreKey: 'particle|' + p, use, alsoScore: ['particle|' + p + '|' + use],
     char: blankedJp,
     lines: lines.map((l, i) => ({ jp: l.jp, en: l.en, blank: i === li ? ti : -1, tail: i === li ? tail : '' })),
@@ -952,6 +959,65 @@ function buildParticleDeck() {
     deck.push(q);
   }
   return deck;
+}
+
+// PARTICLE PAIRS (23 Dec 2026). Andrew's three surest misses all come from
+// choosing by the word BEFORE the gap, the English way: a person, so と.
+// Here the questions come in twos with the same word before the gap and
+// different answers - ともだち＿ おとうと (の) next to ともだち＿ いきます (と) -
+// so the word before can't decide it, and reading on to what follows (the
+// next noun, the verb at the end) is the only way through. Scored like the
+// Particles drill, per use; Drill missed uses fresh sentences as there.
+const PARTICLE_PAIRS = [
+  { a: { p: 'の', uses: ['of'] }, b: { p: 'と', uses: ['with', 'and'] } },
+  { a: { p: 'に', uses: ['person', 'meet'] }, b: { p: 'と', uses: ['with'] } },
+  { a: { p: 'が', uses: ['but'] }, b: { p: 'から', uses: ['because'] } },
+];
+const particlePairUses = () => [...new Set(PARTICLE_PAIRS.flatMap(x => [x.a, x.b].flatMap(s => s.uses.map(u => s.p + '|' + u))))];
+function particlePairItems() { return particlePairUses().map(k => ({ jp: 'particle', en: k })); }
+function buildParticlePairDeck() {
+  const weightOf = p => selectionWeight(decayedScore(kanaScores['particle|' + p]));
+  // The weaker pair comes up more: by its weakest use.
+  const pairWeight = x => Math.max(...[x.a, x.b].flatMap(s => s.uses.map(u => selectionWeight(decayedScore(kanaScores['particle|' + s.p + '|' + u])))));
+  // One batch of sentences, each tried for every side of every pair and
+  // filed by the word before its gap - then partners are looked up, not
+  // searched for (a round in well under a second, not four).
+  const sides = PARTICLE_PAIRS.flatMap(x => [x.a, x.b]);
+  const index = new Map();   // side -> prev word -> [questions]
+  sides.forEach(sd => index.set(sd, new Map()));
+  for (let i = 0; i < 400; i++) {
+    const lines = sgGenerate();
+    if (!lines) continue;
+    sides.forEach(sd => {
+      const q = buildParticleQuestion(lines, weightOf, { p: sd.p, uses: sd.uses });
+      if (!q) return;
+      const m = index.get(sd);
+      if (!m.has(q.prev)) m.set(q.prev, []);
+      if (!m.get(q.prev).some(x => x.char === q.char)) m.get(q.prev).push(q);
+    });
+  }
+  const usable = PARTICLE_PAIRS.filter(x => [...index.get(x.a).keys()].some(k => index.get(x.b).has(k)));
+  const deck = [], seen = new Set(), want = Math.max(2, Math.round(jaSentRound() / 2));
+  const take = list => { const free = list.filter(q => !seen.has(q.char)); return free.length ? free[Math.floor(Math.random() * free.length)] : null; };
+  for (let n = 0, guard = 0; usable.length && n < want && guard < want * 4; guard++) {
+    const pair = weightedSampleWithoutReplacement(usable, 1, pairWeight)[0];
+    const prevs = [...index.get(pair.a).keys()].filter(k => index.get(pair.b).has(k));
+    const prev = prevs[Math.floor(Math.random() * prevs.length)];
+    const qa = take(index.get(pair.a).get(prev)), qb = take(index.get(pair.b).get(prev));
+    if (!qa || !qb) continue;
+    seen.add(qa.char); seen.add(qb.char);
+    deck.push(...(Math.random() < 0.5 ? [qa, qb] : [qb, qa])); n++;
+  }
+  return deck;
+}
+function startParticlePairDrill() {
+  lastSettingsScreen = 'match-settings';
+  lastDeckBuilder = buildParticlePairDeck;
+  deck = buildParticlePairDeck();
+  if (!deck.length) return;
+  current = 0; score = 0; wrong = 0; hints = 0; answered = false; missed = []; missedItems = [];
+  showScreen('drill');
+  renderQuestion();
 }
 
 function startParticleDrill() {

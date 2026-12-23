@@ -846,7 +846,14 @@ setBuilderLanguage({
     // right, and the answer shown becomes yours (Andrew, 10 Nov).
     if (!ok && sbAnswer && sbTarget.question && sbTarget.question.slot === i && sbAnswerFits(i, s)) { sbAdoptAnswer(i, s); ok = true; }
     // Right verb, wrong ending (or か): say so, and keep the verb picked.
-    if (i === 6 && ok && (sbEnd !== t.end || sbQ !== t.q)) return 'ending';
+    // ません + か and the ませんか button build the same Japanese (かいませんか),
+    // so either counts for the other (22 Dec 2026: Andrew built かいませんか
+    // the first way and was told it was wrong).
+    if (i === 6 && ok) {
+      const same = (e, q) => sbEndsFor(sbMode).length > 4 && e === 1 && q ? [4, false] : [e, !!q];
+      const [se, sq] = same(sbEnd, sbQ), [te, tq] = same(t.end, t.q);
+      if (se !== te || sq !== tq) return 'ending';
+    }
     return ok ? 'right' : 'wrong';
   },
   // Production credit for each target word, the first time it's settled.
