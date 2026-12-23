@@ -9,6 +9,7 @@ function jaRenderCourse(view) {
   const latest = THEMES['theme-latest-words'];
   if (latest) grid.appendChild(nvCard(latest.label, '', getThemePool('theme-latest-words'), () => showVocabTileSelection('theme-latest-words')));
   grid.appendChild(jaEdge(nvCard(tx('nv.thisLevel'), '', null, () => nvOpenLevel(4, 'L4')), 4));
+  grid.appendChild(nvCard(tx('weak.title'), tx('weak.cardSub'), null, () => showScreen('progress')));   // Weak spots (23 Dec 2026)
   view.appendChild(grid);
   view.appendChild(nvEl('div', 'grammar-page-head', tx('nv.earlier')));
   const pills = nvEl('div', 'nv-pills');

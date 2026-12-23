@@ -1480,3 +1480,41 @@ window.addEventListener('popstate', () => {
   history.pushState({ trap: true }, '');
   navBack();
 });
+
+// JAPANESE IN ENGLISH LINES (23 Dec 2026). Titles and feedback are in the
+// system font now, for English that doesn't look clipped; any Japanese in
+// them (an answer, a topic's kana) is wrapped in .jpf so it keeps BIZ
+// UDPGothic. Done as the lines change, by watching the page.
+const JA_RUN = /[\u3000-\u303f\u3040-\u30ff\u31f0-\u31ff\u4e00-\u9fff\uff01-\uff5e\uff66-\uff9f]+/g;
+const JA_HAS = new RegExp(JA_RUN.source);   // no g: .test must not remember a position
+function jaWrapJapaneseRuns(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (n.parentElement && n.parentElement.closest('.jpf')) || !JA_HAS.test(n.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  const nodes = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+  nodes.forEach(n => {
+    JA_RUN.lastIndex = 0;
+    const text = n.nodeValue, frag = document.createDocumentFragment();
+    let last = 0, m;
+    while ((m = JA_RUN.exec(text))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const sp = document.createElement('span'); sp.className = 'jpf'; sp.textContent = m[0]; frag.appendChild(sp);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+(function watchEnglishLines() {
+  const SEL = '.settings-title, .feedback';
+  const run = () => document.querySelectorAll(SEL).forEach(jaWrapJapaneseRuns);
+  let queued = false;
+  new MutationObserver(muts => {
+    if (queued) return;
+    if (!muts.some(m => { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; return t && t.closest && t.closest(SEL); })) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; run(); });
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  if (document.readyState !== 'loading') run(); else document.addEventListener('DOMContentLoaded', run);
+})();

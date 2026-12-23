@@ -1059,6 +1059,34 @@ function startParticlePairDrill() {
   renderQuestion();
 }
 
+// A round leaning on one particle use (23 Dec 2026, Weak spots: a row for
+// の "whose" should open questions on の "whose"). About half the round is
+// that use, the rest the usual mix - all one use would give the answer away.
+function buildParticleFocusDeck(p, use) {
+  const weightOf = x => selectionWeight(decayedScore(kanaScores['particle|' + x]));
+  const n = jaSentRound(), wantFocus = Math.ceil(n / 2), deck = [], seen = new Set();
+  for (let tries = 0; deck.filter(q => q.answer === p && q.use === use).length < wantFocus && tries < 800; tries++) {
+    const lines = sgGenerate();
+    const q = lines && buildParticleQuestion(lines, weightOf, { p, use });
+    if (q && !seen.has(q.char)) { seen.add(q.char); deck.push(q); }
+  }
+  for (let tries = 0; deck.length < n && tries < 400; tries++) {
+    const lines = sgGenerate();
+    const q = lines && buildParticleQuestion(lines, weightOf);
+    if (q && !seen.has(q.char)) { seen.add(q.char); deck.push(q); }
+  }
+  return shuffle(deck);
+}
+function startParticleFocusDrill(p, use) {
+  lastSettingsScreen = 'match-settings';
+  lastDeckBuilder = () => buildParticleFocusDeck(p, use);
+  deck = lastDeckBuilder();
+  if (!deck.length) return startParticleDrill();
+  current = 0; score = 0; wrong = 0; hints = 0; answered = false; missed = []; missedItems = [];
+  showScreen('drill');
+  renderQuestion();
+}
+
 function startParticleDrill() {
   lastSettingsScreen = 'match-settings';
   lastDeckBuilder = buildParticleDeck;

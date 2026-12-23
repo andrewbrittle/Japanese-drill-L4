@@ -8,7 +8,7 @@ window.APP = {
   // are found as they are. Never change it.
   storagePrefix: 'jpL4',
   backupName: 'japanese-drill-backup',
-  latestChangelog: '2026-12-23c-L4',
+  latestChangelog: '2026-12-23e-L4',
 
   vocabTabLabel: 'ことば',
   vocabPills: [],
@@ -62,7 +62,8 @@ window.APP = {
     'read-sentence': { home: 'build' },
     'read-it': { home: 'build' },
     'study-guide': { home: 'course' },
-    progress: { home: 'settings', onShow: () => renderProgress() },
+    // Weak spots (23 Dec 2026) took over the Progress trial's screen.
+    progress: { home: 'course', onShow: () => renderWeakSpots() },
     // Settings' own pages (30 Nov 2026).
     'settings-look': { home: 'settings' },
     'settings-files': { home: 'settings' },
@@ -281,30 +282,6 @@ window.APP = {
     { key: 'kanjiStrokes.v2.settings', merge: 'keep' },
     { key: 'jpL4ReadIt', merge: 'log' }, // Read it's record (ja/readit.js)
   ],
-  // Progress over time (core/progress.js) - a trial from 29 Nov 2026. Kana,
-  // the kanji seen in class (and all 500 cards), each level's words, the
-  // verb and adjective forms and particles tested so far, and the sentence
-  // builder's parts, building and reading.
-  progressAreas: () => {
-    const kana = keys => keys.flatMap(k => DATA[k].map(i => i.char));
-    const S = window.JP_KANJI_SEEN || {};
-    const seen = [...(S.pointed || []), ...(S.passing || [])].map(c => KANJI_CARD_BY_CHAR[c]).filter(Boolean).map(c => 'card:' + c.n);
-    const level = n => Object.keys(window.JP_DRILL_VOCAB).filter(k => window.JP_DRILL_VOCAB[k].level === n)
-      .flatMap(k => resolveVocabCategory(k).items.map(i => i.jp + '|' + i.en));
-    return [
-      { id: 'hira', label: tx('page.hiragana'), keys: kana(HIRAGANA_KEYS) },
-      { id: 'kata', label: tx('page.katakana'), keys: kana(KATAKANA_KEYS) },
-      { id: 'kanjiSeen', label: tx('pa.kanjiSeen'), keys: seen },
-      { id: 'kanji', label: tx('pa.kanjiAll'), keys: KANJI_500.map(c => 'card:' + c.n) },
-      ...[1, 2, 3, 4].map(n => ({ id: 'L' + n, label: tx('pa.levelWords', { n }), keys: level(n) })),
-      { id: 'verbforms', label: tx('page.verb-forms'), prefix: 'verbform:' },
-      { id: 'adjforms', label: tx('page.adjective-forms'), prefix: 'adjform:' },
-      { id: 'adjopps', label: tx('page.adjective-opposites'), prefix: 'adjopp:' },
-      { id: 'particles', label: tx('page.particles'), prefix: 'particle|' },
-      { id: 'build', label: tx('pa.build'), builder: 'build' },
-      { id: 'read', label: tx('pa.read'), builder: 'read' },
-    ];
-  },
   // Play through (core/playthrough.js): more time per kana, for the drawing.
   playThrough: { perLetter: 120 },
   // Private word lists (the Genki file): its format, and what a word must have.

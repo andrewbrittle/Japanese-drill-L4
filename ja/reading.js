@@ -81,6 +81,23 @@ const sgPlaceEnSafe = p => (SG_PLACE_EN[p] && SG_PLACE_EN[p][0]) || 'at ' + rpEn
 
 let rpCur = null, rpShow = { ro: false, en: false }, rpStats = { right: 0, total: 0 };
 
+// LISTEN (23 Dec 2026, a trial): the same diary heard, not read. Until every
+// statement is answered nothing of it can be seen - no kana, romaji, English
+// or the day in the title - only play buttons, one for the whole diary and
+// one per line. Then everything shows, as in Read. Its own score (rpl:_all),
+// so listening doesn't blur into reading. The mode is remembered on this
+// device; changing it starts a new diary (the old one has been seen).
+const RP_MODE_KEY = APP.storagePrefix + 'PassageMode';
+let rpMode = (() => { try { return localStorage.getItem(RP_MODE_KEY) === 'listen' ? 'listen' : 'read'; } catch (e) { return 'read'; } })();
+const rpListening = () => rpMode === 'listen' && soundAllowed();
+function rpSetMode(m) {
+  if (m === rpMode) return;
+  if (m === 'listen' && !soundAllowed()) return;
+  rpMode = m;
+  try { localStorage.setItem(RP_MODE_KEY, m); } catch (e) { /* fine: this visit only */ }
+  showReadingPassage();
+}
+
 function showReadingPassage() {
   for (let i = 0; i < 30 && !(rpCur = rpPassage()); i++);
   rpShow = { ro: false, en: false };
@@ -97,8 +114,22 @@ function rpRender() {
   if (!list || !rpCur) return;
   const done = rpCur.claims.every(c => c.ans !== undefined);
   const say = t => t.replace(/'/g, '');
-  list.innerHTML = `
-    <div class="verb-conj-note">Read the diary, then decide whether each sentence underneath is true or false. Tap a line to hear it.</div>
+  const listen = rpListening(), hide = listen && !done;
+  const modes = `<div class="rp-modes">
+      <button type="button" class="level-pill${rpMode === 'read' || !soundAllowed() ? ' active' : ''}" onclick="rpSetMode('read')">${tx('rp.modeRead')}</button>
+      <button type="button" class="level-pill${listen ? ' active' : ''}" onclick="rpSetMode('listen')" ${soundAllowed() ? '' : 'disabled'}>${tx('rp.modeListen')}</button>
+    </div>${soundAllowed() ? '' : `<div class="rp-mode-note">${tx('rp.listenNeedsSound')}</div>`}`;
+  if (hide) {
+    list.innerHTML = modes + `
+    <div class="verb-conj-note">${tx('rp.listenIntro')}</div>
+    <div class="rp-passage rp-hidden">
+      <div class="ds-buttons"><button type="button" class="ds-btn ds-btn-main" onclick="speakJapanese('${say(rpCur.lines.map(l => l.jp.replace(/\s/g, '')).join(''))}')">${tx('rp.hearAll')}</button></div>
+      <div class="rp-line-btns">${rpCur.lines.map((l, i) => `<button type="button" class="ds-btn" onclick="speakJapanese('${say(l.jp.replace(/\s/g, ''))}')">${tx('rp.line', { n: i + 1 })}</button>`).join('')}</div>
+    </div>` + rpClaimsHtml(done);
+    return;
+  }
+  list.innerHTML = modes + `
+    <div class="verb-conj-note">${listen ? tx('rp.listenDone') : 'Read the diary, then decide whether each sentence underneath is true or false. Tap a line to hear it.'}</div>
     <div class="rp-passage">
       <div class="rp-title">${markSmallKana(rpCur.title)}</div>
       ${rpCur.lines.map(l => `<div class="rp-line" onclick="speakJapanese('${say(l.jp.replace(/\s/g, ''))}')"><div class="rp-jp">${markSmallKana(l.jp)}</div>${rpShow.ro || done ? `<div class="rp-ro">${l.ro}</div>` : ''}${rpShow.en || done ? `<div class="rp-en">${l.en}</div>` : ''}</div>`).join('')}
@@ -107,6 +138,12 @@ function rpRender() {
       <button type="button" class="ds-btn" onclick="speakJapanese('${say(rpCur.lines.map(l => l.jp.replace(/\s/g, '')).join(''))}')">${tx('rp.hearAll')}</button>
       ${done ? '' : `<button type="button" class="ds-btn" onclick="rpShow.ro=!rpShow.ro;rpRender()">${rpShow.ro ? tx('sb.hideRomaji') : tx('sb.showRomaji')}</button><button type="button" class="ds-btn" onclick="rpShow.en=!rpShow.en;rpRender()">${rpShow.en ? tx('sb.hideEnglish') : tx('sb.showEnglish')}</button>`}
     </div>
+` + rpClaimsHtml(done);
+}
+
+// The statements, the verdict and the next button (Read and Listen alike).
+function rpClaimsHtml(done) {
+  return `
     <div class="rp-claims">
       ${rpCur.claims.map((c, k) => {
         const res = c.ans === undefined ? '' : c.ans === c.truth ? ' rp-right' : ' rp-wrong';
@@ -125,7 +162,7 @@ function rpAnswer(k, val) {
   if (!c || c.ans !== undefined) return;
   c.ans = val;
   rpStats.total++; if (val === c.truth) rpStats.right++;
-  sbRecordWhole('passage', val === c.truth); sbSaveParts();   // its tile's bar: the last 20 statements (19 Dec 2026)
+  sbRecordWhole(rpListening() ? 'listen' : 'passage', val === c.truth); sbSaveParts();   // its tile's bar: the last 20 statements (19 Dec 2026); Listen its own (23 Dec)
   rpRender();
 }
 
