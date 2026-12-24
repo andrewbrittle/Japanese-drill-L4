@@ -759,11 +759,11 @@ function startAdjOppDrill() {
   renderQuestion();
 }
 
-// Engine-produced particles that are blanked (へ is offered but the engine
-// always writes に, so へ is only ever an accepted alternative). が since
+// The particles that are blanked - all of PARTICLE_SET since 24 Dec 2026
+// (や, も, へ, ね and よ joined). が since
 // 7 Dec 2026: only the particle - the "but" が is always written with its
 // comma (が、 / ですが、), a token of its own that's never blanked.
-const PARTICLE_BLANKABLE = ['は', 'が', 'を', 'に', 'で', 'と', 'の', 'か', 'から', 'まで'];   // へ is only ever accepted for に
+const PARTICLE_BLANKABLE = PARTICLE_SET;
 
 // The words that take が for their thing (Lessons 4-5), as they're written
 // in the sentences: すき です, じょうず じゃありません, わかりません...
@@ -805,6 +805,7 @@ function particleAlternatives(p, prev, next, ts, ti) {
   const motion = /^(いき|き|かえり)ま/.test(next || '');
   const meet = /^あいま/.test(next || '') && !isParticleTimeWord(prev);
   if (p === 'に' && motion && !isParticleTimeWord(prev)) return ['へ']; // destination: に or へ
+  if (p === 'へ') return ['に'];
   if (p === 'に' && meet) return ['と'];  // ともだちに / ともだちと あいます
   // A day of the week can take は as well as に (きんようびは なにを しますか is
   // just as natural), and the English can't tell them apart.
@@ -824,12 +825,17 @@ const PARTICLE_USES = {
   が: [['thing', 'the thing liked, had or known'], ['but', 'but, between two sentences']],
   を: [['object', 'the object']],
   に: [['going', 'where you\'re going'], ['time', 'when'], ['person', 'the person, to or from'], ['meet', 'who you meet'], ['into', 'getting into (はいります)']],
+  へ: [['going', 'where you\'re going (に works too)']],
   で: [['place', 'where it happens'], ['transport', 'how you travel'], ['people', 'how many of you'], ['tool', 'the tool'], ['language', 'the language']],
   と: [['with', 'with someone'], ['and', 'and, in a whole list']],
+  や: [['examples', 'and, as examples: things like']],
   の: [['of', 'joining two nouns: whose, what kind, what about']],   // "what about" added 23 Dec 2026 (はしの つかいかた)
+  も: [['also', 'also, too'], ['none', 'nobody, nothing, nowhere']],
   か: [['question', 'a question'], ['invite', 'inviting (ませんか)']],
   から: [['because', 'because, so'], ['from', 'from (a time)']],
   まで: [['until', 'until']],
+  ね: [['share', 'sharing it: isn\'t it?']],
+  よ: [['tell', 'telling them something']],
 };
 const particleUseLabel = (p, use) => ((PARTICLE_USES[p] || []).find(u => u[0] === use) || [use, use])[1];
 const particleUseItems = p => (PARTICLE_USES[p] || []).map(([use]) => ({ jp: 'particle', en: p + '|' + use }));
@@ -893,6 +899,11 @@ function particleUse(p, ts, ti, en) {
   if (p === 'か') return /^(why don't we|shall we|won't you)/i.test(en || '') ? 'invite' : 'question';
   if (p === 'から') return /(です|ます|ません|ました|でした)$/.test(prev) ? 'because' : 'from';
   if (p === 'まで') return 'until';
+  if (p === 'へ') return 'going';
+  if (p === 'や') return 'examples';
+  if (p === 'も') return /^(だれ|なに|どこ|へ)$/.test(prev) ? 'none' : 'also';
+  if (p === 'ね') return 'share';
+  if (p === 'よ') return 'tell';
   if (p === 'と') return !isParticlePerson(prev) && !/^あいま/.test(verb) && ['を', 'が', 'は', 'も'].includes(ts[ti + 2]) ? 'and' : 'with';
   return 'of';
 }
@@ -946,6 +957,43 @@ function buildParticleQuestion(lines, weightOf, want) {
   };
 }
 
+// THE RARER USES (24 Dec 2026, Andrew: "things like や don't appear"). Left to
+// the daily sentences, は was a quarter of every round and "and" と, ひとりで or
+// に "into" turned up less than once in fifty. Each of these uses has a pattern
+// that makes it, and every round keeps 40% of its places for them - different
+// uses, the weaker ones first. To add one: name its use in PARTICLE_USES,
+// recognise it in particleUse, and give it a pattern here.
+const PARTICLE_RARE = {
+  'に|person': () => sgGiveSentence(), 'に|meet': () => sgMeetSentence(), 'に|into': () => sgIntoSentence(),
+  'へ|going': () => sgMotionSentence(),
+  'で|transport': () => sgMotionSentence(), 'で|people': () => sgMotionSentence(),
+  'で|tool': () => sgObjectSentence({ tools: Object.keys(SG_TOOLS).filter(t => !/ご$/.test(t)) }),
+  'で|language': () => sgObjectSentence({ tools: ['えいご', 'にほんご'] }),
+  'と|with': () => sgMotionSentence(), 'と|and': () => sgObjectSentence({ list: 'と' }),
+  'や|examples': () => sgObjectSentence({ list: 'や' }),
+  'も|also': () => sgAlsoSentence(), 'も|none': () => sgNoneSentence(),
+  'から|from': () => sgHoursSentence(), 'まで|until': () => sgHoursSentence(),
+  'ね|share': () => sgNeYoSentence(), 'よ|tell': () => sgNeYoSentence(),
+  // Not rare in the sentences, but squeezed once the rest had their share.
+  'は|compare': () => sgWaContrast(), 'が|but': () => Math.random() < 0.6 ? sgKaraGaPair() : sgWaContrast(), 'か|invite': () => sgInviteQA(),
+};
+const PARTICLE_RARE_SHARE = 0.4;
+// A fresh question of a wanted particle (and use), from the pattern that makes
+// it where there is one. seen: the questions already in the round.
+function particleFind(want, weightOf, seen) {
+  let use = want.use;
+  const uses = (PARTICLE_USES[want.p] || []).map(u => u[0]);
+  if (!use && uses.every(u => PARTICLE_RARE[want.p + '|' + u])) use = uses[Math.floor(Math.random() * uses.length)];
+  const make = PARTICLE_RARE[want.p + '|' + use];
+  for (let i = 0; i < 400; i++) {
+    let lines = null;
+    try { lines = make ? make() : sgGenerate(); } catch (e) { /* a pool came up empty - try again */ }
+    const q = lines && buildParticleQuestion(lines, weightOf, use ? { p: want.p, use } : want);
+    if (q && !seen.has(q.char)) { seen.add(q.char); return q; }
+  }
+  return null;
+}
+
 // THE RETRY (21 Dec 2026, Andrew: the same sentences again only test that you
 // remember the answer you were just shown). Each miss comes back as two NEW
 // sentences, shuffled in with the rest: one needing the right particle in the
@@ -960,14 +1008,7 @@ function particleRetryDeck(items) {
   });
   const deck = [], seen = new Set(items.map(q => q.char));
   const weightOf = p => selectionWeight(decayedScore(kanaScores['particle|' + p]));
-  targets.forEach(t => {
-    for (let i = 0; i < 400; i++) {
-      const lines = sgGenerate();
-      if (!lines) continue;
-      const nq = buildParticleQuestion(lines, weightOf, t);
-      if (nq && !seen.has(nq.char)) { seen.add(nq.char); deck.push(nq); return; }
-    }
-  });
+  targets.forEach(t => { const nq = particleFind(t, weightOf, seen); if (nq) deck.push(nq); });
   return deck;
 }
 
@@ -977,6 +1018,9 @@ function buildParticleDeck() {
   // か at most about one in seven (23 Dec 2026, the review: with no scores
   // yet it was 88 of 450 - and a gap at the very end is the easiest there is).
   const kaCap = Math.max(1, Math.round(jaSentRound() / 7));
+  // The rarer uses first, then the usual mix; shuffled together at the end.
+  weightedSampleWithoutReplacement(Object.keys(PARTICLE_RARE), Math.round(jaSentRound() * PARTICLE_RARE_SHARE), k => selectionWeight(decayedScore(kanaScores['particle|' + k])))
+    .forEach(k => { const [p, use] = k.split('|'), q = particleFind({ p, use }, weightOf, seen); if (q) deck.push(q); });
   for (let tries = 0; deck.length < jaSentRound() && tries < 400; tries++) {   // the sentence-drill round (Settings)
     const lines = sgGenerate();
     if (!lines) continue;
@@ -989,7 +1033,7 @@ function buildParticleDeck() {
     seen.add(q.char);
     deck.push(q);
   }
-  return deck;
+  return shuffle(deck);
 }
 
 // PARTICLE PAIRS (23 Dec 2026). Andrew's three surest misses all come from
@@ -1065,10 +1109,10 @@ function startParticlePairDrill() {
 function buildParticleFocusDeck(p, use) {
   const weightOf = x => selectionWeight(decayedScore(kanaScores['particle|' + x]));
   const n = jaSentRound(), wantFocus = Math.ceil(n / 2), deck = [], seen = new Set();
-  for (let tries = 0; deck.filter(q => q.answer === p && q.use === use).length < wantFocus && tries < 800; tries++) {
-    const lines = sgGenerate();
-    const q = lines && buildParticleQuestion(lines, weightOf, { p, use });
-    if (q && !seen.has(q.char)) { seen.add(q.char); deck.push(q); }
+  while (deck.length < wantFocus) {
+    const q = particleFind({ p, use }, weightOf, seen);
+    if (!q) break;   // no more fresh ones: the usual mix fills the round
+    deck.push(q);
   }
   for (let tries = 0; deck.length < n && tries < 400; tries++) {
     const lines = sgGenerate();
@@ -1115,13 +1159,16 @@ function renderParticleQuestion(q, charDisplay, container) {
   PARTICLE_SET.forEach((p, idx) => {
     const btn = document.createElement('button');
     btn.className = 'opt';
-    btn.innerHTML = `<span class="opt-num">${idx < 9 ? idx + 1 : idx === 9 ? '0' : '−'}</span><span class="opt-jp">${p}</span><span class="opt-en">${PARTICLE_ROMAJI[p]}</span>`;
+    btn.innerHTML = `<span class="opt-num">${'1234567890QWERT'[idx]}</span><span class="opt-jp">${p}</span><span class="opt-en">${PARTICLE_ROMAJI[p]}</span>`;
     btn.dataset.value = p;
     // An accepted alternative counts as the answer itself.
     btn.onclick = () => {
       if (answered) return;
       q.picked = p;   // for the retry
       const ok = p === q.answer || (q.accepted || []).includes(p);
+      // に and へ are both right for where you're going: the one you picked is
+      // the one you showed you know, so it takes the score (24 Dec 2026).
+      if (ok && p !== q.answer && ['に', 'へ'].includes(p) && q.use === 'going') { q.scoreKey = 'particle|' + p; q.alsoScore = ['particle|' + p + '|going']; }
       choose(btn, ok ? q.answer : p, q.answer, q.char);
       // A wrong pick misuses that particle too: a small knock to its own score,
       // so it comes up more often (21 Dec 2026).

@@ -516,9 +516,12 @@ function sgActPhrase(V, o, tense) {
 const sgPlaceEn = p => SG_PLACE_EN[p][0];
 
 // ---------------- patterns ----------------
-function sgObjectSentence() {
-  const V = sgPick(SG_OBJECT_VERBS.filter(v => sgW(v.v)));
-  const objs = V.objs.filter(o => sgW(o[0]));
+// opts (24 Dec 2026, for the Particles drill's rarer uses): list 'と' / 'や' -
+// always two things joined that way; tools - always with one of these tools.
+function sgObjectSentence(opts = {}) {
+  const canTool = V => V.objs.some(o => sgToolsFor(V, o).some(t => opts.tools.includes(t)));
+  const V = sgPick(SG_OBJECT_VERBS.filter(v => sgW(v.v) && (!opts.list || v.list) && (!opts.tools || canTool(v))));
+  const objs = V.objs.filter(o => sgW(o[0]) && (!opts.tools || sgToolsFor(V, o).some(t => opts.tools.includes(t))));
   if (!V.intrans && !objs.length) return null;
   const tense = sgPick(['hab', 'hab', 'fut', 'past']);
   if (tense === 'hab' && V.once) return null;
@@ -537,9 +540,9 @@ function sgObjectSentence() {
   let objSegs = [], phrase;
   const o1 = V.intrans ? null : sgPick(objs);
   if (V.intrans) phrase = V.en;
-  else if (V.list && objs.length > 1 && sgChance(0.3)) {
+  else if (V.list && objs.length > 1 && !opts.tools && (opts.list || sgChance(0.3))) {
     const o2 = sgPick(objs.filter(o => o[0] !== o1[0]));
-    const ya = sgChance(0.5);
+    const ya = opts.list ? opts.list === 'や' : sgChance(0.5);
     objSegs = [{ jp: o1[0] + (ya ? ' や' : ' と'), ro: sgW(o1[0]).ro + (ya ? ' ya' : ' to') }, sgSeg(o2[0], 'を', 'o')];
     phrase = `${V.en} ${ya ? 'things like ' : ''}${o1[1]} and ${o2[1]}`;
   } else {
@@ -550,7 +553,7 @@ function sgObjectSentence() {
   let placeSeg = null, placeEn = '', placeJp = null;
   const places = V.places.filter(p => sgW(p) && sgPlaceTimeOk(p, time && time.jp, time && time.t) && !(SG_PLACE_EN[p][1] && !subj.me)
     && !((subj.elderly || subj.child) && (p === 'かいしゃ' || p === 'じむしょ')));
-  if (places.length && !neg && (V.intrans || sgChance(freq && time ? 0.25 : 0.5))) {
+  if (places.length && !neg && !opts.tools && (V.intrans || sgChance(freq && time ? 0.25 : 0.5))) {
     const p = sgPick(places); placeSeg = sgSeg(p, 'で', 'de'); placeEn = sgPlaceEn(p); placeJp = p;
   }
   // Companion (と / ひとりで) - added 2026-10-07 with the combined Sentence
@@ -563,8 +566,8 @@ function sgObjectSentence() {
   }
   // Tool で (Lesson 5): sometimes, when there's no place - one or the other.
   let toolSeg = null, toolEn = '';
-  if (!placeSeg && o1 && objSegs.length === 1 && sgChance(0.45)) {
-    const tl = sgToolsFor(V, o1);
+  if (!placeSeg && o1 && objSegs.length === 1 && (opts.tools || sgChance(0.45))) {
+    const tl = sgToolsFor(V, o1).filter(t => !opts.tools || opts.tools.includes(t));
     if (tl.length) { const t = sgPick(tl); toolSeg = sgSeg(t, 'で', 'de'); toolEn = SG_TOOLS[t]; }
   }
   // A verb with no object needs its place ("I sing" alone is too bare) - except
@@ -576,6 +579,9 @@ function sgObjectSentence() {
   out.en = sgEnFinish([sgEnClause(subj, phrase, tense, freq, neg && !freq), comp && comp.en, placeEn, toolEn, time && time.en]);
   return [out];
 }
+
+// Where you're going: に, and へ about a third of the time (24 Dec 2026).
+const sgToward = jp => sgChance(0.35) ? sgSeg(jp, 'へ', 'e') : sgSeg(jp, 'に', 'ni');
 
 function sgMotionSentence() {
   const tense = sgPick(['hab', 'hab', 'fut', 'past']);
@@ -609,8 +615,8 @@ function sgMotionSentence() {
       segs.push(tr.seg);
     }
     let phrase;
-    if (goHome) { segs.push(sgSeg('うち', 'に', 'ni'), sgVerb('かえります', tense, neg)); phrase = 'go home'; }
-    else { segs.push(sgSeg(pick[0], 'に', 'ni'), sgVerb('いきます', tense, neg)); phrase = 'go ' + pick[1][0]; }
+    if (goHome) { segs.push(sgToward('うち'), sgVerb('かえります', tense, neg)); phrase = 'go home'; }
+    else { segs.push(sgToward(pick[0]), sgVerb('いきます', tense, neg)); phrase = 'go ' + pick[1][0]; }
     const out = sgJoin(segs);
     out.en = sgEnFinish([sgEnClause(subj, phrase, tense, freq, neg && !freq), comp && comp.en, tr && tr.en, time.en]);
     return [out];
@@ -619,7 +625,7 @@ function sgMotionSentence() {
   const segs = [...subj.segs, time.seg];
   let tr = null;
   if (sgChance(0.4) && sgW('ひこうき')) { tr = { seg: sgSeg('ひこうき', 'で', 'de'), en: 'by plane' }; segs.push(tr.seg); }
-  segs.push(sgSeg(dest, 'に', 'ni'), sgVerb('いきます', tense, false));
+  segs.push(sgToward(dest), sgVerb('いきます', tense, false));
   const out = sgJoin(segs);
   out.en = sgEnFinish([sgEnClause(subj, 'go ' + destEn, tense, null, false), tr && tr.en, time.en]);
   return [out];
@@ -659,6 +665,136 @@ function sgRoutineSentence() {
   const out = sgJoin(segs.filter(Boolean));
   out.en = sgEnFinish([sgEnClause(subj, phrase, tense, null, false), time && time.en]);
   return [out];
+}
+
+// ---- THE RARER PARTICLES (24 Dec 2026) ----
+// Andrew: "things like や don't appear in the particle filling drills". These
+// patterns give も, ね, よ, から / まで and に "into" sentences of their own. The
+// English always settles the gap: "too", "isn't it?", "you know".
+
+// も "too": two lines, the second adding a person (ははも…) or a thing (いぬも…).
+function sgAlsoSentence() {
+  const line = (segs, en) => Object.assign(sgJoin(segs), { en });
+  const desu = w => ({ jp: w + ' です', ro: sgW(w).ro + ' desu' });
+  const r = sgRand();
+  if (r < 0.3 && sgW('すき')) {
+    // Two of the same kind: dogs and cats, not horses and romantic films.
+    const all = likeAllThings().filter(t => t.cat);
+    const a = sgPick(all), b = a && sgPick(all.filter(t => t.cat === a.cat && t.en !== a.en));
+    if (!b) return null;
+    return [line([sgChance(0.5) ? sgSeg('わたし', 'は', 'wa') : null, sgSeg(a.jp, 'が', 'ga'), desu('すき')], `I like ${a.en}.`),
+      line([sgSeg(b.jp, 'も', 'mo'), desu('すき')], `I like ${b.en} too.`)];
+  }
+  const V = sgPick(SG_OBJECT_VERBS.filter(v => sgW(v.v) && !v.intrans && !v.routine && !v.workObj && !v.once));
+  const objs = V.objs.filter(o => sgW(o[0])), o = sgPick(objs);
+  if (!o) return null;
+  const verb = sgVerb(V.v, 'hab', false), me = { me: true, en: 'I' };
+  const en = (s, ob) => sgEnClause(s, sgActPhrase(V, ob, 'hab'), 'hab', null, false);
+  if (r < 0.6 && objs.length > 1) {
+    const o2 = sgPick(objs.filter(x => x[0] !== o[0]));
+    return [line([sgChance(0.5) ? sgSeg('わたし', 'は', 'wa') : null, sgSeg(o[0], 'を', 'o'), verb], sgCap(en(me, o)) + '.'),
+      line([sgSeg(o2[0], 'も', 'mo'), verb], sgCap(en(me, o2)) + ' too.')];
+  }
+  const who = { famFilter: m => !(V.adult && m.child) };
+  const A = sgSubject(who), B = sgSubject(who);
+  if (A.en === B.en || A.en.includes(B.en) || B.en.includes(A.en)) return null;
+  const bSegs = B.segs.length ? B.segs.slice() : [sgSeg('わたし', 'は', 'wa')];
+  const last = bSegs.pop();
+  bSegs.push({ jp: last.jp.replace(/ は$/, ' も'), ro: last.ro.replace(/ wa$/, ' mo') });
+  return [line([...(A.segs.length ? A.segs : [sgSeg('わたし', 'は', 'wa')]), sgSeg(o[0], 'を', 'o'), verb], sgCap(en(A, o)) + '.'),
+    line([...bSegs, sgSeg(o[0], 'を', 'o'), verb], sgCap(en(B, o)) + ' too.')];
+}
+
+// も "nobody / nothing / nowhere": だれも, なにも, どこへも with a negative.
+function sgNoneSentence() {
+  const tense = sgPick(['fut', 'past']);
+  const time = sgTime(tense, (jp, t) => !t.long && !t.morning && jp !== 'ひる');
+  if (!time) return null;
+  if (sgChance(0.3) && sgW('だれ') && sgW('きます')) {
+    const out = sgJoin([time.seg, { jp: 'だれ も', ro: 'dare mo' }, sgVerb('きます', tense, true)]);
+    out.en = `Nobody ${tense === 'past' ? 'came' : 'is coming'} ${time.en}.`;
+    return [out];
+  }
+  const subj = sgSubject();
+  const go = sgChance(0.4);
+  const v = go ? ['いきます', 'go anywhere'] : sgPick([['たべます', 'eat anything'], ['のみます', 'drink anything'], ['かいます', 'buy anything'], ['します', 'do anything']].filter(x => sgW(x[0])));
+  const out = sgJoin([...subj.segs, time.seg, go ? { jp: 'どこ へ も', ro: 'doko e mo' } : { jp: 'なに も', ro: 'nani mo' }, sgVerb(v[0], tense, true)].filter(Boolean));
+  out.en = sgEnFinish([tense === 'past' ? `${subj.en} didn't ${v[1]}` : `${subj.me ? "I'm" : subj.en + " isn't"} ${subj.me ? 'not ' : ''}going to ${v[1]}`, time.en]);
+  return [out];
+}
+
+// から / まで with times: opening hours and lessons (ぎんこうは くじから さんじまでです),
+// and one end on its own (ごじまで はたらきます).
+const SG_HOURS = [
+  // [topic, English, from hours, to hours]
+  ['ぎんこう', 'the bank is open', [9], [3]], ['デパート', 'the department store is open', [10], [7, 8]], ['としょかん', 'the library is open', [9, 10], [5, 6, 7]],
+  ['ゆうびんきょく', 'the post office is open', [9], [5]], ['スーパー', 'the supermarket is open', [8, 9], [9, 10]],
+  ['しごと', 'work is', [8, 9], [5, 6]], ['かいぎ', 'the meeting is', [10, 11], [12]], ['かいぎ', 'the meeting is', [1, 2], [3, 4]],
+  ['ひるやすみ', 'the lunch break is', [12], [1]], ['クラス', 'the class is', [6, 7], [8, 9]], ['パーティー', 'the party is', [6, 7], [9, 10]],
+];
+function sgHoursSentence() {
+  const at = (h, m) => ({ jp: timeToKana(h, m, null, 'none'), ro: timeToRomaji(h, m, null, 'none'), en: `${h}:${String(m).padStart(2, '0')}` });
+  const seg = (c, p, ro) => ({ jp: c.jp + ' ' + p, ro: c.ro + ' ' + ro });
+  if (sgChance(0.6)) {
+    const H = sgPick(SG_HOURS.filter(h => sgW(h[0])));
+    if (!H) return null;
+    const a = at(sgPick(H[2]), 0), b = at(sgPick(H[3]), sgChance(0.3) && H[0] !== 'ぎんこう' && H[0] !== 'ひるやすみ' ? 30 : 0);
+    const out = sgJoin([sgSeg(H[0], 'は', 'wa'), seg(a, 'から', 'kara'), seg(b, 'まで', 'made'), { jp: 'です', ro: 'desu' }]);
+    out.en = `${sgCap(H[1])} from ${a.en} to ${b.en}.`;
+    return [out];
+  }
+  const pool = [['はたらきます', 'work', [8, 9, 10], [4, 5, 6]], ['べんきょうします', 'study', [6, 7, 8], [8, 9, 10]]].filter(v => sgW(v[0]));
+  const v = sgPick(pool);
+  let subj = sgSubject({ noTeacher: true });
+  if (subj.family && !subj.spouse) subj = { segs: [sgSeg('ともだち', 'は', 'wa')], en: 'my friend', third: true };
+  const tense = sgPick(['hab', 'past']);
+  const time = tense === 'past' ? sgTime('past', (jp, t) => jp === 'きのう') : null;
+  const from = sgChance(0.5), c = at(sgPick(from ? v[2] : v[3]), sgPick([0, 0, 30]));
+  const out = sgJoin([...subj.segs, time && time.seg, from ? seg(c, 'から', 'kara') : seg(c, 'まで', 'made'), sgVerb(v[0], tense, false)]);
+  out.en = sgEnFinish([sgEnClause(subj, `${v[1]} ${from ? 'from' : 'until'} ${c.en}`, tense, null, false), time && time.en]);
+  return [out];
+}
+
+// に "into": おふろに はいります.
+function sgIntoSentence() {
+  if (!sgW('おふろ') || !sgW('はいります')) return null;
+  const T = sgPick([['まいばん', 'every evening', 'hab'], ['こんばん', 'this evening', 'fut'], ['きのう', 'yesterday', 'past'], ['あとで', 'later', 'fut']].filter(t => sgW(t[0])));
+  if (!T) return null;
+  const subj = sgSubject();
+  const out = sgJoin([...subj.segs, sgSeg(T[0]), sgSeg('おふろ', 'に', 'ni'), sgVerb('はいります', T[2], false)]);
+  out.en = sgEnFinish([sgEnClause(subj, 'have a bath', T[2], null, false), T[1]]);
+  return [out];
+}
+
+// ね and よ: ね shares ("…, isn't it?"), よ tells - the answer to someone's
+// question ("Yes, it's …, you know"; "It's next to the bank, you know").
+function sgNeYoSentence() {
+  const groups = BEING_THINGS.map(g => ({ objs: g.objs.filter(o => sgW(o)), adjs: g.adjs.filter(a => sgW(a)) })).filter(g => g.objs.length && g.adjs.length);
+  const g = sgPick(groups), o = sgPick(g.objs), a = sgPick(g.adjs.filter(x => beingAdjFits(o, x)));
+  if (!a) return null;
+  const t = beingTopicEn(o), w = sgW(a), aEn = beingThingAdjEn(a, o);
+  const plural = /^the \S.*s$/i.test(t) && !/(ss|us)$/i.test(t);
+  const desu = { jp: w.jp + ' です', ro: w.ro + ' desu' }, ne = { jp: 'ね', ro: 'ne' }, yo = { jp: 'よ', ro: 'yo' };
+  const topic = sgSeg(o, 'は', 'wa');
+  if (sgChance(0.5)) {
+    const out = sgJoin([topic, desu, ne]);
+    out.en = sgCap(`${t} ${plural ? 'are' : 'is'} ${aEn}, ${plural ? "aren't they" : "isn't it"}?`);
+    return [out];
+  }
+  const places = Object.keys(NEAR_PLACES).filter(p => sgW(p)), words = Object.keys(NEAR_WORDS).filter(x => sgW(x));
+  if (sgChance(0.35) && places.length > 1 && words.length) {
+    const [x, y] = shuffle([...places]).slice(0, 2), n = sgPick(words);
+    const q = sgJoin([sgSeg(x, 'は', 'wa'), { jp: 'どこ です', ro: 'doko desu' }], null, true);
+    q.en = `Where is the ${NEAR_PLACES[x]}?`;
+    const ans = sgJoin([sgSeg(y, 'の', 'no'), { jp: n + ' です', ro: NEAR_WORDS[n][1] + ' desu' }, yo]);
+    ans.en = `It's ${NEAR_WORDS[n][0]} the ${NEAR_PLACES[y]}, you know.`;
+    return [q, ans];
+  }
+  const q = sgJoin([topic, desu], null, true);
+  q.en = `${plural ? 'Are' : 'Is'} ${t} ${aEn}?`;
+  const ans = sgJoin([{ jp: 'はい、', ro: 'hai,' }, desu, yo]);
+  ans.en = `Yes, ${plural ? "they're" : "it's"} ${aEn}, you know.`;
+  return [q, ans];
 }
 
 // Job profile: two sentences. "Tanaka-san is an engineer. Goes to the office…"
@@ -2027,7 +2163,9 @@ function sgGenerate() {
     // L4 Lesson 4 (1 Dec 2026): likes, reasons, saying no; and visiting (Lessons 1 and 3).
     [sgLikeSentence, 2], [sgLikeQA, 1.5], [sgKaraSentence, 2], [sgKaraGaPair, 1], [sgKaraAfter, 1], [sgNaniGaQA, 1], [sgDeclineQA, 1], [sgVisitQA, 0.75], [sgNearQA, 1],
     // L4 Lesson 6 (14 Dec 2026): plans, どうして, 〜かた, は to compare.
-    [sgPlanSentence, 2], [sgDoushiteQA, 1.5], [sgKataSentence, 1.5], [sgWaContrast, 1.25]];
+    [sgPlanSentence, 2], [sgDoushiteQA, 1.5], [sgKataSentence, 1.5], [sgWaContrast, 1.25],
+    // The rarer particles (24 Dec 2026): も, から / まで, ね / よ.
+    [sgAlsoSentence, 1.5], [sgNoneSentence, 1], [sgHoursSentence, 1], [sgNeYoSentence, 1.5]];
   const total = makers.reduce((a, m) => a + m[1], 0);
   for (let tries = 0; tries < 50; tries++) {
     let r = sgRand() * total, fn = makers[0][0];

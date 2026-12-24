@@ -255,7 +255,9 @@ function renderGrammarTopic(view, i) {
 }
 // One note's row (the topic pages and the full list).
 // The particle pages whose particle the Particles drill scores.
-const GP_DRILLED = { 'particle-wa': 'は', 'particle-ga': 'が', 'particle-o': 'を', 'particle-ni': 'に', 'particle-de': 'で', 'particle-to': 'と', 'particle-no': 'の', 'particle-ka': 'か', 'particle-kara': 'から', 'particle-made': 'まで' };
+const GP_DRILLED = { 'particle-wa': 'は', 'particle-ga': 'が', 'particle-o': 'を', 'particle-ni': 'に', 'particle-de': 'で', 'particle-to': 'と', 'particle-no': 'の', 'particle-ka': 'か', 'particle-kara': 'から', 'particle-made': 'まで', 'particle-e': 'へ', 'particle-ya': 'や', 'particle-mo': 'も', 'particle-ne-yo': 'ねよ' };
+// ね and よ share a page: both particles' uses on it.
+const gpDrilledParticles = v => PARTICLE_USES[v] ? [v] : [...v];
 function gpCard(en) {
   const c = document.createElement('div');
   c.className = 'vocab-ref-card grammar-page-card';
@@ -271,7 +273,7 @@ function gpCard(en) {
   if (bp) {
     const bar = nvEl('div', 'cat-bar gp-bar');
     c.querySelector('.gp-text').appendChild(bar);
-    setupCatBar(bar, getCategoryBandCounts(particleUseItems(bp)));
+    setupCatBar(bar, getCategoryBandCounts(gpDrilledParticles(bp).flatMap(particleUseItems)));
   }
   c.onclick = () => openGrammarEntry(en);
   return c;
@@ -397,9 +399,10 @@ function renderBuildPage() {
 function gpParticleUses(list, p) {
   const box = nvEl('div', 'pt-uses');
   box.appendChild(nvEl('div', 'pt-uses-title', tx('gt.usesTitle')));
-  PARTICLE_USES[p].forEach(([use, label]) => {
+  const ps = gpDrilledParticles(p);
+  ps.flatMap(x => PARTICLE_USES[x].map(u => [x, ...u])).forEach(([p, use, label]) => {
     const row = nvEl('div', 'pt-use-row');
-    row.appendChild(nvEl('span', 'pt-use-label', label));
+    row.appendChild(nvEl('span', 'pt-use-label', ps.length > 1 ? p + ' — ' + label : label));
     const bar = nvEl('div', 'cat-bar');
     bar._showUntested = true;
     row.appendChild(bar);

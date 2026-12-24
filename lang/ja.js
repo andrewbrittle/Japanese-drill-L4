@@ -512,9 +512,11 @@ const adjEnWord = en => String(en || '').split(' / ')[0].split(',')[0].replace(/
 // eight buttons, two rows of four, は and が side by side.
 // か, から, まで joined on 20 Dec 2026 (Andrew: every particle taught should be
 // drilled): eleven buttons, three rows of four.
-const PARTICLE_SET = ['は', 'が', 'を', 'に', 'へ', 'で', 'と', 'の', 'か', 'から', 'まで'];
+// や, も, ね, よ joined on 24 Dec 2026 (Andrew: "things like や don't appear"),
+// and へ became an answer: fifteen buttons, three rows of five, related ones together.
+const PARTICLE_SET = ['は', 'が', 'を', 'に', 'へ', 'で', 'と', 'や', 'の', 'も', 'か', 'から', 'まで', 'ね', 'よ'];
 
-const PARTICLE_ROMAJI = { は: 'wa', が: 'ga', を: 'o', に: 'ni', へ: 'e', で: 'de', と: 'to', の: 'no', か: 'ka', から: 'kara', まで: 'made' };
+const PARTICLE_ROMAJI = { は: 'wa', が: 'ga', を: 'o', に: 'ni', へ: 'e', で: 'de', と: 'to', の: 'no', か: 'ka', から: 'kara', まで: 'made', や: 'ya', も: 'mo', ね: 'ne', よ: 'yo' };
 
 export default {
   id: 'ja',

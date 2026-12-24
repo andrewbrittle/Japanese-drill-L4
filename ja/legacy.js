@@ -1448,7 +1448,7 @@ function handleDrillKeydown(e) {
     const play = document.getElementById('pichear-play');   // See it, hear the words: Space plays
     if (play && play.style.display !== 'none' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); play.click(); return; }
     // 0 and - for a tenth and eleventh choice (the particles, 20 Dec 2026).
-    const idx = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'].indexOf(e.key);
+    const idx = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'q', 'w', 'e', 'r', 't'].indexOf(e.key.toLowerCase());
     if (idx === -1) return;
     const opts = document.querySelectorAll('#q-options .opt');
     if (opts[idx]) {
