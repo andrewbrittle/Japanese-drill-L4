@@ -826,7 +826,7 @@ const PARTICLE_USES = {
   に: [['going', 'where you\'re going'], ['time', 'when'], ['person', 'the person, to or from'], ['meet', 'who you meet'], ['into', 'getting into (はいります)']],
   で: [['place', 'where it happens'], ['transport', 'how you travel'], ['people', 'how many of you'], ['tool', 'the tool'], ['language', 'the language']],
   と: [['with', 'with someone'], ['and', 'and, in a whole list']],
-  の: [['of', 'whose, or what kind']],
+  の: [['of', 'joining two nouns: whose, what kind, what about']],   // "what about" added 23 Dec 2026 (はしの つかいかた)
   か: [['question', 'a question'], ['invite', 'inviting (ませんか)']],
   から: [['because', 'because, so'], ['from', 'from (a time)']],
   まで: [['until', 'until']],

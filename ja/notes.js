@@ -386,7 +386,7 @@ function renderBuildPage() {
   if (makePanels) view.insertAdjacentHTML('beforeend', makePanels);
   const read = grid(tx('build.understand'));
   read.appendChild(nvCard(tx('build.readingChallenge'), tx('build.readingChallengeSub'), { counts: sbWholeCounts('reading') }, () => showSentenceBuilder('reverse')));
-  read.appendChild(nvCard(tx('build.passage'), tx('build.passageSub'), { counts: sbWholeCounts('passage') }, showReadingPassage));
+  read.appendChild(nvCard(tx('build.passage'), tx('build.passageSub'), { counts: sbWholeCounts(rpListening() ? 'listen' : 'passage') }, showReadingPassage));
   read.appendChild(nvCard(tx('build.sentencesToRead'), tx('build.sentencesToReadSub'), null, showReadSentence));
   read.appendChild(nvCard(tx('ri.title'), tx('build.readItSub'), null, showReadIt));
   const readPanel = sbPartsPanelHtml(true);

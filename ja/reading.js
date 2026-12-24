@@ -16,7 +16,7 @@ function rpPassage() {
     .filter(d => sgW(d[0].split(' ').pop()) && (d[0].indexOf(' ') < 0 || sgW('せんしゅう')));
   const day = sgPick(days);
   if (!day) return null;
-  const dayJp = day[0] + (day[2] ? day[2] : ''), dayRo = day[0].split(' ').map(x => sgW(x) ? sgW(x).ro : 'no').join(' ') + (day[2] ? ' ni' : '');
+  const dayJp = day[0] + (day[2] ? day[2] : ''), dayRo = day[0].split(' ').map(x => sgW(x) ? sgW(x).ro : /の$/.test(x) && sgW(x.slice(0, -1)) ? sgW(x.slice(0, -1)).ro + ' no' : x).join(' ') + (day[2] ? ' ni' : '');   // せんしゅうの → senshuu no (24 Dec 2026: the word was dropped)
   // Where: a destination that's also a place where something happens
   const placeActs = Object.keys(SG_DEST).filter(d => sgW(d) && !['work', 'weekday', 'church'].includes(SG_DEST[d][1]))
     .map(d => ({ d, acts: SG_OBJECT_VERBS.filter(V => !V.intrans && !V.routine && !V.workObj && sgW(V.v) && V.places.includes(d) && V.objs.some(o => sgW(o[0]))) }))
@@ -131,7 +131,6 @@ function rpRender() {
   list.innerHTML = modes + `
     <div class="verb-conj-note">${listen ? tx('rp.listenDone') : 'Read the diary, then decide whether each sentence underneath is true or false. Tap a line to hear it.'}</div>
     <div class="rp-passage">
-      <div class="rp-title">${markSmallKana(rpCur.title)}</div>
       ${rpCur.lines.map(l => `<div class="rp-line" onclick="speakJapanese('${say(l.jp.replace(/\s/g, ''))}')"><div class="rp-jp">${markSmallKana(l.jp)}</div>${rpShow.ro || done ? `<div class="rp-ro">${l.ro}</div>` : ''}${rpShow.en || done ? `<div class="rp-en">${l.en}</div>` : ''}</div>`).join('')}
     </div>
     <div class="ds-buttons">
