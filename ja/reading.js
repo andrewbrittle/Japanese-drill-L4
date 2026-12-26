@@ -10,7 +10,135 @@
 // fact in the passage; a false one changes that single detail.
 function rpEn(jp, fallback) { const it = l3TaughtItem(jp); return it ? beingEnWord(it) : fallback || jp; }
 
+// --- passages from data (passages.js, 25 Dec 2026) ------------------------
+// Andrew: the passages "always tend to feel like the same pattern". The day
+// out below is one kind of fourteen; the kinds seen lately are held back, so
+// the same one never comes twice in five.
+const rpRecent = [];
 function rpPassage() {
+  const kinds = ['dayout'].concat(JA_PASSAGES.map(x => x.id)).filter(k => !rpRecent.includes(k));
+  const id = sgPick(kinds);
+  let out = null;
+  try { out = id === 'dayout' ? rpDayOut() : rpFromData(JA_PASSAGES.find(x => x.id === id)); } catch (e) { return null; }   // a word not taught yet: another kind
+  if (!out) return null;
+  rpRecent.push(id);
+  if (rpRecent.length > 5) rpRecent.shift();
+  return out;
+}
+
+// THE ROMAJI OF A PIECE OF TEXT, word by word, from the taught words: a word
+// on its own, with a particle (うみに), with です / でした and から, が or か
+// (さむいですから), an い-word's past (おいしかったです), or a verb in any of its
+// four endings (いきませんでした). null = a word that hasn't been taught.
+const RP_PARTICLES = { から: 'kara', まで: 'made', は: 'wa', が: 'ga', を: 'o', に: 'ni', で: 'de', へ: 'e', の: 'no', も: 'mo', と: 'to', や: 'ya' };
+const RP_SMALL = { ですから: 'desu kara', おげんきですか: 'ogenki desu ka', また: 'mata' };
+function rpTok(tok) {
+  const m = tok.match(/^(.*?)([、。]?)$/), t = m[1], stop = { '、': ',', '。': '.' }[m[2]] || '';
+  const r = rpWord(t);
+  return r === null ? null : r + stop;
+}
+function rpWord(t) {
+  if (RP_SMALL[t]) return RP_SMALL[t];
+  const w = sgW(t);
+  if (w) return w.ro;
+  let m = t.match(/^(.+(?:です|ます|ました|でした|ません))(から|が|か)$/);
+  if (m) { const a = rpWord(m[1]); return a === null ? null : a + ' ' + { から: 'kara', が: 'ga', か: 'ka' }[m[2]]; }
+  m = t.match(/^(.+?)(ませんでした|ません|ました)$/);
+  if (m) return karaVerbRo(t);
+  m = t.match(/^(.+?)(です|でした)$/);
+  if (m) { const a = rpWord(m[1]); if (a !== null) return a + (m[2] === 'です' ? ' desu' : ' deshita'); }
+  m = t.match(/^(.+)かった$/);
+  if (m && sgW(m[1] + 'い')) return beingIForm(m[1] + 'い', sgW(m[1] + 'い').ro, 5)[1];
+  for (const p of Object.keys(RP_PARTICLES)) if (t.length > p.length && t.endsWith(p)) { const a = rpWord(t.slice(0, -p.length)); if (a !== null) return a + ' ' + RP_PARTICLES[p]; }
+  return null;
+}
+// Text -> romaji; clocks carry their own (given: { kana: romaji }).
+function rpRomaji(jp, given) {
+  // "half past" is written with a space (ごじ はん): one word here.
+  const half = Object.entries(given || {}).filter(([k]) => /\s/.test(k));
+  half.forEach(([k]) => { jp = jp.split(k).join(k.replace(/\s/g, '')); });
+  given = Object.fromEntries(Object.entries(given || {}).map(([k, v]) => [k.replace(/\s/g, ''), v]).sort((a, b) => b[0].length - a[0].length));
+  const bits = jp.trim().split(/\s+/).map(tok => {
+    for (const k of Object.keys(given)) if (tok.startsWith(k)) { const rest = tok.slice(k.length); if (!rest) return given[k]; const tail = rpTok('うち' + rest); if (tail !== null) return given[k] + tail.replace(/^uchi/, ''); }
+    return rpTok(tok);
+  });
+  if (bits.includes(null)) return null;
+  // A capital after each full stop.
+  return bits.join(' ').replace(/(^|\. )([a-z])/g, (m, a, c) => a + c.toUpperCase());
+}
+
+// Who it's about, and the English words for them. (He or she for a name is
+// the app's own choice: the English always says which.)
+const RP_SHE = ['さとうさん', 'わたなべさん', 'いとうさん', 'なかむらさん'];
+function rpWho(kind) {
+  if (kind === 'me' || (kind === 'any' && sgChance(0.5))) return { jp: sgChance(0.4) ? 'わたしは ' : '', en: 'I', he: 'I', his: 'my', me: true };
+  const fam = [['はは', 'my mother', 1], ['ちち', 'my father'], ['あね', 'my older sister', 1], ['あに', 'my older brother']].filter(f => sgW(f[0]));
+  const [jp, en, she] = sgChance(0.4) && fam.length ? sgPick(fam) : (n => [n.jp, n.en, RP_SHE.includes(n.jp)])(sgPick(SENTENCE_NAME_POOL));
+  return { jp: jp + 'は ', en, he: she ? 'she' : 'he', his: she ? 'her' : 'his', me: false };
+}
+function rpPool(def) {
+  if (def === '@jobs') return SG_JOBS.filter(j => sgW(j[0])).map(j => [j[0], j[1]]).filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i);
+  if (def === '@names') return SENTENCE_NAME_POOL.map(n => [n.jp, n.en]);
+  if (def.clock) return def.clock.flatMap(h => def.min.map(m => { const jp = timeToKana(h, m, null, 'none'); return [jp, `${h}:${String(m).padStart(2, '0')}`, { ro: timeToRomaji(h, m, null, 'none') }]; }));
+  return (typeof def === 'string' ? JA_POOLS[def] : def).filter(x => rpRomaji(x[0]) !== null);
+}
+function rpFill(text, side, got, W) {
+  const word = raw => {
+    if (raw.includes('|')) return raw.split('|')[W.me ? 0 : 1];
+    const cap = /^[A-Z]/.test(raw), k = cap ? raw[0].toLowerCase() + raw.slice(1) : raw, [name, part] = k.split('.');
+    const out = got[name] ? (part ? got[name][2][part][side] : got[name][side]) : k === 'who' ? W[side ? 'en' : 'jp'] : k === 'is' ? (W.me ? 'am' : 'is') : W[k];
+    if (out === undefined) throw new Error('passage: nothing for {' + raw + '}');
+    return cap ? sgCap(out) : out;
+  };
+  let t = text;
+  while (/\{[^{}]+\}/.test(t)) t = t.replace(/\{([^{}]+)\}/g, (m, raw) => word(raw));
+  t = t.replace(/\s+/g, ' ').trim();
+  return side ? t.replace(/\bI am\b/g, "I'm").replace(/(^|[.!?] )([a-z])/g, (m, a, c) => a + c.toUpperCase()) : t;
+}
+function rpFromData(P) {
+  const W = rpWho(P.who), got = {}, pools = {};
+  // Two things from the same pool are never the same thing.
+  Object.entries(P.pick).forEach(([k, def]) => {
+    const used = Object.keys(got).filter(o => P.pick[o] === def).map(o => got[o][0]);
+    pools[k] = rpPool(def);
+    got[k] = sgPick(pools[k].filter(x => !used.includes(x[0])));
+    if (!got[k]) throw new Error('passage: nothing taught for ' + k);
+  });
+  const given = {};
+  Object.values(got).forEach(x => { if (x[2] && x[2].ro) given[x[0]] = x[2].ro; });
+  const en = (t, g) => rpFill(t, 1, g, W), lines = [], facts = [];
+  P.lines.forEach(L => {
+    if (L.maybe) { if (sgChance(0.5)) return; L = L.maybe; }
+    if (L.any) L = sgPick(L.any);
+    const jp = rpFill(L[0], 0, got, W), ro = rpRomaji(jp, given);
+    if (ro === null) throw new Error('passage: not taught yet in ' + jp);
+    lines.push({ jp, ro, en: en(L[1], got) });
+    facts.push((L[2] || []).map(([t, f]) => {
+      if (f === '!') return { f: en(t, got) };
+      if (!P.pick[f]) return { t: en(t, got), f: en(f, got) };
+      const used = Object.keys(got).filter(o => P.pick[o] === P.pick[f]).map(o => got[o][1]);
+      const other = sgPick(pools[f].filter(x => !used.includes(x[1])));
+      return { t: en(t, got), f: other && en(t, Object.assign({}, got, { [f]: other })) };
+    }));
+  });
+  // One from each line first, so the statements cover the whole piece.
+  const first = facts.filter(x => x.length).map(x => shuffle(x)[0]), rest = shuffle(facts.flatMap(x => x)).filter(x => !first.includes(x));
+  const chosen = shuffle(first).slice(0, 4);
+  while (chosen.length < 4 && rest.length) chosen.push(rest.pop());
+  const claims = chosen.map(f => { const truth = !!f.t && (!f.f || sgChance(0.5)); return { en: truth ? f.t : f.f, truth }; });
+  return { title: P.id, lines, claims };
+}
+
+// What a describing word's plain opposite is, for the false statements about
+// what something was like (25 Dec 2026, as Portuguese since 11 Nov): "The film
+// was boring", never "wasn't interesting" - which made you untangle a double
+// negative, and gave the answer away, since a true one never had a "not" in
+// it. A word with no clear opposite here gives no statement.
+const RP_OPPOSITE = { expensive: 'cheap', cheap: 'expensive', new: 'old', old: 'new', big: 'small', small: 'big', quiet: 'lively', lively: 'quiet', cold: 'hot', hot: 'cold',
+  interesting: 'boring', boring: 'interesting', difficult: 'easy', easy: 'difficult', fun: 'boring', long: 'short', short: 'long', good: 'bad', bad: 'good', busy: 'quiet', convenient: 'inconvenient' };
+
+// --- a day out (4 Nov 2026) -----------------------------------------------
+function rpDayOut() {
   // Day
   const days = [['きのう', 'yesterday', ''], ['どようび', 'on Saturday', 'に'], ['にちようび', 'on Sunday', 'に'], ['せんしゅうの どようび', 'last Saturday', 'に']]
     .filter(d => sgW(d[0].split(' ').pop()) && (d[0].indexOf(' ') < 0 || sgW('せんしゅう')));
@@ -56,7 +184,8 @@ function rpPassage() {
       const deg = sgChance(0.4) && sgW('とても');
       const tEn = beingTopicEn(thing), plural = /^the \S.*s$/i.test(tEn) && !/(ss|us)$/i.test(tEn);
       lines.push({ jp: `${thing}は ${deg ? 'とても ' : ''}${pa2[0]}${isI ? 'です' : 'でした'}。`, ro: sgCap(`${sgW(thing).ro} wa ${deg ? 'totemo ' : ''}${pa2[1]} ${isI ? 'desu' : 'deshita'}.`), en: sgCap(`${tEn} ${plural ? 'were' : 'was'} ${deg ? 'very ' : ''}${beingThingAdjEn(a, thing)}.`) });
-      facts.push({ t: sgCap(`${tEn} ${plural ? 'were' : 'was'} ${beingThingAdjEn(a, thing)}.`), f: sgCap(`${tEn} ${plural ? "weren't" : "wasn't"} ${beingThingAdjEn(a, thing)}.`) });
+      const opp = RP_OPPOSITE[beingThingAdjEn(a, thing)];
+      facts.push({ t: sgCap(`${tEn} ${plural ? 'were' : 'was'} ${beingThingAdjEn(a, thing)}.`), f: opp && sgCap(`${tEn} ${plural ? 'were' : 'was'} ${opp}.`) });
     }
   }
   // 4. then something at home, or home
@@ -129,7 +258,7 @@ function rpRender() {
     return;
   }
   list.innerHTML = modes + `
-    <div class="verb-conj-note">${listen ? tx('rp.listenDone') : 'Read the diary, then decide whether each sentence underneath is true or false. Tap a line to hear it.'}</div>
+    <div class="verb-conj-note">${listen ? tx('rp.listenDone') : 'Read it through, then decide whether each sentence underneath is true or false. Tap a line to hear it.'}</div>
     <div class="rp-passage">
       ${rpCur.lines.map(l => `<div class="rp-line" onclick="speakJapanese('${say(l.jp.replace(/\s/g, ''))}')"><div class="rp-jp">${markSmallKana(l.jp)}</div>${rpShow.ro || done ? `<div class="rp-ro">${l.ro}</div>` : ''}${rpShow.en || done ? `<div class="rp-en">${l.en}</div>` : ''}</div>`).join('')}
     </div>
@@ -208,6 +337,7 @@ function dsTimePool() {
 function dsColumns(mode) {
   if (mode === 'being') return dsBeingColumns();
   if (mode === 'like') return dsLikeColumns();
+  if (mode === 'why') return dsWhyColumns();
   const who = { role: tx('part.who'), particle: 'は', note: 'Leave it out if it\'s obvious', items: dsPick(dsWhoPool(true), ['わたし', 'ともだち'], 7) };
   const when = { role: tx('part.when'), particle: '(に)', note: 'に only after days: どようびに', items: dsPick(dsTimePool(), ['きのう', 'きょう', 'あした', 'しゅうまつ', 'まいにち'], 11) };
   const freq = { role: tx('part.howOften'), particle: '–', note: 'あまり / ぜんぜん → verb ends ません · もう → 〜ました', items: L3_FREQ_WORDS.map(f => ({ jp: f.jp, ro: f.romaji, en: f.en })).concat(sgW('もう') ? [{ jp: 'もう', ro: 'mou', en: 'already / yet' }] : []) };

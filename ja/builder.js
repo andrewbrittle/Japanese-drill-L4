@@ -333,12 +333,138 @@ const sbNorm = s => String(s || '').replace(/\s/g, '');
 function sbParticle(slot, it) {
   if (!it) return ['', ''];
   if (sbMode === 'being') return slot === 0 ? ['は', 'wa'] : slot === 4 ? beingLink(it.jp) : ['', ''];
+  if (sbMode === 'why') return slot === 5 ? whyParticle(it) : slot === 1 ? ['、', ''] : ['', ''];
   if (sbMode === 'like') return slot === 0 ? ['は', 'wa'] : slot === 1 ? ['が', 'ga'] : ['', ''];
   if (slot === 0) return ['は', 'wa'];
   if (slot === 3) return /で$/.test(it.jp) || it.jp === 'いっしょに' ? ['', ''] : sbMode === 'give' ? ['に', 'ni'] : ['と', 'to'];
   if (slot === 4) return it.jp === 'あるいて' ? ['', ''] : ['で', 'de'];
   if (slot === 5) return sbMode === 'go' ? ['に', 'ni'] : ['を', 'o'];
   return ['', ''];
+}
+
+// ==== BECAUSE (25 Dec 2026) ====
+// "さむいですから、 まどを しめます": how it is (slot 0), から or が (slot 1), the
+// thing, place or way with its particle (slot 5) and the verb with its ending
+// (slot 6). から gives a reason ("so"), が turns it round ("but"), so the same
+// start can go two ways - which is what the から / が column practises. Only
+// taught words come up (whyReasons).
+//   WHY_REASONS: [Japanese, English, what follows with から, with が]
+//   WHY_PLANS: name -> [word, particle, verb, English]; no word = the verb
+//   alone. In the lists above a name may end in - (won't: ません), < (did:
+//   ました) or -< (didn't: ませんでした).
+const WHY_PLANS = {
+  window: ['まど', 'を', 'しめます', 'close the window'], aircon: ['エアコン', 'を', 'つけます', 'turn on the air conditioning'], airoff: ['エアコン', 'を', 'けします', 'turn off the air conditioning'],
+  coat: ['コート', 'を', 'かいます', 'buy a coat'], home: ['うち', 'で', 'やすみます', 'rest at home'], park: ['こうえん', 'に', 'いきます', 'go to the park'], walk: ['さんぽ', 'を', 'します', 'go for a walk'],
+  ice: ['アイスクリーム', 'を', 'たべます', 'eat ice cream'], water: ['みず', 'を', 'のみます', 'drink water'], pool: ['プール', 'に', 'いきます', 'go to the pool'], coffee: ['コーヒー', 'を', 'のみます', 'drink coffee'],
+  jog: ['ジョギング', 'を', 'します', 'go jogging'], golf: ['ゴルフ', 'を', 'します', 'play golf'], taxi: ['タクシー', 'で', 'いきます', 'go by taxi'], train: ['でんしゃ', 'で', 'いきます', 'go by train'],
+  friend: ['ともだち', 'に', 'あいます', 'see a friend'], party: ['パーティー', 'に', 'いきます', 'go to the party'], film: ['えいが', 'を', 'みます', 'watch a film'], shop: ['かいもの', 'を', 'します', 'go shopping'],
+  hw: ['しゅくだい', 'を', 'します', 'do the homework'], medicine: ['くすり', 'を', 'のみます', 'take medicine'], hospital: ['びょういん', 'に', 'いきます', 'go to the hospital'], off: ['かいしゃ', 'を', 'やすみます', 'take the day off work'],
+  work: ['かいしゃ', 'に', 'いきます', 'go to work'], beer: ['ビール', 'を', 'のみます', 'drink beer'], breakfast: ['あさごはん', 'を', 'たべます', 'eat breakfast'], tv: ['テレビ', 'を', 'みます', 'watch TV'],
+  letter: ['てがみ', 'を', 'かきます', 'write a letter'], book: ['ほん', 'を', 'よみます', 'read a book'], cook: ['りょうり', 'を', 'します', 'cook'], restaurant: ['レストラン', 'に', 'いきます', 'go to a restaurant'],
+  camera: ['カメラ', 'を', 'かいます', 'buy a camera'], cake: ['ケーキ', 'を', 'つくります', 'make a cake'], study: ['にほんご', 'を', 'べんきょうします', 'study Japanese'], pub: ['パブ', 'に', 'いきます', 'go to the pub'],
+  game: ['ゲーム', 'を', 'します', 'play games'], flowers: ['はな', 'を', 'かいます', 'buy flowers'], present: ['プレゼント', 'を', 'かいます', 'buy a present'], kanji: ['かんじ', 'を', 'かきます', 'write kanji'],
+  souvenir: ['おみやげ', 'を', 'かいます', 'buy a souvenir'], gohome: ['うち', 'に', 'かえります', 'go home'], meat: ['にく', 'を', 'たべます', 'eat meat'], veg: ['やさい', 'を', 'たべます', 'eat vegetables'], fish: ['さかな', 'を', 'たべます', 'eat fish'],
+  catcafe: ['ねこカフェ', 'に', 'いきます', 'go to a cat café'], bike: ['じてんしゃ', 'で', 'いきます', 'go by bike'], drive: ['くるま', 'で', 'いきます', 'go by car'], early: ['ろくじ', 'に', 'おきます', 'get up at 6:00'],
+  sing: ['うた', 'を', 'うたいます', 'sing songs'], photo: ['しゃしん', 'を', 'とります', 'take photos'],
+};
+const WHY_REASONS = [
+  [['さむい です'], "it's cold", ['window', 'airoff', 'coat', 'park-', 'home', 'taxi'], ['walk', 'ice', 'jog', 'pool']],
+  [['あつい です'], "it's hot", ['aircon', 'ice', 'water', 'pool', 'jog-'], ['coffee', 'jog', 'golf', 'aircon-']],
+  [['あめ です'], "it's raining", ['taxi', 'park-', 'walk-', 'film', 'book', 'bike-'], ['golf', 'walk', 'bike', 'shop']],
+  [['いそがしい です'], "I'm busy", ['party-', 'film-', 'friend-', 'cook-', 'pub-'], ['friend', 'jog', 'book', 'cook']],
+  [['ひま です'], "I'm free", ['film', 'friend', 'shop', 'walk', 'game', 'cake'], ['hw-', 'party-', 'study-']],
+  [['びょうき です'], "I'm ill", ['medicine', 'hospital', 'off', 'beer-', 'home', 'work-', 'party-'], ['work', 'hospital-', 'study', 'medicine-']],
+  [['じかん が', 'ありません'], "I haven't got time", ['taxi', 'breakfast-', 'tv-', 'cook-', 'walk-'], ['letter', 'coffee', 'book']],
+  [['じかん が', 'あります'], "I've got time", ['book', 'cook', 'walk', 'coffee', 'cake'], ['hw-', 'jog-', 'study-']],
+  [['おかね が', 'ありません'], "I haven't got any money", ['restaurant-', 'camera-', 'taxi-', 'shop-', 'bike'], ['taxi', 'flowers', 'restaurant']],
+  [['あした テスト が', 'あります'], "there's a test tomorrow", ['study', 'pub-', 'early', 'game-', 'party-'], ['game', 'study-', 'film', 'pub']],
+  [['はは の', 'たんじょうび です'], "it's my mother's birthday", ['flowers', 'cake', 'present', 'restaurant'], ['present-<', 'work', 'flowers-<']],
+  [['にほんご が', 'すき です'], 'I like Japanese', ['study', 'kanji'], ['kanji-', 'hw-']],
+  [['さいふ を', 'わすれました'], 'I forgot my wallet', ['souvenir-<', 'gohome<', 'restaurant-<', 'taxi-<'], ['film<', 'party<']],
+  [['ベジタリアン です'], "I'm vegetarian", ['meat-', 'veg'], ['fish']],
+  [['ねこ が', 'だいすき です'], 'I love cats', ['catcafe', 'photo'], ['catcafe-']],
+  [['りょうり が', 'へた です'], "I'm bad at cooking", ['restaurant', 'cook-'], ['cake', 'cook']],
+  [['うた が', 'じょうず です'], "I'm good at singing", ['sing'], ['sing-']],
+  [['くるま が', 'ありません'], "I haven't got a car", ['train', 'bike'], []],
+];
+const WHY_LINKS = [{ jp: 'から', ro: 'kara', en: 'so (that\'s why)' }, { jp: 'が', ro: 'ga', en: 'but' }];
+const SB_WHY_ROLES = { 0: tx('part.reason'), 1: tx('part.link'), 5: tx('part.plan'), 6: tx('part.verb') };
+const whyRo = segs => segs.flatMap(x => x.split(' ')).map(x => sgW(x) ? sgW(x).ro : karaVerbRo(x) || { が: 'ga', の: 'no', を: 'o', です: 'desu' }[x]).join(' ');
+const whyPlanOk = k => { const P = WHY_PLANS[k]; return P && (P[0] === 'ろくじ' || sgW(P[0])) && sgW(P[2]); };
+// A name with its ending: 'party-' -> { k: 'party', end: 1 }.
+const whyPlanOf = x => { const m = x.match(/^([a-z]+)(-?)(<?)$/); return { k: m[1], end: (m[3] ? 2 : 0) + (m[2] ? 1 : 0) }; };
+// The reasons whose words, and at least some of whose plans, are taught.
+function whyReasons() {
+  const word = x => sgW(x) || karaVerbRo(x) || ['が', 'の', 'を', 'です'].includes(x);
+  return WHY_REASONS.filter(r => r[0].every(s => s.split(' ').every(word))).map(r => ({ jp: r[0].join(' ').replace(/ (が|の|を|です)/g, '$1'), ro: whyRo(r[0]), en: r[1],
+    so: r[2].map(whyPlanOf).filter(p => whyPlanOk(p.k)), but: r[3].map(whyPlanOf).filter(p => whyPlanOk(p.k)) })).filter(r => r.so.length + r.but.length);
+}
+// The word's English on its card: the course's own, but "by taxi", "to the park" where the particle says so.
+function whyWhats() {
+  const out = [];
+  Object.keys(WHY_PLANS).filter(whyPlanOk).forEach(k => { const P = WHY_PLANS[k]; if (!out.some(x => x.jp === P[0])) { const it = l3TaughtItem(P[0]); out.push({ jp: P[0], ro: P[0] === 'ろくじ' ? 'rokuji' : sgW(P[0]).ro, en: it ? beingEnWord(it) : "6 o'clock" }); } });
+  return out;
+}
+function whyVerbs() {
+  const out = [];
+  Object.keys(WHY_PLANS).filter(whyPlanOk).forEach(k => { const v = WHY_PLANS[k][2]; if (!out.some(x => x.jp === v)) out.push({ jp: v, ro: sgW(v).ro, en: l3TaughtItem(v).en }); });
+  return out;
+}
+// A thing's particle depends on the verb picked with it (うちで やすみます, うちに
+// かえります); before a verb is picked, the first that suits it.
+function whyParticle(it) {
+  const w = sbNorm(it.jp), v = sbSel[6] && sbNorm(sbSel[6].jp), all = Object.values(WHY_PLANS).filter(P => P[0] === w);
+  const P = all.find(x => x[2] === v) || (v && ['いきます', 'かえります'].includes(v) ? [w, 'に'] : null) || all[0] || [w, 'を'];
+  return [P[1], { を: 'o', に: 'ni', で: 'de' }[P[1]]];
+}
+// "I'll go to the park", "I won't…", "I went…", "I didn't…".
+const whyDoEn = (en, end) => end === 1 ? `I won't ${en}` : end === 2 ? `I ${sgVerbEn(en, 'past')}` : end === 3 ? `I didn't ${en}` : `I'll ${en}`;
+function sbNewTargetWhy() {
+  const r = sgPick(whyReasons()), so = r.but.length ? (r.so.length ? sgChance(0.55) : false) : true;
+  const p = sgPick(so ? r.so : r.but), P = WHY_PLANS[p.k], link = WHY_LINKS[so ? 0 : 1], v = sbVerbForm(P[2], p.end);
+  const wi = l3TaughtItem(P[0]), vi = l3TaughtItem(P[2]), what = whyWhats().find(x => x.jp === P[0]);
+  const slots = { 0: { word: r.jp, ro: r.ro, en: r.en, key: null }, 1: { word: link.jp, ro: link.ro, en: link.en, key: null },
+    5: { word: P[0], ro: what.ro, en: what.en, key: wi ? wi.jp + '|' + wi.en : null }, 6: { word: P[2], ro: sgW(P[2]).ro, en: vi.en, key: vi.jp + '|' + vi.en, end: p.end, q: false } };
+  const pr = { を: 'o', に: 'ni', で: 'de' }[P[1]], jp = `${r.jp}${link.jp}、 ${P[0]}${P[1]} ${v.jp}。`;
+  return { slots, en: sgCap(`${r.en}, ${so ? 'so' : 'but'} ${whyDoEn(P[3], p.end)}.`), jp, romaji: sgCap(`${r.ro} ${link.ro}, ${what.ro} ${pr} ${v.ro}.`), say: jp.replace(/[\s。]/g, '') };
+}
+// The English of what's been picked: the plan's own where there is one.
+function sbEnglishWhy(sel, end) {
+  const w = sel[5] && sbNorm(sel[5].jp), v = sel[6] && sbNorm(sel[6].jp), notes = [];
+  const P = Object.values(WHY_PLANS).find(x => x[0] === w && x[2] === v);
+  const verbEn = v ? String((l3TaughtItem(v) || {}).en || '').replace(/^to /, '').split(/ [/(]/)[0] : '';
+  const act = v ? whyDoEn(P ? P[3] : [verbEn, sel[5] && sel[5].en].filter(Boolean).join(' '), end) : w ? sel[5].en : '';
+  const link = sel[1] ? (sbNorm(sel[1].jp) === 'が' ? 'but' : 'so') : '';
+  const first = sel[0] ? mk(0, sgCap(sel[0].en)) + (link || act ? ',' : '') : '';
+  return { enM: [first, link && mk(1, link), act && mk(6, act)].filter(Boolean).join(' ') + '.', notes };
+}
+function dsWhyColumns() {
+  const T = sbTarget && sbMode === 'why' ? sbTarget.slots : null;
+  const some = (list, n, ans) => { const pick = shuffle(list.slice()).slice(0, n), a = ans && list.find(x => x.jp === ans.word); if (a && !pick.includes(a)) pick[Math.floor(Math.random() * pick.length)] = a; return pick; };
+  const cols = [
+    { role: tx('part.reason'), particle: '–', items: some(whyReasons().map(r => ({ jp: r.jp, ro: r.ro, en: r.en })), 9, T && T[0]) },
+    { role: tx('part.link'), particle: '、', items: WHY_LINKS.slice() },
+    { role: tx('part.plan'), particle: 'を…', items: some(whyWhats(), 12, T && T[5]) },
+    { role: tx('part.verb'), particle: '。', items: some(whyVerbs(), 12, T && T[6]) },
+  ];
+  [1, 2, 6, 7].forEach((slot, i) => { cols[i].slot = slot; });
+  return cols;
+}
+
+// NOT THE SAME AGAIN (25 Dec 2026, as Portuguese): a new challenge steers
+// away from the words of the last few.
+const sbRecentBits = [];
+function sbFresh(make) {
+  let best = null, bestN = 99, bestBits = [];
+  for (let i = 0; i < 6 && bestN > 0; i++) {
+    const t = make();
+    if (!t) continue;
+    const bits = Object.values(t.slots).map(x => sbNorm(x.word)).filter(w => !['わたし', 'です', 'します', 'いきます', 'から', 'が'].includes(w));
+    const n = bits.filter(b => sbRecentBits.includes(b)).length;
+    if (n < bestN) { best = t; bestN = n; bestBits = bits; }
+  }
+  if (best) { sbRecentBits.push(...bestBits); while (sbRecentBits.length > 12) sbRecentBits.shift(); }
+  return best;
 }
 
 // Columns for the current mode, from the desk sheets. In a challenge the
@@ -543,6 +669,7 @@ function sbEnglishOf(sel, endIdx, q) {
   if (!Object.keys(sel).length) return { enM: '', notes };
   if (M === 'being') return sbEnglishBeing(sel, endIdx, q);
   if (M === 'like') return sbEnglishLike(sel, endIdx, q);
+  if (M === 'why') return sbEnglishWhy(sel, endIdx);
   const e = SB_ENDS[endIdx], past = e[2] === 'past', neg = e[3];
   const inviting = e[2] === 'inv' || e[2] === 'lets';   // a one-off: "on Tuesday", "at the weekend"
   // When
@@ -707,12 +834,14 @@ function sbEnglishBeing(sel, endIdx, q) {
 const SB_PART_DEFS = [
   ['who', tx('sbpart.who'), 1], ['when', tx('sbpart.when'), 2], ['often', tx('sbpart.often'), 3], ['mou', tx('sbpart.mou'), 3], ['degree', tx('sbpart.degree'), 3], ['with', tx('sbpart.with'), 4], ['to', tx('sbpart.to'), 4],
   ['place', tx('sbpart.place'), 5], ['tool', tx('sbpart.tool'), 5], ['describe', tx('sbpart.describe'), 5], ['how', tx('sbpart.how'), 5], ['what', tx('sbpart.what'), 6], ['whereTo', tx('sbpart.whereTo'), 6], ['is', tx('sbpart.is'), 6],
+  ['reason', tx('sbpart.reason'), 1], ['link', tx('sbpart.link'), 2], ['plan', tx('sbpart.plan'), 6],
   ['like', tx('sbpart.like'), 6], ['verb', tx('sbpart.verb'), 7], ['ending', tx('sbpart.ending'), 7],
 ];
 
 // Slot (0-6) + mode -> part id.
 function sbPartId(slot, mode) {
   if (mode === 'like') return ['who', 'what', 'degree', null, null, 'like', 'ending'][slot];
+  if (mode === 'why') return ['reason', 'link', null, null, null, 'plan', 'verb'][slot];
   return [
     'who', 'when', mode === 'being' ? 'degree' : 'often', mode === 'give' ? 'to' : 'with', mode === 'go' ? 'how' : mode === 'being' ? 'describe' : 'place', mode === 'go' ? 'whereTo' : mode === 'being' ? 'is' : 'what', 'verb',
   ][slot];
@@ -837,11 +966,13 @@ function sbAdoptAnswer(i, s) {
 // Sentence order card's slots 0-6, and the hooks for readings, endings and
 // か, the topic that can be left out, Answer it, and the columns.
 const SB_SLOT_IDS = [0, 1, 2, 3, 4, 5, 6];
-['do', 'go', 'give', 'being', 'like'].forEach(id => registerBuilderMode({
+['do', 'go', 'give', 'being', 'like', 'why'].forEach(id => registerBuilderMode({
   id,
-  label: { do: tx('sb.doing'), go: tx('sb.going'), give: tx('sb.giving'), being: tx('sb.being'), like: tx('sb.liking') }[id],
+  label: { do: tx('sb.doing'), go: tx('sb.going'), give: tx('sb.giving'), being: tx('sb.being'), like: tx('sb.liking'), why: tx('sb.because') }[id],
+  // Because: building only (the reading challenge and Answer it are the others').
+  reading: id !== 'why', answer: id !== 'why',
   // The roles name what's missing ("missing: When, Verb").
-  get slots() { return id === 'like' ? Object.keys(SB_LIKE_ROLES).map(i => [+i, SB_LIKE_ROLES[i]]) : SB_SLOT_IDS.map(i => [i, ((L3C_SLOTS[id] || [])[i] || { role: String(i) }).role.replace(/ \(.*\)$/, '')]); },
+  get slots() { return id === 'why' ? Object.keys(SB_WHY_ROLES).map(i => [+i, SB_WHY_ROLES[i]]) : id === 'like' ? Object.keys(SB_LIKE_ROLES).map(i => [+i, SB_LIKE_ROLES[i]]) : SB_SLOT_IDS.map(i => [i, ((L3C_SLOTS[id] || [])[i] || { role: String(i) }).role.replace(/ \(.*\)$/, '')]); },
   // Doing: an object listed under a verb brings that verb with it.
   onPick: id === 'do' ? (i, card, same, groupVerb) => { if (!same && groupVerb && !(sbResult && sbResult[6] === 'right')) sbSel[6] = groupVerb; } : null,
 }));
@@ -858,6 +989,7 @@ setBuilderLanguage({
   },
   newTarget() {
     let t = null;
+    if (sbMode === 'why') return sbFresh(sbNewTargetWhy);
     if (sbFocus) {
       // A topic drill: the Sentence order engine's sentences, set towards the
       // topic, kept only when they really have it.
@@ -865,8 +997,8 @@ setBuilderLanguage({
       for (let i = 0; i < 60 && !fits(t); i++) t = sbNewTarget({ focus: sbFocus });
       return fits(t) ? t : sbNewTarget();
     }
-    for (let i = 0; i < 10 && !(t = sbAnswer ? sbNewTargetAnswer() : sbMode === 'being' ? sbNewTargetBeing() : sbMode === 'like' ? sbNewTargetLike() : sbNewTarget()); i++);
-    return t;
+    const make = () => { let t = null; for (let i = 0; i < 10 && !(t = sbAnswer ? sbNewTargetAnswer() : sbMode === 'being' ? sbNewTargetBeing() : sbMode === 'like' ? sbNewTargetLike() : sbNewTarget()); i++); return t; };
+    return sbFresh(make);
   },
   // The topic drills: which modes the engine's sentences come in, and titles.
   focus: {
@@ -1044,7 +1176,7 @@ function sbDrawColumns(colsEl) {
       // い-word endings show as 〜くないです (they replace the word's own い).
       const tl = e => likeV ? '〜' : like ? '' : !being ? '〜' : e[4] === 'i' ? '〜' : '';
       ends.innerHTML = ENDS.map((e, k) => `<button type="button" class="sb-end${being && e[4] === 'i' ? ' sb-end-i' : ''}${sbEnd === k ? ' active' : ''}" onclick="sbSetEnd(${k})">${sbReverse ? `${REV_EN[k]} <span class="sb-end-jp">${tl(e)}${e[0]}</span>` : tl(e) + e[0]}</button>`).join('')
-        + `<button type="button" class="sb-end sb-end-q${sbQ ? ' active' : ''}" onclick="sbToggleQ()">${sbReverse ? 'a question <span class="sb-end-jp">か</span>' : '＋か (question)'}</button>`;
+        + (sbMode === 'why' ? '' : `<button type="button" class="sb-end sb-end-q${sbQ ? ' active' : ''}" onclick="sbToggleQ()">${sbReverse ? 'a question <span class="sb-end-jp">か</span>' : '＋か (question)'}</button>`);
       col.appendChild(ends);
     }
     colsEl.appendChild(col);

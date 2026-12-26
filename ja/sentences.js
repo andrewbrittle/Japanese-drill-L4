@@ -86,6 +86,8 @@ const SG_VERB_EN = {
   learn: ['learns', 'learned'], send: ['sends', 'sent'], phone: ['phones', 'phoned'],
   // Lesson 5 (2026-10-27)
   cut: ['cuts', 'cut'], draw: ['draws', 'drew'],
+  // The Because mode (25 Dec 2026)
+  close: ['closes', 'closed'], make: ['makes', 'made'],
 };
 
 function sgVerbEn(phrase, form) { // form: base | third | past
@@ -2156,6 +2158,7 @@ function beingCompEn(w) {
   return deg + mk(5, w.comp.en);
 }
 
+const sgRecentKinds = [], sgRecentLines = [];
 function sgGenerate() {
   const makers = [[sgObjectSentence, 4], [sgMotionSentence, 3], [sgRoutineSentence, 1], [sgJobProfile, 1], [sgMeetSentence, 1], [sgQA, 3],
     [sgDonnaQA, 1.5], [sgWhereDeQA, 1.5], [sgWhatAtQA, 1.5], [sgInviteQA, 1.5], [sgMeetPlanQA, 1], [sgGiftQA, 0.75],
@@ -2166,11 +2169,19 @@ function sgGenerate() {
     [sgPlanSentence, 2], [sgDoushiteQA, 1.5], [sgKataSentence, 1.5], [sgWaContrast, 1.25],
     // The rarer particles (24 Dec 2026): も, から / まで, ね / よ.
     [sgAlsoSentence, 1.5], [sgNoneSentence, 1], [sgHoursSentence, 1], [sgNeYoSentence, 1.5]];
-  const total = makers.reduce((a, m) => a + m[1], 0);
+  // The last few kinds are held back, and so is any sentence seen lately
+  // (25 Dec 2026, as Portuguese): one shape never follows itself.
+  const pool = makers.filter(m => !sgRecentKinds.includes(m[0])), total = pool.reduce((a, m) => a + m[1], 0);
   for (let tries = 0; tries < 50; tries++) {
-    let r = sgRand() * total, fn = makers[0][0];
-    for (const [f, w] of makers) { if ((r -= w) < 0) { fn = f; break; } }
-    try { const out = fn(); if (out) return out; } catch (e) { /* a pool came up empty - try another pattern */ }
+    let r = sgRand() * total, fn = pool[0][0];
+    for (const [f, w] of pool) { if ((r -= w) < 0) { fn = f; break; } }
+    try {
+      const out = fn();
+      if (!out || (sgRecentLines.includes(out[0].jp) && tries < 40)) continue;
+      sgRecentLines.push(out[0].jp); if (sgRecentLines.length > 60) sgRecentLines.shift();
+      sgRecentKinds.push(fn); if (sgRecentKinds.length > 5) sgRecentKinds.shift();
+      return out;
+    } catch (e) { /* a pool came up empty - try another pattern */ }
   }
   return null;
 }
