@@ -500,6 +500,16 @@ function sbAttachPeek(el) {
 }
 const sbPeekedJustNow = el => { const p = +(el.dataset.peeked || 0); el.dataset.peeked = ''; return p && Date.now() - p < 3000; };
 
+// Wider English for a card whose word list meaning is only half of what the
+// Doing sentences use it for (27 Dec 2026, Andrew: "draw pictures with a brush" had
+// only "to write" and "calligraphy brush" to pick from). Labels only: the word
+// list, and so the scores, keep their own English.
+// `do`: the Doing cards only (nobody draws in Giving). `all`: every mode -
+// これから said just "now", which is いま (Andrew, same day).
+const SB_CARD_EN = {
+  do: { かきます: 'to write / draw', ふで: 'brush (writing, painting)' },
+  all: { これから: 'now (from now, about to)' },
+};
 function sbBuildColumns() {
   const cols = dsColumns(sbMode).map((c, i) => Object.assign({}, c, { slotIdx: (c.slot || i + 1) - 1 }));
   // Doing lists its object verbs (たべます, のみます…) as group heads, not in
@@ -556,6 +566,8 @@ function sbBuildColumns() {
     });
     if (relabel.size) c.items = items.map(x => relabel.get(x) || x);
   });
+  const cardEn = Object.assign({}, SB_CARD_EN.all, SB_CARD_EN[sbMode]);
+  cols.forEach(c => { if (c.items) c.items = c.items.map(x => cardEn[x.jp] ? Object.assign({}, x, { en: cardEn[x.jp] }) : x); });
   sbCols = cols;
 }
 
