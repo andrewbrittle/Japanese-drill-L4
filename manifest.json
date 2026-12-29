@@ -2,7 +2,7 @@
   "name": "Japanese Drill L4",
   "short_name": "JP Drill 4",
   "description": "Kana, kanji, and vocab drilling for the Japanese course - Level 4 (and Genki) workshop.",
-  "id": "./index.html",
+  "id": "/Japanese-drill-L4/index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
