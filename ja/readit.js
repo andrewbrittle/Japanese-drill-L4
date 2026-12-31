@@ -53,20 +53,22 @@ const riVowel = ro => (ro.match(/[aeiou]$/) || [''])[0];
 // character can't be read this way (kanji, letters).
 function riUnits(lines) {
   const T = riKanaTable(), units = [];
+  let word = -1; // each unit's word (w), so a slip can be shown in the word it was typed in
   for (let li = 0; li < lines.length; li++) {
     for (let tok of lines[li].jp.split(/\s+/)) {
       tok = tok.replace(/[。、…！？!?「」『』・〜]/g, '');
       if (!tok) continue;
-      if (RI_PARTICLES[tok]) { units.push({ k: tok, kind: 'particle', forms: RI_PARTICLES[tok], line: li }); continue; }
+      word++;
+      if (RI_PARTICLES[tok]) { units.push({ k: tok, kind: 'particle', forms: RI_PARTICLES[tok], line: li, w: word }); continue; }
       const waEnd = RI_WA_ENDINGS.some(w => tok.endsWith(w));
       const cs = [...tok], start = units.length;
       for (let i = 0; i < cs.length;) {
-        if (waEnd && i === cs.length - 1) { units.push({ k: cs[i], kind: 'particle', forms: ['wa', 'ha'], line: li }); i++; continue; }
+        if (waEnd && i === cs.length - 1) { units.push({ k: cs[i], kind: 'particle', forms: ['wa', 'ha'], line: li, w: word }); i++; continue; }
         const two = cs[i] + (cs[i + 1] || '');
         const len = cs[i + 1] && T[two] ? 2 : 1, ch = len === 2 ? two : cs[i];
         i += len;
-        if (ch === 'っ' || ch === 'ッ') { units.push({ k: ch, kind: 'sokuon', forms: [], line: li }); continue; }
-        if (ch === 'ー') { units.push({ k: ch, kind: 'long', forms: [], line: li }); continue; }
+        if (ch === 'っ' || ch === 'ッ') { units.push({ k: ch, kind: 'sokuon', forms: [], line: li, w: word }); continue; }
+        if (ch === 'ー') { units.push({ k: ch, kind: 'long', forms: [], line: li, w: word }); continue; }
         const e = T[ch];
         if (!e) return null;
         const prev = units.length > start ? units[units.length - 1] : null;
@@ -74,7 +76,7 @@ function riUnits(lines) {
         const long = v && ((e.ro === 'u' && (v === 'o' || v === 'u')) || (e.ro === 'i' && (v === 'e' || v === 'i')) || (e.ro === v && e.ro.length === 1));
         const forms = riForms(e.ro);
         if (long && e.ro === 'u' && v === 'o') forms.push('o');
-        units.push({ k: ch, kind: long ? 'long' : 'kana', ro: e.ro, forms, item: e.item, line: li });
+        units.push({ k: ch, kind: long ? 'long' : 'kana', ro: e.ro, forms, item: e.item, line: li, w: word });
       }
     }
   }
@@ -145,18 +147,35 @@ function riAlign(units, typed) {
     }
   }
   const res = units.map(() => ({ ok: false, got: '' }));
-  let extra = 0, i = n, j = m;
+  const extras = [];
+  let i = n, j = m;
   while (i > 0 || j > 0) {
     const b = back[i][j];
     if (!b) break;
-    if (b.t === 'ok') res[b.i] = { ok: true, got: '' };
-    else if (b.t === 'sub') res[b.i] = { ok: false, got: b.got };
-    else if (b.t === 'swap') { res[b.i] = { ok: false, got: b.got, swap: 'first' }; res[b.i + 1] = { ok: false, got: '', swap: 'second' }; }
-    else if (b.t === 'del') res[b.i] = { ok: false, got: '' };
-    else extra++;
+    if (b.t === 'ok') res[b.i] = { ok: true, got: '', at: [b.j, j] };
+    else if (b.t === 'sub') res[b.i] = { ok: false, got: b.got, at: [b.j, j] };
+    else if (b.t === 'swap') { res[b.i] = { ok: false, got: b.got, swap: 'first', at: [b.j, j] }; res[b.i + 1] = { ok: false, got: '', swap: 'second', at: [j, j] }; }
+    else if (b.t === 'del') res[b.i] = { ok: false, got: '', at: [b.j, j] };
+    else extras.unshift({ i: b.i, at: [b.j, j] }); // a letter too many, typed before unit i
     i = b.i; j = b.j;
   }
-  return { res, extra };
+  return { res, extra: extras.length, extras };
+}
+
+// The word a slip was typed in, with the slip picked out (31 Dec 2026, Andrew:
+// "you typed m" for shimshita, with a right shimashita further along the line).
+// A gap shows where letters are missing: shi[m_]shita, ko[_]hii.
+//   i: the unit whose word it is; at: the slip's place in the typing;
+//   form: what it should have been ('' = nothing missing, just mark it).
+// '' when the word is that one kana, so there is nothing more to show.
+function riTypedWord(units, res, typed, i, at, form) {
+  const inWord = units.map((u, k) => k).filter(k => units[k].w === units[i].w);
+  if (inWord.length < 2) return '';
+  const from = Math.min(at[0], res[inWord[0]].at[0]), to = Math.max(at[1], res[inWord[inWord.length - 1]].at[1]);
+  if (from === to) return ''; // the whole word is missing
+  const got = typed.slice(at[0], at[1]);
+  const slip = !form ? got : !got ? '_' : form.length > got.length && form.startsWith(got) ? got + '_' : form.length > got.length && form.endsWith(got) ? '_' + got : got;
+  return typed.slice(from, at[0]) + `<span class="ri-slip">${slip}</span>` + typed.slice(at[1], to);
 }
 
 // ---- the record (this device, in the backup) --------------------------------
@@ -287,7 +306,7 @@ function checkReadIt() {
   if (!typed) { if (input) input.focus(); return; }
   const ms = Math.max(500, Date.now() - (readIt.start || Date.now()));
   const units = readIt.units;
-  const { res, extra } = riAlign(units, typed);
+  const { res, extra, extras } = riAlign(units, typed);
   const ok = res.filter(r => r.ok).length;
   readIt.done = true; readIt.result = { res, extra, ms, ok };
   // The record, and the kana slipped on back to the kana drills.
@@ -299,8 +318,8 @@ function checkReadIt() {
     // A swap is one slip shown once, and it's the typing order that went
     // wrong, not the reading - so it isn't sent to the kana drills.
     if (res[i].swap === 'second') return;
-    if (res[i].swap) { slips.push({ u, swapWith: units[i + 1], got: res[i].got }); return; }
-    slips.push({ u, got: res[i].got });
+    if (res[i].swap) { slips.push({ u, swapWith: units[i + 1], got: riTypedWord(units, res, typed, i, res[i].at, '') || res[i].got }); return; }
+    slips.push({ u, got: riTypedWord(units, res, typed, i, res[i].at, u.forms[0] || '') || res[i].got });
     if (u.kind === 'kana') {
       d.slips.log.push({ t, c: u.k, as: res[i].got, m: readIt.mode });
       if (u.item && typeof recordKanaResult === 'function') recordKanaResult(u.item, false, false, true);
@@ -321,7 +340,8 @@ function checkReadIt() {
       + (s.got ? tx('ri.slipAs', { got: s.got }) : tx('ri.slipMissed')) + note(s.u) + '</div>').join('') + '</div>';
     if (slips.some(s => s.u.kind === 'kana' && !s.swapWith)) html += `<div class="ri-note">${tx('ri.toDrills')}</div>`;
   }
-  if (extra) html += `<div class="ri-note">${tx('ri.extra', { n: extra })}</div>`;
+  // Letters too many, each shown in its word (the one just typed).
+  if (extra) html += `<div class="ri-note">${tx('ri.extra', { n: extra })}: ${extras.map(x => riTypedWord(units, res, typed, Math.max(0, x.i - 1), x.at, '') || typed.slice(x.at[0], x.at[1])).join(', ')}</div>`;
   out.innerHTML = html;
   if (input) input.focus(); // Enter again: another one
 }

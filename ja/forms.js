@@ -980,11 +980,12 @@ const PARTICLE_RARE = {
 const PARTICLE_RARE_SHARE = 0.4;
 // A fresh question of a wanted particle (and use), from the pattern that makes
 // it where there is one. seen: the questions already in the round.
+// want.make: a pattern to use instead (a pair's own, PARTICLE_PAIRS).
 function particleFind(want, weightOf, seen) {
   let use = want.use;
   const uses = (PARTICLE_USES[want.p] || []).map(u => u[0]);
   if (!use && uses.every(u => PARTICLE_RARE[want.p + '|' + u])) use = uses[Math.floor(Math.random() * uses.length)];
-  const make = PARTICLE_RARE[want.p + '|' + use];
+  const make = want.make || PARTICLE_RARE[want.p + '|' + use];
   for (let i = 0; i < 400; i++) {
     let lines = null;
     try { lines = make ? make() : sgGenerate(); } catch (e) { /* a pool came up empty - try again */ }
@@ -1043,27 +1044,42 @@ function buildParticleDeck() {
 // so the word before can't decide it, and reading on to what follows (the
 // next noun, the verb at the end) is the only way through. Scored like the
 // Particles drill, per use; Drill missed uses fresh sentences as there.
+// One function for the three ending pairs, so they share a batch (called later:
+// sentences.js loads after this file).
+const particleEndings = () => sgEndingSentence();
 const PARTICLE_PAIRS = [
   { a: { p: 'の', uses: ['of'] }, b: { p: 'と', uses: ['with', 'and'] } },
   { a: { p: 'に', uses: ['person', 'meet'] }, b: { p: 'と', uses: ['with'] } },
   { a: { p: 'が', uses: ['but'] }, b: { p: 'から', uses: ['because'] } },
+  // The look-alikes (31 Dec 2026): the same list, the same ending - only the
+  // meaning decides. make: the pattern that gives both sides (the usual
+  // sentences rarely have them); weight: か is the easy one of the three.
+  { a: { p: 'や', uses: ['examples'] }, b: { p: 'と', uses: ['and'] }, make: () => sgObjectSentence({ list: Math.random() < 0.5 ? 'や' : 'と' }) },
+  { a: { p: 'ね', uses: ['share'] }, b: { p: 'よ', uses: ['tell'] }, make: particleEndings },
+  { a: { p: 'ね', uses: ['share'] }, b: { p: 'か', uses: ['question'] }, make: particleEndings, weight: 0.4 },
+  { a: { p: 'よ', uses: ['tell'] }, b: { p: 'か', uses: ['question'] }, make: particleEndings, weight: 0.4 },
 ];
+// What a use is easily mistaken for: the other side of each pair it is in.
+function particleRivals(p, use) {
+  return PARTICLE_PAIRS.flatMap(x => [[x.a, x.b], [x.b, x.a]].filter(([me]) => me.p === p && me.uses.includes(use))
+    .flatMap(([, o]) => o.uses.map(u => ({ p: o.p, use: u, make: x.make, weight: x.weight || 1 }))));
+}
 const particlePairUses = () => [...new Set(PARTICLE_PAIRS.flatMap(x => [x.a, x.b].flatMap(s => s.uses.map(u => s.p + '|' + u))))];
 function particlePairItems() { return particlePairUses().map(k => ({ jp: 'particle', en: k })); }
 function buildParticlePairDeck() {
   const weightOf = p => selectionWeight(decayedScore(kanaScores['particle|' + p]));
   // The weaker pair comes up more: by its weakest use.
-  const pairWeight = x => Math.max(...[x.a, x.b].flatMap(s => s.uses.map(u => selectionWeight(decayedScore(kanaScores['particle|' + s.p + '|' + u])))));
+  const pairWeight = x => (x.weight || 1) * Math.max(...[x.a, x.b].flatMap(s => s.uses.map(u => selectionWeight(decayedScore(kanaScores['particle|' + s.p + '|' + u])))));
   // One batch of sentences, each tried for every side of every pair and
   // filed by the word before its gap - then partners are looked up, not
   // searched for (a round in well under a second, not four).
-  const sides = PARTICLE_PAIRS.flatMap(x => [x.a, x.b]);
+  const sides = PARTICLE_PAIRS.flatMap(x => [x.a, x.b]), usual = PARTICLE_PAIRS.filter(x => !x.make).flatMap(x => [x.a, x.b]);
   const index = new Map();   // side -> prev word -> [questions]
   sides.forEach(sd => index.set(sd, new Map()));
   for (let i = 0; i < 400; i++) {
     const lines = sgGenerate();
     if (!lines) continue;
-    sides.forEach(sd => {
+    usual.forEach(sd => {
       const q = buildParticleQuestion(lines, weightOf, { p: sd.p, uses: sd.uses });
       if (!q) return;
       const m = index.get(sd);
@@ -1071,6 +1087,23 @@ function buildParticlePairDeck() {
       if (!m.get(q.prev).some(x => x.char === q.char)) m.get(q.prev).push(q);
     });
   }
+  // Pairs with a pattern of their own: a batch from it, filed the same way.
+  // (Pairs sharing a pattern share the batch.)
+  [...new Set(PARTICLE_PAIRS.map(x => x.make).filter(Boolean))].forEach(make => {
+    const its = PARTICLE_PAIRS.filter(x => x.make === make).flatMap(x => [x.a, x.b]);
+    for (let i = 0; i < 60; i++) {
+      let lines = null;
+      try { lines = make(); } catch (e) { /* a pool came up empty */ }
+      if (!lines) continue;
+      its.forEach(sd => {
+        const q = buildParticleQuestion(lines, weightOf, { p: sd.p, uses: sd.uses });
+        if (!q) return;
+        const m = index.get(sd);
+        if (!m.has(q.prev)) m.set(q.prev, []);
+        if (!m.get(q.prev).some(y => y.char === q.char)) m.get(q.prev).push(q);
+      });
+    }
+  });
   const usable = PARTICLE_PAIRS.filter(x => [...index.get(x.a).keys()].some(k => index.get(x.b).has(k)));
   const deck = [], seen = new Set(), want = Math.max(2, Math.round(jaSentRound() / 2));
   const take = list => { const free = list.filter(q => !seen.has(q.char)); return free.length ? free[Math.floor(Math.random() * free.length)] : null; };
@@ -1105,14 +1138,23 @@ function startParticlePairDrill() {
 
 // A round leaning on one particle use (23 Dec 2026, Weak spots: a row for
 // の "whose" should open questions on の "whose"). About half the round is
-// that use, the rest the usual mix - all one use would give the answer away.
+// that use - all one use would give the answer away. The rest used to be the
+// usual mix, but は and を gaps look nothing like や, so "it's や" was still safe
+// for any gap in a list: now most of it is what the use is mistaken for
+// (particleRivals), where there is such a thing (31 Dec 2026).
 function buildParticleFocusDeck(p, use) {
   const weightOf = x => selectionWeight(decayedScore(kanaScores['particle|' + x]));
   const n = jaSentRound(), wantFocus = Math.ceil(n / 2), deck = [], seen = new Set();
+  const rivals = particleRivals(p, use), make = (rivals.find(r => r.make) || {}).make;
   while (deck.length < wantFocus) {
-    const q = particleFind({ p, use }, weightOf, seen);
+    const q = particleFind({ p, use, make }, weightOf, seen);
     if (!q) break;   // no more fresh ones: the usual mix fills the round
     deck.push(q);
+  }
+  // All but one or two of the rest: the rivals.
+  for (let i = 0, want = n - wantFocus - Math.round(n / 10); rivals.length && i < want; i++) {
+    const q = particleFind(weightedSampleWithoutReplacement(rivals, 1, r => r.weight)[0], weightOf, seen);
+    if (q) deck.push(q);
   }
   for (let tries = 0; deck.length < n && tries < 400; tries++) {
     const lines = sgGenerate();

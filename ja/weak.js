@@ -22,7 +22,10 @@
 //    greens towards zero, so these never turn red on their own; they have to
 //    be found separately (the review, 23 Dec). Builder stores have no dates,
 //    so they can't fade.
-//  - Not tried yet: one small line, counts only.
+//  - Not tried yet: every one by name, to tap and start (31 Dec 2026, Andrew:
+//    "11 sentence drills" could be one he'd forgotten, or one too like another
+//    to need). Sentence drills you can start are kept apart from the builder's
+//    parts, which only score when a sentence uses them.
 //
 // Course words only: the Genki file, Tourist and Untaught words stay out.
 
@@ -41,6 +44,10 @@ const FADE_DROP = 0.4;          // ...that has faded by at least this much
 const weakPct = s => Math.round((s + 2) / 4 * 100);
 // A score key as an item nvCard's bar can read (key = jp + '|' + en).
 const weakItem = key => { const i = key.indexOf('|'); return { jp: key.slice(0, i), en: key.slice(i + 1) }; };
+
+// The builder mode each sentence part comes up in, so its card opens there.
+const WEAK_PART_MODE = { degree: 'being', describe: 'being', is: 'being', to: 'give', how: 'go', whereTo: 'go',
+  reason: 'why', link: 'why', plan: 'why', like: 'like' };   // the rest: 'do'
 
 // Every group the page looks at: { kind, label, keys | whole, open }.
 function weakGroups() {
@@ -82,7 +89,11 @@ function weakGroups() {
   sb(tx('weak.passage'), 'p', 'rp:_all', () => { rpMode = 'read'; showReadingPassage(); });
   sb(tx('weak.listening'), 'p', 'rpl:_all', () => { if (soundAllowed()) rpMode = 'listen'; showReadingPassage(); });
   Object.keys(GP_SB_DRILLS).filter(k => k !== 'answer').forEach(k => sb(tx(GP_SB_DRILLS[k].label), 'p', 'f:' + k + ':_all', GP_SB_DRILLS[k].start));
-  (BUILDER.partDefs || []).forEach(([id, label]) => sb(tx('weak.part', { p: String(label).replace(/<[^>]+>/g, '') }), 'p', id, () => showSentenceBuilder(true)));
+  (BUILDER.partDefs || []).forEach(([id, label]) => {
+    const name = String(label).replace(/<[^>]+>/g, ''), mode = WEAK_PART_MODE[id] || 'do';
+    groups.push({ kind: 'parts', label: tx('weak.part', { p: name }), name, sub: tx('weak.inMode', { m: BUILDER_MODES[mode].label }),
+      whole: { store: 'p', id }, open: () => { sbMode = mode; showSentenceBuilder(true); } });
+  });
   return groups;
 }
 
@@ -109,8 +120,7 @@ function weakLists() {
   const weakSet = new Set(weak);
   const fading = counted.filter(r => !r.whole && !weakSet.has(r) && r.m.stored >= FADE_FROM && r.m.stored - r.m.faded >= FADE_DROP)
     .sort((a, b) => (b.m.stored - b.m.faded) - (a.m.stored - a.m.faded)).slice(0, FADING_MAX);
-  const untried = {};
-  rows.filter(r => !r.m.tried).forEach(r => { untried[r.kind] = (untried[r.kind] || 0) + 1; });
+  const untried = rows.filter(r => !r.m.tried);
   return { weak, fading, untried, counted: counted.length };
 }
 
@@ -129,6 +139,13 @@ function renderWeakSpots() {
     head(tx('weak.fadingHead'));
     grid(fading.map(r => nvCard(r.label, tx('weak.subFading', { was: weakPct(r.m.stored), now: r.m.pct }), bar(r), r.open)));
   }
-  const parts = ['words', 'forms', 'particles', 'sentences'].filter(k => untried[k]).map(k => tx('weak.untried.' + k, { n: untried[k] }));
-  if (parts.length) body.appendChild(nvEl('div', 'pg-note', tx('weak.untried', { list: parts.join(', ') })));
+  // Not tried yet, by name: drills first, then the builder's parts and the rest.
+  if (!untried.length) return;
+  head(tx('weak.untriedHead'));
+  ['sentences', 'parts', 'particles', 'forms', 'words'].forEach(kind => {
+    const list = untried.filter(r => r.kind === kind);
+    if (!list.length) return;
+    body.appendChild(nvEl('div', 'pg-note weak-kind', tx('weak.untried.' + kind, { n: list.length })));
+    grid(list.map(r => nvCard(r.name || r.label, r.sub || '', null, r.open)));
+  });
 }

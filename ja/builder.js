@@ -1017,6 +1017,7 @@ setBuilderLanguage({
     time: { modes: ['do', 'go', 'give'], title: () => tx('sb.titleTime') },
     questions: { modes: ['do', 'go', 'give'], title: () => tx('sb.titleQuestions') },
     invite: { modes: ['do', 'go'], title: () => tx('sb.titleInvite') },
+    join: { modes: ['why'], title: () => tx('sb.titleJoin') },   // 31 Dec 2026: Because mode is this topic's drill
   },
   buildColumns: sbBuildColumns,
   targetSel: t => t.slots,

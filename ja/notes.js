@@ -120,7 +120,7 @@ const GRAMMAR_TOPICS = [
   ['Questions', ['nan-nani', 'donna', 'adj-extras-l4#1', 'suki-kara-l4#2', 'plans-kata-l4#2', 'question-negation', 'object-particle-l3#1', 'eigo-de-nan'], ['sb:questions', 'sb:answer']],
   ['Invitations and plans', ['inviting', 'suki-kara-l4#5', 'plans-kata-l4#1', 'plans-kata-l4#0', 'mou-mada#3'], ['sb:invite']],
   ['Time and frequency', ['frequency', 'mou-mada', 'word-parts#4', 'sorekara#1'], ['sb:time']],
-  ['Joining sentences', ['fn:showL3SentenceOrderReference', 'sorekara', 'adj-extras-l4#2', 'suki-kara-l4#3', 'suki-kara-l4#4', 'plans-kata-l4#2', 'eigo-de-nan#0']],
+  ['Joining sentences', ['fn:showL3SentenceOrderReference', 'sorekara', 'adj-extras-l4#2', 'suki-kara-l4#3', 'suki-kara-l4#4', 'plans-kata-l4#2', 'eigo-de-nan#0'], ['sb:join']],
   ['Words and politeness', ['word-parts', 'polite-prefix', 'kono-ano', 'family-l3']],
 ];
 // What a hand-built note (no sections) can be found by, beyond its title.
@@ -185,6 +185,7 @@ const GP_SB_DRILLS = {
   time: { label: 'gt.timeDrill', start: () => showSentenceBuilder(true, 'time') },
   questions: { label: 'gt.questionsDrill', start: () => showSentenceBuilder(true, 'questions') },
   invite: { label: 'gt.inviteDrill', start: () => showSentenceBuilder(true, 'invite') },
+  join: { label: 'gt.joinDrill', start: () => showSentenceBuilder(true, 'join') },
   answer: { label: 'build.answerIt', start: () => showSentenceBuilder('answer') },
 };
 // Drills of their own that aren't Practice drills (23 Dec 2026, Particle pairs).

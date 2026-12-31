@@ -799,6 +799,22 @@ function sgNeYoSentence() {
   return [q, ans];
 }
 
+// ね, よ or か on the very same sentence (31 Dec 2026, Andrew: drill や, ね and よ
+// "without giving the game away"). In sgNeYoSentence ね always stands alone and
+// よ always answers a question, so the shape alone tells them apart. Here only
+// the meaning does: Nara is old, isn't it? / you know / Is Nara old?
+function sgEndingSentence() {
+  const groups = BEING_THINGS.map(g => ({ objs: g.objs.filter(o => sgW(o)), adjs: g.adjs.filter(a => sgW(a)) })).filter(g => g.objs.length && g.adjs.length);
+  const g = sgPick(groups), o = sgPick(g.objs), a = sgPick(g.adjs.filter(x => beingAdjFits(o, x)));
+  if (!a) return null;
+  const t = beingTopicEn(o), w = sgW(a), aEn = beingThingAdjEn(a, o);
+  const plural = /^the \S.*s$/i.test(t) && !/(ss|us)$/i.test(t), be = plural ? 'are' : 'is';
+  const segs = [sgSeg(o, 'は', 'wa'), { jp: w.jp + ' です', ro: w.ro + ' desu' }], end = sgPick(['ね', 'よ', 'か']);
+  const out = end === 'か' ? sgJoin(segs, null, true) : sgJoin([...segs, end === 'ね' ? { jp: 'ね', ro: 'ne' } : { jp: 'よ', ro: 'yo' }]);
+  out.en = sgCap(end === 'か' ? `${be} ${t} ${aEn}?` : end === 'ね' ? `${t} ${be} ${aEn}, ${plural ? "aren't they" : "isn't it"}?` : `${t} ${be} ${aEn}, you know.`);
+  return [out];
+}
+
 // Job profile: two sentences. "Tanaka-san is an engineer. Goes to the office…"
 function sgJobProfile() {
   const job = sgPick(SG_JOBS.filter(j => sgOk(j[0], j[2])));
