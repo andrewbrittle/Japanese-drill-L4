@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JP Drill 4">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="core/core.css?v=270101.006">
+<link rel="stylesheet" href="core/core.css?v=270101.007">
 <style>
   /* Only Japanese's own styles are here. Everything it shares with Portuguese
      or Cyrillic is in core/core.css, loaded just above, so a rule here wins
@@ -956,6 +956,17 @@
   .ri-input { width: 100%; box-sizing: border-box; font-size: 18px; font-family: inherit; padding: 10px 12px; margin: 0 0 0.8rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
   .ri-input:focus { outline: none; border-color: var(--accent); }
   .ri-listen { font-size: 15px; color: var(--text-muted); padding: 0.6rem 0; text-align: center; }
+  /* Vertical (1 Jan 2027): down the columns, right to left. Sideways scroll if
+     a sentence ever needs more columns than fit; it starts at the right. */
+  #ri-sentence { scroll-margin-top: 8px; }
+  .ri-vert { writing-mode: vertical-rl; height: min(290px, 60vh); width: fit-content; max-width: 100%; margin: 0 auto; overflow-x: auto; text-align: start; }
+  /* The font's own small kana, which sit at the top right of their square in vertical text. */
+  .ri-vert .small-kana { font-size: 1em; }
+  .ri-vert .sg-jp { font-size: 24px; line-height: 1.8; overflow-wrap: anywhere; }
+  .ri-vert .sg-line { padding: 4px 2px; }
+  .ri-vert .sg-line + .sg-line { margin-top: 0; margin-right: 0.5rem; }
+  .ri-under { margin-top: 0.8rem; }
+  .ri-under .sg-en + .sg-ro { margin-top: 0.5rem; }
   .ri-slip { color: var(--error, #e06c75); text-decoration: underline; text-underline-offset: 4px; }
   .ri-result { margin-top: 0.9rem; font-size: 14px; color: var(--text); }
   .ri-score { font-weight: 700; margin-bottom: 0.4rem; }
@@ -1251,7 +1262,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v270101.006</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v270101.007</div>
   </div>
 
   <!-- How things look (16 Dec 2026): theme, layout, word-list tiles and the
@@ -2359,9 +2370,10 @@
        and per kana - see ja/readit.js. -->
   <div class="screen" id="screen-read-it">
     <div class="settings-title" data-t="ri.title"></div>
-    <div class="settings-sub" data-t="ri.sub"></div>
+    <div class="settings-sub" id="ri-sub" data-t="ri.sub"></div>
     <div class="level-filter-row" id="ri-modes">
       <button type="button" class="level-pill" data-mode="read" onclick="setReadItMode('read')" data-t="ri.read"></button>
+      <button type="button" class="level-pill" data-mode="vert" onclick="setReadItMode('vert')" data-t="ri.vertical"></button>
       <button type="button" class="level-pill" data-mode="listen" onclick="setReadItMode('listen')" data-t="ri.listen"></button>
     </div>
     <div class="proverb-sentence read-sentence" id="ri-sentence"></div>
@@ -2456,45 +2468,45 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=270101.006"></script>
-<script src="ja/groups.js?v=270101.006"></script>
-<script src="ja/grammar.js?v=270101.006"></script>
-<script src="ja/kana-strokes.js?v=270101.006"></script>
+<script src="ja/vocab.js?v=270101.007"></script>
+<script src="ja/groups.js?v=270101.007"></script>
+<script src="ja/grammar.js?v=270101.007"></script>
+<script src="ja/kana-strokes.js?v=270101.007"></script>
 <script type="module">
-import ja from './lang/ja.js?v=270101.006';
+import ja from './lang/ja.js?v=270101.007';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=270101.006"></script>
-<script defer src="ja/text-en.js?v=270101.006"></script>
-<script defer src="core/text.js?v=270101.006"></script>
-<script defer src="ja/app.js?v=270101.006"></script>
-<script defer src="core/core.js?v=270101.006"></script>
-<script defer src="core/layout.js?v=270101.006"></script>
-<script defer src="core/playthrough.js?v=270101.006"></script>
-<script defer src="core/sync.js?v=270101.006"></script>
-<script defer src="core/picker.js?v=270101.006"></script>
-<script defer src="core/questions.js?v=270101.006"></script>
-<script defer src="core/pictures.js?v=270101.006"></script>
-<script defer src="ja/numbers.js?v=270101.006"></script>
-<script defer src="ja/forms.js?v=270101.006"></script>
-<script defer src="ja/notes.js?v=270101.006"></script>
-<script defer src="ja/passages.js?v=270101.006"></script>
-<script defer src="ja/reading.js?v=270101.006"></script>
-<script defer src="ja/sentences.js?v=270101.006"></script>
-<script defer src="core/builder.js?v=270101.006"></script>
-<script defer src="ja/builder.js?v=270101.006"></script>
-<script defer src="ja/daily.js?v=270101.006"></script>
-<script defer src="ja/readit.js?v=270101.006"></script>
-<script defer src="ja/pictures.js?v=270101.006"></script>
-<script defer src="ja/guides.js?v=270101.006"></script>
-<script defer src="ja/kana.js?v=270101.006"></script>
-<script defer src="ja/kanji-500.js?v=270101.006"></script>
-<script defer src="ja/kanji-seen.js?v=270101.006"></script>
-<script defer src="ja/kanji.js?v=270101.006"></script>
-<script defer src="ja/legacy.js?v=270101.006"></script>
-<script defer src="ja/weak.js?v=270101.006"></script>
-<script defer src="ja/questions.js?v=270101.006"></script>
-<script defer src="core/nav.js?v=270101.006"></script>
-<script defer src="ja/nav.js?v=270101.006"></script>
+<script defer src="ui/en.js?v=270101.007"></script>
+<script defer src="ja/text-en.js?v=270101.007"></script>
+<script defer src="core/text.js?v=270101.007"></script>
+<script defer src="ja/app.js?v=270101.007"></script>
+<script defer src="core/core.js?v=270101.007"></script>
+<script defer src="core/layout.js?v=270101.007"></script>
+<script defer src="core/playthrough.js?v=270101.007"></script>
+<script defer src="core/sync.js?v=270101.007"></script>
+<script defer src="core/picker.js?v=270101.007"></script>
+<script defer src="core/questions.js?v=270101.007"></script>
+<script defer src="core/pictures.js?v=270101.007"></script>
+<script defer src="ja/numbers.js?v=270101.007"></script>
+<script defer src="ja/forms.js?v=270101.007"></script>
+<script defer src="ja/notes.js?v=270101.007"></script>
+<script defer src="ja/passages.js?v=270101.007"></script>
+<script defer src="ja/reading.js?v=270101.007"></script>
+<script defer src="ja/sentences.js?v=270101.007"></script>
+<script defer src="core/builder.js?v=270101.007"></script>
+<script defer src="ja/builder.js?v=270101.007"></script>
+<script defer src="ja/daily.js?v=270101.007"></script>
+<script defer src="ja/readit.js?v=270101.007"></script>
+<script defer src="ja/pictures.js?v=270101.007"></script>
+<script defer src="ja/guides.js?v=270101.007"></script>
+<script defer src="ja/kana.js?v=270101.007"></script>
+<script defer src="ja/kanji-500.js?v=270101.007"></script>
+<script defer src="ja/kanji-seen.js?v=270101.007"></script>
+<script defer src="ja/kanji.js?v=270101.007"></script>
+<script defer src="ja/legacy.js?v=270101.007"></script>
+<script defer src="ja/weak.js?v=270101.007"></script>
+<script defer src="ja/questions.js?v=270101.007"></script>
+<script defer src="core/nav.js?v=270101.007"></script>
+<script defer src="ja/nav.js?v=270101.007"></script>
 </body>
 </html>

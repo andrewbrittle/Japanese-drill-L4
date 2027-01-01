@@ -3,6 +3,9 @@
 // daily generator (only taught words, spaces kept), typed in romaji against
 // the clock:
 //   Read   - the kana on screen; the clock runs from when it appears.
+//   Vertical - the same, set as Japanese often is: top to bottom, the columns
+//            from right to left (1 Jan 2027, Andrew). Its own record, so the two
+//            ways of reading can be compared and neither spoils the other's.
 //   Listen - spoken, hidden until checked (dictation); the clock runs from
 //            when it's first spoken.
 // Marked per exercise (time, accuracy, kana a minute - kept on this device,
@@ -17,8 +20,9 @@
 
 const READIT_KEY = APP.storagePrefix + 'ReadIt';
 const READIT_MAX_UNITS = 45;
+const READIT_MODES = ['read', 'vert', 'listen'];
 let readIt = { mode: 'read', lines: null, units: null, start: 0, done: false, spoken: false };
-try { const s = JSON.parse(localStorage.getItem(READIT_KEY + 'Mode') || 'null'); if (s === 'read' || s === 'listen') readIt.mode = s; } catch (e) { /* default */ }
+try { const s = JSON.parse(localStorage.getItem(READIT_KEY + 'Mode') || 'null'); if (READIT_MODES.includes(s)) readIt.mode = s; } catch (e) { /* default */ }
 
 // ---- kana -> romaji, kana by kana ------------------------------------------
 let RI_KANA = null; // char(s) -> { ro, item }
@@ -179,17 +183,17 @@ function riTypedWord(units, res, typed, i, at, form) {
 }
 
 // ---- the record (this device, in the backup) --------------------------------
-// { read: { log: [...] }, listen: { log: [...] }, slips: { log: [...] } } -
-// each a log, so a merge keeps the side with the later entry (APP.backupExtra).
+// { read: { log: [...] }, vert: { log: [...] }, listen: { log: [...] },
+// slips: { log: [...] } } - each a log, so a merge keeps the side with the later entry (APP.backupExtra).
 function riLoad() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(READIT_KEY)); } catch (e) { d = null; }
   d = d && typeof d === 'object' ? d : {};
-  ['read', 'listen', 'slips'].forEach(k => { if (!d[k] || !Array.isArray(d[k].log)) d[k] = { log: [] }; });
+  [...READIT_MODES, 'slips'].forEach(k => { if (!d[k] || !Array.isArray(d[k].log)) d[k] = { log: [] }; });
   return d;
 }
 function riSave(d) {
-  ['read', 'listen'].forEach(k => { d[k].log = d[k].log.slice(-500); });
+  READIT_MODES.forEach(k => { d[k].log = d[k].log.slice(-500); });
   d.slips.log = d.slips.log.slice(-400);
   try { localStorage.setItem(READIT_KEY, JSON.stringify(d)); } catch (e) { /* this visit only */ }
 }
@@ -247,9 +251,11 @@ function riSpeak() {
   if (!readIt.spoken) { readIt.spoken = true; readIt.start = Date.now(); }
 }
 
+// Vertical: only the kana run down the columns. The romaji and English shown
+// after checking go underneath, the usual way round.
 function riLinesHtml(marks) {
-  const lines = readIt.lines;
-  return lines.map((l, li) => {
+  const lines = readIt.lines, vert = readIt.mode === 'vert';
+  const html = lines.map((l, li) => {
     let jp;
     if (marks) {
       // The sentence again, slips marked: walk the line's characters beside the units.
@@ -269,8 +275,11 @@ function riLinesHtml(marks) {
       }).join('');
     } else jp = markSmallKana(l.jp);
     const ro = marks ? `<div class="sg-ro">${l.ro}</div><div class="sg-en">${l.en}</div>` : '';
-    return `<div class="sg-line" data-say="${sayParticles(l.jp)}"><div class="sg-jp">${jp}</div>${ro}</div>`;
+    return `<div class="sg-line" data-say="${sayParticles(l.jp)}"><div class="sg-jp">${jp}</div>${vert ? '' : ro}</div>`;
   }).join('');
+  if (!vert) return html;
+  return `<div class="ri-vert" lang="ja">${html}</div>`
+    + (marks ? `<div class="ri-under">${lines.map(l => `<div class="sg-ro">${l.ro}</div><div class="sg-en">${l.en}</div>`).join('')}</div>` : '');
 }
 
 function renderReadIt() {
@@ -278,6 +287,8 @@ function renderReadIt() {
     bt = document.getElementById('ri-buttons'), out = document.getElementById('ri-result'), stats = document.getElementById('ri-stats');
   if (!card) return;
   if (modes) modes.querySelectorAll('.level-pill').forEach(b => b.classList.toggle('active', b.dataset.mode === readIt.mode));
+  const sub = document.getElementById('ri-sub');
+  if (sub) sub.textContent = readIt.mode === 'vert' ? tx('ri.subVertical') : tx('ri.sub');
   const btn = (text, fn, main) => `<button type="button" class="ds-btn${main ? ' ds-btn-main' : ''}" onclick="${fn}">${text}</button>`;
   if (!readIt.lines) {
     card.innerHTML = '<div class="sg-en">' + tx('daily.noSentence') + '</div>';
@@ -359,6 +370,12 @@ function renderReadItStats() {
   const wk = sum(log, now - 7 * DAY, now + 1), before = sum(log, now - 14 * DAY, now - 7 * DAY);
   let html = '';
   if (wk.count) html += `<div>${tx('ri.week', { n: wk.count, rate: wk.rate, pct: wk.pct })}${before.count ? tx('ri.weekBefore', { rate: before.rate }) : ''}</div>`;
+  // Vertical beside the usual way, over the same week.
+  const other = { vert: 'read', read: 'vert' }[readIt.mode];
+  if (other && wk.count) {
+    const o = sum(d[other].log, now - 7 * DAY, now + 1);
+    if (o.count) html += `<div>${tx(other === 'read' ? 'ri.acrossWeek' : 'ri.verticalWeek', { rate: o.rate, pct: o.pct })}</div>`;
+  }
   const recent = d.slips.log.filter(e => e.t >= now - 14 * DAY);
   if (recent.length) {
     const by = {};
@@ -371,6 +388,16 @@ function renderReadItStats() {
   }
   el.innerHTML = html;
 }
+
+// Vertical is tall, and a phone's keyboard opening scrolls the page to the
+// box, which can push the top of the columns - where you start - off the
+// screen. So when it opens, the sentence goes to the top, with the box under it.
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => {
+  const card = document.getElementById('ri-sentence'), screen = document.getElementById('screen-read-it');
+  if (!card || readIt.mode !== 'vert' || readIt.done || !screen.classList.contains('visible')) return;
+  if (window.innerHeight - window.visualViewport.height < 120 && window.visualViewport.height > 600) return;   // no keyboard
+  if (document.activeElement === document.getElementById('ri-input')) card.scrollIntoView({ block: 'start' });
+});
 
 function readItKey(e) {
   if (e.key !== 'Enter') return;

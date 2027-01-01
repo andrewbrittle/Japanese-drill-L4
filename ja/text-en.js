@@ -444,7 +444,9 @@ Object.assign(window.UI_TEXT, {
   "ri.title": "Read it",
   "ri.cardSub": "A sentence in kana to type in romaji against the clock — or hear it and type what you heard",
   "ri.sub": "Type it in romaji as fast as you can read it. Spaces don't matter.",
+  "ri.subVertical": "Start at the top right: down each column, then the next one to its left. Type it in romaji.",
   "ri.read": "Read",
+  "ri.vertical": "Vertical",
   "ri.listen": "Listen",
   "ri.placeholder": "Type it in romaji",
   "ri.check": "Check",
@@ -463,6 +465,8 @@ Object.assign(window.UI_TEXT, {
   "ri.extra": { "one": "{n} extra letter", "other": "{n} extra letters" },
   "ri.week": { "one": "Last 7 days: {n} sentence, {rate} kana a minute, {pct}% right", "other": "Last 7 days: {n} sentences, {rate} kana a minute, {pct}% right" },
   "ri.weekBefore": " (the week before: {rate} a minute)",
+  "ri.acrossWeek": "Read, the usual way across: {rate} kana a minute, {pct}% right",
+  "ri.verticalWeek": "Vertical: {rate} kana a minute, {pct}% right",
   "ri.oftenSlip": "Slipped on lately:",
   // Study guides
   "guides.particle": "Particle",
