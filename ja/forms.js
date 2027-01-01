@@ -742,7 +742,7 @@ function renderAdjOppQuestion(q, charDisplay, container) {
     btn.className = 'opt' + (o.value === ADJ_OPP_NONE ? ' opt-none-centre' : '');
     btn.innerHTML = o.value === ADJ_OPP_NONE
       ? `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${tx('opp.none')}</span>`
-      : `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.value)}px">${markSmallKana(o.value)}</span><span class="opt-en adjopp-en" style="display:none">(${o.en})</span>`;
+      : `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.value)}px">${markSmallKana(o.value)}</span><span class="opt-en adjopp-en" style="visibility:hidden">(${o.en})</span>`;
     btn.dataset.value = o.value;
     btn.onclick = () => choose(btn, o.value, q.answer, q.char);
     container.appendChild(btn);

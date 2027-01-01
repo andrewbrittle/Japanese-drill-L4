@@ -1078,7 +1078,7 @@ function renderPicOppQuestion(q, ui) {
     btn.className = 'opt' + (o.value === ADJ_OPP_NONE ? ' opt-none-centre' : '');
     btn.innerHTML = o.value === ADJ_OPP_NONE
       ? `<span class="opt-num">${idx + 1}</span><span class="opt-rd">${tx('opp.none')}</span>`
-      : `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.value)}px">${markSmallKana(o.value)}</span><span class="opt-en picopp-en" style="display:none">(${escapeHtmlText(o.en)})</span>`;
+      : `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${optKanaSize(o.value)}px">${markSmallKana(o.value)}</span><span class="opt-en picopp-en" style="visibility:hidden">(${escapeHtmlText(o.en)})</span>`;
     btn.dataset.value = o.value;
     btn.onclick = () => choose(btn, o.value, q.answer, q.char);
     container.appendChild(btn);

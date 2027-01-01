@@ -187,9 +187,19 @@ function renderKanaKanjiQuestion(q, ui) {
     container.appendChild(btn);
   });
 }
+// What a kana card was (core: answerCards): the kana of its romaji, in the
+// question's own script, or the romaji of its kana.
+function jaKanaCard(q, value) {
+  if (value === (reversed ? q.char : q.answer)) return { later: reversed ? q.answer : q.char, target: !reversed, item: { jp: q.char, romaji: q.answer, en: '' } };
+  const script = String(q.groupKey || '').split('-')[0];
+  const all = Object.keys(DATA).filter(k => !script || k.startsWith(script)).flatMap(k => DATA[k]);
+  const hit = all.find(i => (reversed ? i.char : i.answer) === value);
+  return hit ? { later: reversed ? hit.answer : hit.char, target: !reversed, item: { jp: hit.char, romaji: hit.answer, en: '' } } : null;
+}
 // Kana are scored only when they come from the kana tables.
 ['base', 'diacritic', 'youon'].forEach(id => registerJaType({
   id, render: renderKanaKanjiQuestion, missedItem: false,
+  card: (q, value) => jaKanaCard(q, value),
   tracked: q => !!(q.groupKey && (q.groupKey.startsWith('hiragana-') || q.groupKey.startsWith('katakana-'))),
 }));
 // A kanji is scored by its meaning too (火 is both Tuesday and fire), and
@@ -205,6 +215,10 @@ function renderKanaKanjiQuestion(q, ui) {
     charDisplay.innerHTML = markSmallKana(q.char);
   },
   cardBack: q => kanjiCardBackHtml(q),
+  card: (q, value) => {
+    const o = value === q.answer ? { jp: q.char, en: q.answer, rd: (q.options.find(x => x.en === value) || {}).rd } : q.options.find(x => x.en === value);
+    return o ? { later: o.jp, target: true, item: { jp: o.jp, romaji: o.rd || '', en: o.en, speakAs: KANJI_READINGS[o.jp + '|' + o.en] } } : null;
+  },
   scoreKey: q => kanjiScoreKey(q), // a single kanji: its Kanji Cards card (ja/kanji.js)
   speechText: q => KANJI_READINGS[q.char + '|' + q.answer] || q.char,
 }));
@@ -276,6 +290,12 @@ registerJaType({
   // the kana to say (speakAs).
   speechText: q => q.speakAs || q.char,
   reveal: () => jaRevealGiveaways(),
+  // From English the meaning fills in; otherwise the card has the reading and
+  // the meaning already, and the kana is a hold away.
+  card: (q, value, i) => {
+    const o = q.options[i];
+    return { later: vocabReversed ? o.en : '', item: wordForCard(o.jp, o.en, o.rd) };
+  },
   // After a listening answer, the word heard is shown (tap to hear again).
   revealListen: q => {
     if (!(listenMode && !vocabReversed)) return;
@@ -336,11 +356,16 @@ registerJaType({
 
 // ---- Numbers, times, counters (scored in small steps) -------------------------
 
+// A number's or time's card: the figure its reading stands for.
+function jaFigureCard(o) {
+  return { later: o.fig || '', item: { jp: o.jp, romaji: o.rd !== o.jp ? o.rd : numReadingToRomaji(o.jp), en: o.fig || '' } };
+}
 // All numbers share one score (and all times, all counters): it's the
 // skill being scored, not each figure.
 registerJaType({
   id: 'number', scoring: 'consistency',
   scoreKey: () => 'numbers-consistency', speechText: q => q.answer,
+  card: (q, value, i) => jaFigureCard(q.options[i]),
   render: (q, { charDisplay, container, promptEl }) => {
     charDisplay.style.fontFamily = SANS;
     charDisplay.style.fontSize = '72px';
@@ -354,6 +379,7 @@ registerJaType({
 registerJaType({
   id: 'time', scoring: 'consistency',
   scoreKey: () => 'times-consistency', speechText: q => q.answer,
+  card: (q, value, i) => jaFigureCard(q.options[i]),
   render: (q, { charDisplay, container, promptEl }) => {
     charDisplay.style.fontFamily = SANS;
     const len = q.char.length;
@@ -365,6 +391,12 @@ registerJaType({
       o => o.en);
   },
 });
+// The same the other way: the Japanese a figure or a count is said as
+// (q.says: what each choice is in Japanese, [kana, romaji]).
+function jaReadingCard(q, value) {
+  const s = q.says && q.says[value];
+  return s ? { later: s[0], target: true, item: { jp: s[0], romaji: s[1], en: value } } : null;
+}
 // The mirror image of numbers and times: those test reading the number;
 // this tests the counter, so the prompt is the reading (in romaji - kana
 // would bring reading back in) and the options are English, one per
@@ -373,6 +405,7 @@ registerJaType({
 registerJaType({
   id: 'counter', scoring: 'consistency',
   scoreKey: () => 'counters-consistency', speechText: q => q.kana,
+  card: (q, value) => jaReadingCard(q, value),
   render: (q, { charDisplay, container, promptEl }) => {
     charDisplay.style.fontFamily = SANS;
     const len = q.char.length;
@@ -392,6 +425,7 @@ registerJaType({
   id, scoring: 'consistency', longOptions: true,
   scoreKey: q => q.scoreKey, speechText: q => q.jp,
   feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)}`,
+  card: (q, value) => jaReadingCard(q, value),
   answerHtml: (q, a) => escapeHtmlText(a),
   revealListen: q => {
     const cd = document.getElementById('q-char');
@@ -430,6 +464,16 @@ registerJaType({
   scoreKey: q => q.scoreKey, speechText: q => q.jp,
   feedbackExtra: q => ` — ${escapeHtmlText(q.answerRomaji)}` + (q.counterKey === 'nin' && q.n === 7 ? ` ${tx('q.alsoShichinin')}` : ''),
   answerHtml: (q, a) => markSmallKana(a),
+  // A real count says what it counts; a wrong sound change (さんひき) isn't
+  // one, and says so, with nothing to hear.
+  card: (q, value) => {
+    if (value === q.jp) return { later: q.char, item: { jp: q.jp, romaji: q.answerRomaji, en: q.char } };
+    for (const u of Object.values(COUNTER_ITEM_UNITS)) {
+      const it = u.items.find(x => x[0] === value);
+      if (it) { const en = `${u.items.indexOf(it) + 1}: ${u.desc}`; return { later: en, item: { jp: it[0], romaji: it[1], en } }; }
+    }
+    return { later: tx('q.notAForm') };
+  },
   render: (q, { charDisplay, container, promptEl }) => {
     charDisplay.style.fontFamily = SANS;
     charDisplay.style.fontSize = q.char.length <= 12 ? '40px' : q.char.length <= 20 ? '32px' : '26px';
@@ -475,11 +519,19 @@ registerJaType({
 registerJaType(Object.assign({}, PICTURE_TYPES.picword, {
   feedbackExtra: q => ` — ${escapeHtmlText(q.answerEn)}`,   // no romaji after a picture answer: it's a hold away (19 Dec 2026)
 }));
+// An opposite's card has its meaning filled in already (reveal below); this
+// is its bubble. en can be two meanings joined, so the word is found by the first.
+function jaOppositeCard(o) {
+  if (!o || o.value === ADJ_OPP_NONE) return null;
+  const first = o.en.split(' / ')[0], w = findVocabWord(o.value + '|' + o.en) || findVocabWord(o.value + '|' + first) || findVocabWord(o.value) || {};
+  return { item: { jp: o.value, romaji: w.romaji || '', en: o.en, speakAs: w.speakAs, pic: o.pic || wordPictureName(w.jp, w.en) } };
+}
 registerJaType({
   id: 'picopp', scoreKey: q => q.scoreKey,
   speechText: q => q.char,
   render: (q, ui) => renderPicOppQuestion(q, ui),
-  reveal: () => document.querySelectorAll('.opt .picopp-en').forEach(s => { s.style.display = ''; }),
+  reveal: () => document.querySelectorAll('.opt .picopp-en').forEach(s => { s.style.visibility = ''; }),
+  card: (q, value, i) => jaOppositeCard(q.options[i]),
   feedbackExtra: q => ` — ${markSmallKana(q.char)} = ${escapeHtmlText(q.meaning)}`,
   answerHtml: (q, a) => a === ADJ_OPP_NONE ? tx('opp.none') : markSmallKana(a),
 });
@@ -500,12 +552,14 @@ registerJaType({
   id: 'adjopp', scoreKey: q => q.scoreKey,
   speechText: q => q.char,
   render: (q, ui) => renderAdjOppQuestion(q, ui.charDisplay, ui.container),
-  reveal: () => document.querySelectorAll('.opt .adjopp-en').forEach(s => { s.style.display = ''; }),
+  reveal: () => document.querySelectorAll('.opt .adjopp-en').forEach(s => { s.style.visibility = ''; }),
+  card: (q, value, i) => jaOppositeCard(q.options[i]),
   feedbackExtra: q => ` — ${markSmallKana(q.char)} = ${q.meaning}`,
   answerHtml: (q, a) => a === ADJ_OPP_NONE ? tx('opp.none') : markSmallKana(a),
 });
 registerJaType({
   id: 'sokuon', scoreKey: q => q.scoreKey,
+  card: (q, value) => { const w = q.pair.find(x => x.jp === value); return w ? { item: { jp: w.jp, romaji: w.romaji, en: w.en } } : null; },
   render: (q, ui) => renderSokuonQuestion(q, ui.charDisplay, ui.container),
   revealListen: q => {
     const cd = document.getElementById('q-char');

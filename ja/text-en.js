@@ -252,6 +252,7 @@ Object.assign(window.UI_TEXT, {
   "page.numbers-type-desc": "See the figure, type how it's said (kana or romaji)",
   "page.times-type": "Type the time",
   "page.times-type-desc": "See the time, type how it's said (kana or romaji)",
+  "q.notAForm": "not a real form",
   "q.countSay": "How do you count these in Japanese?",
   "q.alsoShichinin": "(しちにん is heard too)",
   "page.counters-say": "Say how many",

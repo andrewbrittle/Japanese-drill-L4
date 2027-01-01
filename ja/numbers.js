@@ -130,14 +130,13 @@ function buildNumberChallengeDeck() {
   }
   return nums.map(n => {
     const correct = numToJapanese(n);
-    const distractors = genNumberDistractors(n);
-    const opts = shuffle([correct, ...distractors]);
+    const opts = shuffle([n, ...genNumberDistractorNums(n)]);
     return {
       char: n.toLocaleString(),
       answer: correct,
       disp: 'number',
       groupKey: 'numbers',
-      options: opts.map(o => ({en: o, jp: o, rd: o})),
+      options: opts.map(x => { const o = numToJapanese(x); return { en: o, jp: o, rd: o, fig: x.toLocaleString() }; }),
     };
   });
 }
@@ -161,12 +160,13 @@ function buildNumberBackDeck(listen) {
   const nums = [];
   while (nums.length < 10) { const n = pickChallengeNumber(); if (!nums.includes(n)) nums.push(n); }
   return nums.map(n => {
-    const jp = numToJapanese(n);
+    const jp = numToJapanese(n), all = shuffle([n, ...genNumberDistractorNums(n)]), says = {};
+    all.forEach(x => { const k = numToJapanese(x); says[x.toLocaleString()] = [k, numReadingToRomaji(k)]; });
     return {
       disp: 'numback', groupKey: 'numbers', listen, jp, char: jp,
       answer: n.toLocaleString(), answerRomaji: numReadingToRomaji(jp),
       scoreKey: listen ? 'numbers-listen-consistency' : 'numbers-jp-consistency',
-      options: shuffle([n, ...genNumberDistractorNums(n)]).map(x => x.toLocaleString()),
+      options: all.map(x => x.toLocaleString()), says,
     };
   });
 }
@@ -180,12 +180,13 @@ function buildTimeBackDeck(listen) {
   }
   return times.map(t => {
     const jp = timeToKana(t.hour, t.minute, t.ampm, t.frame);
-    const fig = d => formatTimeDigital(d.hour, d.minute, d.ampm, d.frame);
+    const says = {};
+    const fig = d => { const f = formatTimeDigital(d.hour, d.minute, d.ampm, d.frame); says[f] = [timeToKana(d.hour, d.minute, d.ampm, d.frame), timeToRomaji(d.hour, d.minute, d.ampm, d.frame)]; return f; };
     return {
       disp: 'timeback', groupKey: 'time-challenge', listen, jp, char: jp,
       answer: fig(t), answerRomaji: timeToRomaji(t.hour, t.minute, t.ampm, t.frame),
       scoreKey: listen ? 'times-listen-consistency' : 'times-jp-consistency',
-      options: shuffle([fig(t), ...timeBackDistractors(t)]),
+      options: shuffle([fig(t), ...timeSquare(t).map(fig)]), says,
     };
   });
 }
@@ -211,10 +212,6 @@ function timeSquare(t) {
     if (new Set(out.concat(t).map(key)).size === 4) return out;
   }
   return [dims[0](t), dims[1](t), dims[1](dims[0](t))];
-}
-function timeBackDistractors(t) {
-  const fig = d => formatTimeDigital(d.hour, d.minute, d.ampm, d.frame);
-  return timeSquare(t).map(fig);
 }
 // TYPING (18 Dec 2026, Andrew - the last piece for the final L4): the figure
 // is shown and its reading typed, in kana or in romaji, whichever comes to
@@ -383,14 +380,15 @@ function buildTimeChallengeDeck() {
     const distractorOpts = distractorCombos.map(d => ({
       kana: timeToKana(d.hour, d.minute, d.ampm, d.frame),
       romaji: timeToRomaji(d.hour, d.minute, d.ampm, d.frame),
+      fig: formatTimeDigital(d.hour, d.minute, d.ampm, d.frame),
     }));
-    const allOpts = shuffle([{ kana: correctKana, romaji: correctRomaji }, ...distractorOpts]);
+    const allOpts = shuffle([{ kana: correctKana, romaji: correctRomaji, fig: formatTimeDigital(t.hour, t.minute, t.ampm, t.frame) }, ...distractorOpts]);
     return {
       char: formatTimeDigital(t.hour, t.minute, t.ampm, t.frame),
       answer: correctKana,
       disp: 'time',
       groupKey: 'time-challenge',
-      options: allOpts.map(o => ({ en: o.kana, jp: o.kana, rd: o.romaji })),
+      options: allOpts.map(o => ({ en: o.kana, jp: o.kana, rd: o.romaji, fig: o.fig })),
     };
   });
 }
@@ -1003,15 +1001,16 @@ function buildCounterQuizDeck(selectedKeys) {
     const correctItem = COUNTER_ITEM_UNITS[correctKey].items[n - 1];
     const correctPhrase = counterQuizPhrase(correctKey, n);
 
+    const says = { [correctPhrase]: correctItem };
     const otherKeys = selectedKeys.filter(k => k !== correctKey);
     const distractorPhrases = otherKeys.map(k => {
       if (COUNTER_QUIZ_NO_NOUN.has(k)) {
         let dn;
         let tries = 0;
         do { dn = Math.floor(Math.random() * 10) + 1; tries++; } while (dn === n && tries < 10);
-        return counterQuizPhrase(k, dn);
+        const p = counterQuizPhrase(k, dn); says[p] = COUNTER_ITEM_UNITS[k].items[dn - 1]; return p;
       }
-      return counterQuizPhrase(k, n);
+      const p = counterQuizPhrase(k, n); says[p] = COUNTER_ITEM_UNITS[k].items[n - 1]; return p;
     });
 
     // Rare but possible (e.g. two noun pools both roll the same word) -
@@ -1028,7 +1027,7 @@ function buildCounterQuizDeck(selectedKeys) {
       disp: 'counter',
       groupKey: 'counter-quiz',
       quizCounters: selectedKeys,
-      options: shuffle(allPhrases.map(p => ({ en: p }))),
+      options: shuffle(allPhrases.map(p => ({ en: p }))), says,
     });
   }
   return questions;
