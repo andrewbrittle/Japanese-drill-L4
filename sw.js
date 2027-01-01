@@ -1,22 +1,22 @@
-// Service worker for the Japanese Drill app - opt-in only, via the "Work
-// offline" setting in the app itself (see syncServiceWorkerRegistration() in
-// index.html). Never registers itself; the app registers/unregisters it.
+// The offline worker, for every app (1 Jan 2027; each app had its own copy
+// before). Opt-in only, by the "Work offline" setting: the app registers it
+// (syncServiceWorkerRegistration() in core/core.js).
+//
+// publish.sh makes each app's sw.js from this (write_worker), filling in:
+//   __CACHE__   the app's cache name, e.g. jpl4-v - each app has its own, as
+//               they share one web address and so one store of caches. On a
+//               new version an app clears only the caches that start with
+//               its own name, never another app's. A test build has a
+//               different name (jpl4-core-v), for the same reason.
+//   the version, so a release replaces the last one's files
+//   the list of files: everything the built page loads, plus the app's other
+//               pages, icons, fonts, word sheets and pictures
 //
 // Strategy: network-first, cache-fallback, for every GET request. Online
-// users always get the freshest version (this app's biggest strength has
-// always been instant reload-to-see-changes, and this preserves that) -
-// the cache is only ever used when the network request actually fails,
-// i.e. genuinely offline.
-//
-// CACHE_VERSION changes with every release, so old cached files get cleared
-// out and replaced next time an offline-enabled user is back online (a
-// version that didn't change is how a PWA ends up stuck showing a stale
-// copy). publish.sh fills in the version below from ja/VERSION (30 Nov 2026) -
-// nothing to bump here.
-// LEVEL 4 APP: its own cache prefix, jpl4-. The Level 3 app (same web
-// address) deletes every cache starting jp-drill- except its own, and this
-// app deletes only jpl4- ones, so neither clears the other's offline copy.
-const CACHE_VERSION = 'jpl4-v270101-004';
+// users always get the freshest version; the cache is only used when the
+// network request actually fails, i.e. genuinely offline.
+const CACHE_NAME = 'jpl4-v';
+const CACHE_VERSION = CACHE_NAME + '270101-005';
 
 const PRECACHE_URLS = [
   './',
@@ -75,8 +75,8 @@ const PRECACHE_URLS = [
   './sheets/things.pdf',
   './sheets/verbs.pdf',
   './images/adjectives/amazing.webp',
-  './images/adjectives/bad.webp',
   './images/adjectives/bad-at.webp',
+  './images/adjectives/bad.webp',
   './images/adjectives/big.webp',
   './images/adjectives/black.webp',
   './images/adjectives/blue.webp',
@@ -102,8 +102,8 @@ const PRECACHE_URLS = [
   './images/adjectives/free-time.webp',
   './images/adjectives/full.webp',
   './images/adjectives/fun.webp',
-  './images/adjectives/good.webp',
   './images/adjectives/good-at.webp',
+  './images/adjectives/good.webp',
   './images/adjectives/green.webp',
   './images/adjectives/grey.webp',
   './images/adjectives/handsome.webp',
@@ -310,8 +310,8 @@ const PRECACHE_URLS = [
   './images/food/biscuits.webp',
   './images/food/black-tea.webp',
   './images/food/bread.webp',
-  './images/food/breakfast.webp',
   './images/food/breakfast-set.webp',
+  './images/food/breakfast.webp',
   './images/food/buffet.webp',
   './images/food/cake.webp',
   './images/food/cereal.webp',
@@ -327,8 +327,8 @@ const PRECACHE_URLS = [
   './images/food/dorayaki.webp',
   './images/food/doughnut.webp',
   './images/food/drinks.webp',
-  './images/food/egg.webp',
   './images/food/egg-sandwich.webp',
+  './images/food/egg.webp',
   './images/food/fish.webp',
   './images/food/food.webp',
   './images/food/french-fries.webp',
@@ -692,8 +692,8 @@ const PRECACHE_URLS = [
   './images/places/mountain.webp',
   './images/places/museum.webp',
   './images/places/nightclub.webp',
-  './images/places/office.webp',
   './images/places/office-building.webp',
+  './images/places/office.webp',
   './images/places/park.webp',
   './images/places/petrol-station.webp',
   './images/places/pharmacy.webp',
@@ -756,10 +756,10 @@ const PRECACHE_URLS = [
   './images/verbs/fold.webp',
   './images/verbs/forget.webp',
   './images/verbs/get-up.webp',
-  './images/verbs/give.webp',
   './images/verbs/give-back.webp',
-  './images/verbs/go.webp',
+  './images/verbs/give.webp',
   './images/verbs/go-home.webp',
+  './images/verbs/go.webp',
   './images/verbs/help.webp',
   './images/verbs/interpret.webp',
   './images/verbs/learn.webp',
@@ -820,7 +820,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((names) => Promise.all(
         names
-          .filter((name) => name.startsWith('jpl4-') && !name.startsWith('jpl4-core-') && name !== CACHE_VERSION)
+          .filter((name) => name.startsWith(CACHE_NAME) && name !== CACHE_VERSION)
           .map((name) => caches.delete(name))
       ))
       .then(() => self.clients.claim())

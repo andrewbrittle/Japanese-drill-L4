@@ -10,8 +10,8 @@
 //   jp, romaji, en, tags[], dateAdded, and optionally altForm (+ altIsStandard /
 //   altAfterAnswer), speakAs, kanjiReading, seenAs, source.
 // Scores are keyed on jp|en - changing either resets that word's score.
-// After editing: bump CACHE_VERSION in sw.js (and the footer version in
-// index.html) so phones pick up the new words, and upload vocab.js + sw.js.
+// After editing: change the number in ja/VERSION, which publish.sh puts in the
+// page and the offline worker, so phones pick up the new words.
 window.JP_DRILL_VOCAB = {
   'vocab-greetings': {
     level: 1,
