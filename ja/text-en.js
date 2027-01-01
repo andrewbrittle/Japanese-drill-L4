@@ -9,7 +9,6 @@ Object.assign(window.UI_TEXT, {
   // The shared screens (core/screens/, 1 Jan 2027) ask for one name per line
   // of text. Where Japanese words a line differently, it's here under that
   // same name, and wins over ui/en.js.
-  "page.vocab": "Vocabulary",
   "page.20-words-you-havent-been-tested": "20 words you haven't been tested on yet, course words first",
   // ---------- Settings ----------
   "page.all-data-and-settings-are-stored": "Everything is stored on this device, unless you share scores through your Google Drive.",
@@ -120,7 +119,6 @@ Object.assign(window.UI_TEXT, {
   "page.convert-between-yen-and-pounds-and": "Convert between yen and pounds, and see the tax-free price in one go",
   "page.pick-exactly-4-counter-types-these": "Pick exactly 4 counter types - these are the only ones used this round.",
   "page.0-of-4-selected": "0 of 4 selected",
-  "page.vocabulary": "Vocabulary",
   "page.20-random-words-from-everything": "20 random words from everything taught",
   "page.verb-forms": "Verb forms",
   "page.20-random-verb-forms-including-inviting": "20 random verb forms, including inviting (ませんか / ましょう) — which form is it? Reverse the direction to build the form instead, and turn on Type to write it yourself",

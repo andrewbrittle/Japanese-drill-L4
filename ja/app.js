@@ -294,7 +294,7 @@ window.APP = {
   sync: { clientId: '1075236406767-bpofbaglfqa3ngqqi6u4e92d77f4kvrd.apps.googleusercontent.com', fileName: 'japanese-drill-scores.json' },
   privateVocab: { format: 'jp-drill-private-vocab', wordOk: it => typeof it.jp === 'string' && typeof it.romaji === 'string' },
   groupOrder: 'alphabetical',
-  vocabLabel: tx('page.vocabulary'),
+  vocabLabel: tx('page.vocab'),
   matchLevelLabels: { grammar: tx('page.grammar'), l12: 'L1/L2', 1: 'L1', 2: 'L2', 3: 'L3', 4: 'L4', tourist: tx('level.tourist'), untaught: tx('level.untaught'), genki: tx('nv.privateWords') },
   // Japanese's own settings, applied with the core's.
   onApplySettings: [() => applyMeaningFirstUI(), () => applyHideRomajiUI(), () => applyHideEnglishUI(), () => applySentenceRoundUI(), () => applyShowKanjiVisibility(), () => applyShowUntaughtVisibility(), () => applyShowTouristVisibility()],
