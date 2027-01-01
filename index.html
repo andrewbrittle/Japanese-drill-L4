@@ -25,7 +25,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JP Drill 4">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="core/core.css?v=270101.001">
 <style>
+  /* Only Japanese's own styles are here. Everything it shares with Portuguese
+     or Cyrillic is in core/core.css, loaded just above, so a rule here wins
+     over a shared one of the same strength. */
   /* Self-hosted rather than pulled live from Google Fonts - that meant every
      load depended on a network request succeeding fast enough, and on a slow
      or blocked connection the browser would silently substitute whatever
@@ -41,142 +45,19 @@
     font-display: swap;
     src: url('fonts/BizUDPGothic-Regular.ttf') format('truetype');
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  /* Andrew flagged the Collections/Level 1/Level 2/Untaught pill text
-     looking slightly bigger than before, right after the pill row switched
-     from wrapping onto a second line to scrolling horizontally in one line
-     (v260831.015). No font-size anywhere in that row actually changed -
-     this is Android Chrome's automatic "font boosting" (aka text
-     autosizer): a heuristic that inflates rendered text size in a block it
-     judges too narrow for its column, and a nowrap+overflow-x row reads
-     differently to that heuristic than a wrapping one did, which is
-     exactly the kind of layout-triggered, no-CSS-change side effect this
-     symptom points to. Every font-size in this app is already deliberately
-     chosen throughout - there's no reason for the browser to be silently
-     adjusting any of them - so disabled globally here rather than patched
-     just on this one row, since the same heuristic could just as easily
-     surface somewhere else next (the Grammar notes cards' new line-height
-     change is another recent candidate). Standard fix, no visual effect on
-     desktop or on text sizes that were never being boosted anyway. */
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
   :root {
-    /* Sentence order slots 1-7 (2026-10-09); also the daily card's panel colours. */
-    --slot-1:#D98BA5; --slot-2:#6FC3D9; --slot-3:#B79AE0; --slot-4:#4FB3A9; --slot-5:#C99563; --slot-6:#8FCB6B; --slot-7:#E3C468;
-    --bg: #0f0f0f;
-    --surface: #1a1a1a;
-    --surface2: #242424;
-    /* CRITICAL FIX (2026-09-12): .opt:hover used to hardcode this exact
-       value inline instead of a theme variable - harmless here (dark
-       text stays light-on-dark either way), but in the light theme below
-       the same hardcoded hex put near-black hover text on a near-black
-       hover background, making every answer option briefly unreadable on
-       hover. Pulled out as a var so each theme can set its own value;
-       this one is unchanged from the old hardcoded hex, so dark mode
-       looks pixel-identical to before. */
-    --opt-hover-bg: #2a2a2a;
-    --border: rgba(255,255,255,0.08);
-    --border-hover: rgba(255,255,255,0.16);
-    --text: #f8f6f2;
-    --text-muted: rgba(248,246,242,0.66);
-    --text-dim: rgba(248,246,242,0.50);   /* 23 Dec 2026: 0.42 measured 3.8:1, under the 4.5:1 guideline */
+    /* The fonts for the words being learnt: on their own, and inside a control.
+       core/core.css asks for these two; each app sets its own (1 Jan 2027). */
+    --font-word: 'BIZ UDPGothic', sans-serif;
+    --font-word-ui: 'BIZ UDPGothic', -apple-system, sans-serif;
     --text-note: rgba(248,246,242,0.86); /* grammar-card narrative text (2026-10-15) */
-    --accent: #e8c97a;
-    --accent-dim: rgba(232,201,122,0.12);
-    --green: #6fcf97;
-    --green-dim: rgba(111,207,151,0.12);
-    --red: #eb5757;
-    --red-dim: rgba(235,87,87,0.12);
-    --blue: #7eb8f7;
-    --blue-dim: rgba(126,184,247,0.1);
-    --purple: #b39ddb;
-    --purple-dim: rgba(179,157,219,0.12);
-    --radius: 10px;
-    --radius-lg: 16px;
-
-    /* Confidence shading - single source of truth for every score-* and
-       cat-conf-* rule below (item tiles, numbers/times swatches, category
-       swatches), so all three stay in sync automatically instead of each
-       repeating the same eight colours on their own. Deliberately not
-       overridden in the light theme below - these are meant to read as a
-       consistent red/green regardless of theme, the same way they always
-       have, not to shift with the surface colours. This is also the one
-       place a future "colourblind-friendly palette" setting would need to
-       change, if that's ever added. */
-    --conf-neg3: rgba(235,87,87,0.45);
-    --conf-neg2: rgba(235,87,87,0.30);
-    --conf-neg1: rgba(235,87,87,0.15);
-    --conf-neutral: rgba(126,184,247,0.14);
-    --conf-pos1: rgba(111,207,151,0.15);
-    --conf-pos2: rgba(111,207,151,0.30);
-    --conf-pos3: rgba(111,207,151,0.45);
-    --conf-pos4: rgba(111,207,151,0.60);
-
-    /* Category-tile confidence BAR vars (2026-09-22) - same hue families as
-       the --conf-* swatch fills just above, but boosted opacity so a thin
-       stacked-bar segment (buildCategoryTile's per-category spread bar)
-       reads clearly at a few px tall, where the pale swatch alphas would
-       wash out. Values carried over as-is from the kanji-cards app's own
-       progress bar, already tuned for exactly this use rather than
-       reinvented here. */
-    --conf-neg3-bar: rgba(235,87,87,0.92);
-    --conf-neg2-bar: rgba(235,87,87,0.68);
-    --conf-neg1-bar: rgba(235,87,87,0.42);
-    --conf-neutral-bar: rgba(126,184,247,0.55);
-    --conf-pos1-bar: rgba(111,207,151,0.42);
-    --conf-pos2-bar: rgba(111,207,151,0.65);
-    --conf-pos3-bar: rgba(111,207,151,0.85);
-    --conf-pos4-bar: #6fcf97;
-    --conf-untested-bar: rgba(255,255,255,0.38);
   }
 
   /* Light theme - opt-in only via Settings, dark (the :root values above)
      stays the default for everyone unless they switch this on themselves. */
   :root[data-theme="light"] {
-    --slot-1:#B23E63; --slot-2:#2C7A94; --slot-3:#6A4FA0; --slot-4:#1E7F73; --slot-5:#8A5A2E; --slot-6:#4E8A2C; --slot-7:#9A7A12;
-    --bg: #f7f5f0;
-    --surface: #ffffff;
-    --surface2: #efece4;
-    /* See CRITICAL FIX (2026-09-12) above the dark --opt-hover-bg - this is
-       the light-theme value that was missing entirely before, which is
-       what caused the bug. */
-    --opt-hover-bg: #e3ddd0;
-    --border: rgba(0,0,0,0.10);
-    --border-hover: rgba(0,0,0,0.20);
-    --text: #1a1a1a;
-    --text-muted: rgba(26,26,26,0.74);   /* kept clear of the stronger dim */
-    --text-dim: rgba(26,26,26,0.62);   /* 23 Dec 2026: 0.45 measured 2.8:1 */
     --text-note: rgba(26,26,26,0.84);
-    --accent: #a9740f;
-    --accent-dim: rgba(169,116,15,0.12);
-    --green: #2f9e5c;
-    --green-dim: rgba(47,158,92,0.12);
-    --red: #c53d3d;
-    --red-dim: rgba(197,61,61,0.12);
-    --blue: #2f6fa8;
-    --blue-dim: rgba(47,111,168,0.10);
-    --purple: #7856a8;
-    --purple-dim: rgba(120,86,168,0.12);
-
-    --conf-neg3-bar: rgba(197,61,61,0.88);
-    --conf-neg2-bar: rgba(197,61,61,0.62);
-    --conf-neg1-bar: rgba(197,61,61,0.38);
-    --conf-neutral-bar: rgba(47,111,168,0.50);
-    --conf-pos1-bar: rgba(47,158,92,0.38);
-    --conf-pos2-bar: rgba(47,158,92,0.60);
-    --conf-pos3-bar: rgba(47,158,92,0.80);
-    --conf-pos4-bar: #2f9e5c;
-    --conf-untested-bar: rgba(0,0,0,0.30);
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    font-weight: 500;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
   }
 
   header {
@@ -188,62 +69,17 @@
     background: var(--surface);
   }
 
-  /* The "日本語" in the app's own logo/wordmark was missing this too - same
-     audit that turned up the pill bug. */
-  .app-heading { font-size: 19px; font-weight: 700; letter-spacing: 0.02em; color: var(--text); font-family: 'BIZ UDPGothic', -apple-system, sans-serif; }
   /* Name colours match the kanji apps (2026-10-18): the Japanese part gold,
      the English part plain - 日本語 drill like 漢字 cards / 漢字 strokes. */
   .app-heading span { color: var(--text); }
   .app-heading .app-heading-tap { color: var(--accent); cursor: pointer; }
 
   .nav-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; } /* tabs right-aligned under the ⚙ / sound buttons (2026-10-16) */
-  .app-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .head-btns { display: flex; gap: 8px; }
-  .head-btns .head-pill { height: 30px; padding: 0 10px; font-size: 12px; display: inline-flex; align-items: center; }
-
-  .settings-btn {
-    flex-shrink: 0;
-    width: 30px; height: 30px; border-radius: 99px;
-    border: 1px solid var(--border); background: transparent;
-    color: var(--text-muted); font-size: 15px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.15s;
-  }
-  .settings-btn:hover { border-color: var(--border-hover); color: var(--text); }
-  .settings-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
-  .settings-btn.muted { color: var(--text-dim); }
-  /* Hold-to-peek on word tiles (2026-10-02): no iOS copy/Look Up bubble or
-     text selection while a card is held. */
-  #vocab-tile-grid .kana-ref-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-  #vocab-tile-grid .kana-ref-card.tile-peeking { border-color: var(--accent); }
-  /* Peek bubble - floats above (or beside) the held card, since a finger
-     covers the card itself. Never intercepts touches. */
-  .tile-peek-bubble {
-    position: fixed; z-index: 1000; pointer-events: none;
-    background: var(--surface); border: 2px solid var(--accent); border-radius: 12px;
-    padding: 10px 14px; text-align: center; max-width: min(78vw, 320px);
-    box-shadow: 0 6px 24px rgba(0,0,0,0.45);
-  }
-  .tile-peek-bubble .peek-jp { font-family: 'BIZ UDPGothic', sans-serif; font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.25; }
-  .tile-peek-bubble .peek-romaji { font-size: 17px; font-weight: 700; color: var(--accent); margin-top: 4px; }
-  .tile-peek-bubble .peek-en { font-size: 14px; color: var(--text-muted); margin-top: 3px; }
-  /* WHAT'S NEW FLAG (2026-09-01) - green instead of the usual gold .active
-     colour, deliberately reusing the same green already used for a correct
-     answer elsewhere, so it reads as "something to notice", not an error
-     state or a second "active screen" indicator. Cleared (see
-     showSettingsScreen()) the moment Settings is actually opened - reading
-     the changelog itself is optional, just noticing the cog and tapping it
-     is enough to clear it. Mutually exclusive with .active in practice:
-     the flag clears in the same click that makes the screen active, so
-     the two are never both painting the cog at once. */
-  .settings-btn.has-update { background: var(--green-dim); border-color: var(--green); color: var(--green); }
 
   .nav-pills { display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
-  .nav-pills::-webkit-scrollbar { display: none; }
   /* Six tabs since 作文 (2026-10-23): a little tighter on narrow phones so
      they all fit, and if they ever don't, the row scrolls instead of
      pushing the first tab off the left edge. */
-  .nav-row .nav-pills { flex-shrink: 1; min-width: 0; }
   .nav-pill {
     padding: 5px 10px; border-radius: 99px;
     border: 1px solid var(--border); background: transparent;
@@ -251,23 +87,8 @@
     transition: all 0.15s; font-family: 'BIZ UDPGothic', -apple-system, sans-serif;
     white-space: nowrap;
   }
-  .nav-pill:hover { border-color: var(--border-hover); color: var(--text); }
-  .nav-pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
   @media (max-width: 400px) { .nav-pills { gap: 4px; } .nav-pill { padding: 5px 8px; } }
   @media (max-width: 380px) { header { padding-left: 10px !important; padding-right: 10px !important; } .nav-pills { gap: 3px; } .nav-pill { padding: 5px 6px; font-size: 11.5px; } }
-  /* Was hardcoded #fff from back when the app was dark-only - white text on
-     "Back" stood out fine against a dark pill background, but on the light
-     theme it meant white-on-pale (or white-on-white when not also .active),
-     unreadable. var(--text) resolves to the same near-white in dark mode
-     (#f8f6f2, indistinguishable from #fff) and to dark text in light mode
-     (#1a1a1a), so this one line fixes it for both themes without needing a
-     separate light-theme override block. */
-  .nav-pill.sub-screen { color: var(--text); }
-
-  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 2rem 1rem; }
-
-  .screen { width: 100%; max-width: 480px; display: none; }
-  .screen.visible { display: flex; flex-direction: column; gap: 1rem; }
 
   /* Settings screen. Reused as the reference-page title too (#vocab-ref-title/
      #vocab-tile-selection-title), which occasionally shows a lone kanji label
@@ -282,58 +103,25 @@
      app's Japanese font (the り rule). */
   .settings-title { font-size: 22px; font-weight: 700; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.25; }
   .settings-title .jpf, .feedback .jpf { font-family: 'BIZ UDPGothic', sans-serif; }
-  .settings-sub { font-size: 14px; font-weight: 500; color: var(--text-muted); text-align: center; }
 
   #match-vocab-view, #match-theme-view, #match-random-view, #match-pictures-view { display: flex; flex-direction: column; gap: 1rem; }
-  .pictures-intro { text-align: center; margin: 0 0 0.25rem; }
-  #match-pictures-view .group-card.dimmed { opacity: 0.4; cursor: default !important; }
 
-  .group-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 0.875rem 1.25rem;
-    display: flex; align-items: center; justify-content: space-between;
-    cursor: pointer; transition: border-color 0.15s;
-    user-select: none;
-  }
-  .group-card:hover { border-color: var(--border-hover); }
-  .group-card.selected { border-color: var(--accent); background: var(--accent-dim); }
-  /* Used for the "Highlight the meaning instead of sound" toggle specifically
-     - while Reversed mode is on, that toggle has no effect (reversed always
-     shows English regardless), so it's greyed out and unclickable rather
-     than left sitting there looking like it still does something. */
-  .group-card.disabled { opacity: 0.35; pointer-events: none; cursor: default; }
   /* Visually secondary but still fully clickable - unlike .disabled above,
      used for settings that currently gate nothing (Andrew mode between
      experiments) rather than settings that are inert while some other
      condition holds. */
-  .group-card.dimmed .group-name { opacity: 0.6; }
+
   .group-card.not-for-choice { opacity: 0.45; }
-  .group-card.dimmed .group-count { opacity: 0.45; }
-  .group-card.emphasis { border-color: var(--accent); }
   /* BUG FIX (2026-09-13): see the comment above backup-scores-card in the
      HTML below for the full story - this switches just that one card from
      .group-card's default horizontal row to a column, so the two buttons
      stack under the description instead of squeezing it. */
   #backup-scores-card, #private-vocab-card, #study-guides-card, #progress-card { flex-direction: column; align-items: stretch; gap: 0.6rem; }
 
-  /* Select all / Random 20 side by side on the tile-selection screen - half
-     the vertical space of two full-width cards. When Random 20 is hidden
-     (regular, non-theme categories) it's removed from the flex flow entirely,
-     so Select all naturally reclaims the full row on its own. */
-  .tile-select-actions-row { display: flex; gap: 0.75rem; }
   /* Word pictures (3 Dec 2026): a cream card, so the white-backed pictures
      sit on the dark theme as printed cards rather than glaring squares. */
-  .word-pic { display: inline-block; background: #f4f0e8; border-radius: 12px; padding: 5px; box-shadow: 0 0 0 1px var(--border); line-height: 0; }
-  .word-pic img { width: 120px; height: 120px; border-radius: 9px; display: block; }
-  .word-pic.big img { width: min(230px, 60vw); height: min(230px, 60vw); }
-  .word-pic.peek img { width: 92px; height: 92px; }
+
   .answer-pic { text-align: center; margin-top: 10px; }
-  .answer-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 6px; }
-  .answer-row .feedback { flex: 0 1 auto; min-width: 0; }
-  .answer-row .answer-pic { margin-top: 0; flex: none; }
-  .answer-row .answer-pic .word-pic img { width: 90px; height: 90px; }
-  .card:has(.answer-row .answer-pic:not(:empty)) { padding-bottom: 14px; }
-  .answer-row:has(.answer-pic:not(:empty)) .feedback { text-align: left; margin-top: 0; margin-bottom: 0; }
   /* Picture sentences: the word chips under the picture. */
   .psent-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
   .psent-chip { font-family: 'BIZ UDPGothic', sans-serif; font-size: 17px; padding: 3px 12px; border-radius: 99px; border: 1px solid var(--accent); color: var(--text); line-height: 1.5; }
@@ -341,39 +129,27 @@
   .say-answer.psent-jp { font-size: 22px; line-height: 1.5; }
   .psent-en { font-size: 14px; color: var(--text-muted); margin-top: 4px; text-align: center; }
   /* Hear it, pick the picture: four pictures as the choices. */
-  .options.pic-options .pic-opt { padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .pic-opt .word-pic img { width: min(118px, 30vw); height: min(118px, 30vw); }
-  .listen-play.pic-listen { width: 68px; height: 68px; }
   .psent-lead { font-size: 14px; font-weight: 600; color: var(--text-muted); line-height: 1.3; margin: 2px 0 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   .psent-chips + .psent-lead { margin-top: 4px; }
-  .char-display:has(.pic-listen) { font-size: 0; line-height: 0; margin-bottom: 0.25rem; }
-  .options.pic-options { gap: 8px; }
-  .card:has(.pic-options) { padding-top: 1.5rem; padding-bottom: 1.25rem; }
   /* Reading passage: Read / Listen (23 Dec 2026). */
   .rp-modes { display: flex; gap: 8px; justify-content: center; margin: 4px 0 8px; }
   .rp-mode-note { font-size: 12.5px; color: var(--text-dim); text-align: center; margin-bottom: 8px; }
   .rp-passage.rp-hidden { padding: 14px; }
   .rp-line-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
-  .listen-play.pic-listen svg { width: 30px; height: 30px; }
   /* Kana in the picture labels and the feedback line in BIZ UDPGothic (18 Dec 2026, Andrew: り came out joined up on the Pixel - the system font; see .level-pill). */
   .pic-opt-word, .pichear-word { font-family: 'BIZ UDPGothic', -apple-system, sans-serif; }
   .feedback { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-  .pic-opt-word { font-size: 15px; line-height: 1.2; }
   /* No clear opposite: its text in the middle of the button (Andrew, 3 Dec). */
   .opt.opt-none-centre { display: flex; align-items: center; justify-content: center; }
-  .pic-opt-word small { display: block; font-size: 11px; color: var(--text-muted); }
-  .answer-pic:empty { display: none; }
   .peek-pic { text-align: center; margin-bottom: 6px; }
   .peek-notes { font-size: 12px; line-height: 1.4; color: var(--text-muted); margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
   /* 2 Dec 2026 (Andrew): Random 20 / Select all are the main actions on a
      word list - outlined in the accent; Play through is the quieter button. */
   .tile-select-actions-row .group-card { border-color: var(--accent); }
   .tile-select-actions-row .group-card .group-name { color: var(--accent); }
-  .play-open.ds-btn { border-color: var(--border-hover); color: var(--text); }
   .tile-select-actions-row .group-card { flex: 1; min-width: 0; padding-left: 1rem; padding-right: 1rem; }
   .tile-select-actions-row .group-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .group-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
   .score-swatch {
     flex: 0 0 auto; width: 48px; height: 48px; border-radius: var(--radius);
     margin-left: 0.75rem; background: var(--surface2);
@@ -398,10 +174,6 @@
      concern the Numbers/Times swatch itself was resized over), so this
      matches that established boxed pattern instead of the kana-ref-card
      full-tint one. */
-  .cat-swatch {
-    flex: 0 0 auto; width: 48px; height: 48px; border-radius: var(--radius);
-    margin-left: 0.75rem; background: var(--surface2);
-  }
   .cat-swatch.cat-conf-neg3 { background: var(--conf-neg3); }
   .cat-swatch.cat-conf-neg2 { background: var(--conf-neg2); }
   .cat-swatch.cat-conf-neg1 { background: var(--conf-neg1); }
@@ -411,43 +183,6 @@
   .cat-swatch.cat-conf-pos3 { background: var(--conf-pos3); }
   .cat-swatch.cat-conf-pos4 { background: var(--conf-pos4); }
 
-  /* Category tile confidence SPREAD BAR (2026-09-22, trial) - replaces the
-     single-colour .cat-swatch average blob on the main category-browse
-     screen (buildCategoryTile) with a thin per-band stacked bar, so a
-     category that's evenly "OK" reads differently from one that's half
-     very-good/half very-bad averaging to the same middle colour. Scoped to
-     .cat-tile specifically (not .match-card-select generally) so the
-     Select-all/Random-20 cards, the Theme tab's static cards, and the "All
-     vocabulary"/"All kanji" swatches - all of which share .match-card-select
-     but are NOT built by buildCategoryTile - are completely untouched by
-     this trial. If it earns its keep, .cat-swatch and its cat-conf-* rules
-     above become dead code for these tiles (left in place for now since
-     other swatch users, e.g. .score-swatch, are unrelated). */
-  /* Specificity note: #match-category-list .match-card-select (below)
-     is an ID+class rule setting align-items:center for the old row
-     layout - a plain .cat-tile class alone can never outrank an ID
-     selector, however it's ordered in the file, so this needs to match
-     .match-card-select's own ID+class scoping to actually win. */
-  #match-category-list .match-card-select.cat-tile { flex-direction: column; align-items: stretch; gap: 0.5rem; padding-top: 1.05rem; padding-bottom: 1.05rem; }
-  /* Same restructure for Collections (#match-theme-view) and the
-     Numbers/Times/Counters cards below - both use .group-card rather
-     than .match-card-select, and .group-card's own base rule (a plain
-     class, not ID-scoped) is lower specificity than .group-card.cat-tile
-     here, so no ID-scoping trick is needed for this one. */
-  .group-card.cat-tile { flex-direction: column; align-items: stretch; gap: 0.5rem; padding-top: 1.05rem; padding-bottom: 1.05rem; }
-  .cat-tile-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
-  .cat-tile-top .group-name { flex: 1; min-width: 0; }
-  .cat-tile-top .group-count { flex: 0 0 auto; white-space: nowrap; }
-  /* (2026-10-07) Numbers-screen cards have a sentence, not a short count, on
-     the right - on a narrow phone it squeezed the title into a column and
-     ran over it (Pixel 10 Pro XL). Stacked: title, then the description. */
-  .cat-tile-top.cat-tile-top-stack { flex-direction: column; align-items: flex-start; gap: 3px; }
-  .cat-tile-top.cat-tile-top-stack .group-count { white-space: normal; }
-  .cat-bar {
-    display: flex; height: 8px; border-radius: 99px; overflow: hidden;
-    background: var(--surface2); cursor: pointer;
-  }
-  .cat-bar .seg { height: 100%; min-width: 3px; }
   /* Production score (2026-10-22): a thin teal bar under the confidence bar on
      category cards, and along the bottom of a word tile once it's been typed. */
   .prod-bar { height: 3px; border-radius: 99px; background: var(--surface2); margin-top: 4px; overflow: hidden; }
@@ -461,235 +196,51 @@
      hold this - scoped to #match-category-list only so the unrelated
      "Random reading" card (also .match-card-select, but plain stacked text,
      sits just below the list) isn't affected. */
-  #match-category-list .match-card-select { display: flex; align-items: center; justify-content: space-between; }
-  .group-name { font-size: 15px; font-weight: 700; }
   .group-chars { font-size: 20px; font-weight: 600; letter-spacing: 4px; color: var(--text-muted); margin-top: 4px; font-family: 'BIZ UDPGothic', sans-serif; }
-  .group-count { font-size: 12px; font-weight: 600; color: var(--text-dim); }
 
-  .toggle {
-    width: 40px; height: 22px; border-radius: 99px;
-    background: var(--surface2); border: 1px solid var(--border);
-    position: relative; transition: background 0.2s;
-    flex-shrink: 0;
-  }
-  .toggle::after {
-    content: ''; position: absolute; top: 3px; left: 3px;
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--text-dim); transition: all 0.2s;
-  }
   .group-card .toggle { margin-left: 14px; }   /* 19 Dec 2026: a long description no longer runs into the switch */
-  .group-card.selected .toggle { background: var(--accent); border-color: var(--accent); }
-  .group-card.selected .toggle::after { left: 21px; background: #0f0f0f; }
 
-  .start-btn {
-    padding: 14px; border-radius: var(--radius); width: 100%;
-    background: var(--accent); border: none; color: #0f0f0f;
-    font-size: 16px; font-weight: 700; cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  .start-btn:hover { opacity: 0.88; }
-  .start-btn:disabled { opacity: 0.35; cursor: default; }
-
-  /* Drill screen */
-  .progress-wrap { display: flex; align-items: center; gap: 12px; }
   /* The drill's score line (23 Dec 2026): right, wrong, hints, then where you
      are in the round in the highlight colour. Drops under the bar if the
      screen is too narrow for both. */
   #screen-drill .progress-wrap { flex-wrap: wrap; row-gap: 6px; }
   #screen-drill .progress-bar-bg { flex: 1 1 90px; }
-  .score-line { display: flex; align-items: baseline; gap: 6px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--text-muted); }
-  .score-line b { font-weight: 700; }
-  .sl-right { color: var(--green); } .sl-wrong { color: var(--red); } .sl-hints { color: var(--blue); }
-  .sl-sep { color: var(--text-dim); }
-  .score-line .progress-label { font-size: 15px; font-weight: 700; color: var(--accent); }
   /* Less space above the drill's back link (23 Dec 2026). */
   main:has(> #screen-drill.visible) { padding-top: 0.75rem; }
-  .progress-bar-bg { flex: 1; height: 3px; background: var(--surface2); border-radius: 99px; }
-  .progress-bar-fill { height: 3px; border-radius: 99px; background: var(--accent); transition: width 0.3s; }
-  .progress-label { font-size: 12px; font-weight: 600; color: var(--text-dim); white-space: nowrap; }
 
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 2.5rem 2rem;
-    text-align: center;
-  }
-  .type-badge {
-    display: inline-block; font-size: 11px; padding: 3px 10px;
-    border-radius: 99px; margin-bottom: 1.25rem;
-    border: 1px solid;
-  }
-  .type-base { color: var(--text-muted); border-color: var(--border); }
   .type-diacritic { color: var(--blue); border-color: rgba(126,184,247,0.3); background: var(--blue-dim); }
   .type-kanji { color: var(--accent); border-color: rgba(232,201,122,0.3); background: var(--accent-dim); }
   .type-survival { color: var(--purple); border-color: rgba(179,157,219,0.3); background: var(--purple-dim); }
 
-  .char-display { font-size: 100px; line-height: 1; margin-bottom: 0.5rem; font-family: 'BIZ UDPGothic', sans-serif; text-align: center; }
   /* Small tsu (っ/ッ) and the second character of youon/loanword combos
      (きゃ, ファ etc) - sized relative to whatever font-size they land in,
      via em, so this works the same whether it's a 100px char-display or a
      15px reference row. See markSmallKana() in the script for where this
      is applied. */
   .small-kana { font-size: 0.65em; }
-  .alt-form { font-size: 13px; font-weight: 600; color: var(--accent); text-align: center; margin-top: 0.15rem; margin-bottom: 0.5rem; font-family: 'BIZ UDPGothic', sans-serif; }
   .counter-quiz-reminder { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: center; margin-top: 0.15rem; margin-bottom: 0.5rem; line-height: 1.9; }
   .counter-quiz-reminder .cq-chip { display: inline-block; white-space: nowrap; border: 1px solid var(--border); border-radius: 99px; padding: 0 8px; margin: 0 2px; line-height: 1.6; }
   .counter-quiz-reminder .cq-testing { white-space: nowrap; }
-  /* Materials-only "seen in context" card (see q-context-card in
-     renderQuestion) - a separate card between the main drill card and Next,
-     not a section inside the main card itself. Used to sit inline on the
-     main card (between the character and the audio button), which crowded
-     out the character on longer seenAs entries, and got duplicated down
-     near the feedback text so it would still be visible post-answer without
-     scrolling back up. Moving it to its own card between the feedback text
-     and Next solves both at once - it's out of the way of the character,
-     and it's still the next thing in view after answering, so the feedback
-     duplication (formerly .feedback-seen-as) is gone, not just relocated.
-     Shown from question-load, not gated on answering - it's real-world
-     context, not the reading, so it's not a spoiler. seenAs text is a real
-     Japanese sentence/sign fragment mixed with its English translation in
-     one string, so that line needs the JP font, not just isolated
-     characters - same treatment as .qneg-example-jp. The location/date and
-     filename lines are Latin-only so they stay on the system font stack. */
-  .context-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 1rem 1.25rem; text-align: left;
-  }
-  .context-card-label {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
-    text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.5rem;
-  }
-  .seen-as-text { font-size: 13px; color: var(--text-muted); line-height: 1.45; font-family: 'BIZ UDPGothic', sans-serif; }
-  /* Marks where the drilled word sits within its own example sentence (see
-     findSeenAsHighlightRange/renderSeenAsHtml) - not every entry finds a
-     match (conjugated verbs partially do via the stripped-ending fallback,
-     a handful of template/meta-note entries don't at all), so this only
-     ever adds emphasis, never required for the sentence to make sense. */
-  mark.seen-as-highlight {
-    background: var(--accent-dim); color: var(--accent); font-weight: 600;
-    border-radius: 3px; padding: 0 0.15em;
-  }
-  .context-card-meta { font-size: 12px; color: var(--text-muted); margin-top: 0.4rem; }
-  .context-card-file { font-size: 11px; color: var(--text-dim); margin-top: 0.15rem; }
 
-  .prompt { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 1.75rem; text-align: center; }
-
-  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .opt {
-    position: relative;
-    padding: 13px 8px; border-radius: var(--radius);
-    border: 1px solid var(--border); background: var(--surface2);
-    color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: all 0.15s; line-height: 1.35;
-  }
-  .opt:hover:not(:disabled) { border-color: var(--border-hover); background: var(--opt-hover-bg); }
-  .opt.correct { background: var(--green-dim); border-color: var(--green); color: var(--green); font-weight: 700; }
-  .opt.wrong { background: var(--red-dim); border-color: var(--red); color: var(--red); font-weight: 700; }
-  .opt:disabled { cursor: default; }
   .opt .opt-jp { display: block; font-size: 17px; font-weight: 600; margin-bottom: 2px; font-family: 'BIZ UDPGothic', sans-serif; }
   body.hide-romaji .ro-aid, body.hide-romaji .tile-peek-bubble:not(.peek-keep-romaji) .peek-romaji { display: none !important; }
   /* Builder cards in a challenge (23 Dec 2026): hidden but keeping their
      space, so the cards don't jump; shown while a card is held. */
   body.hide-romaji .sb-card:not(.sb-peek) .sb-ro-aid, body.hide-english .sb-card:not(.sb-peek) .sb-en-aid { visibility: hidden; }
-  .opt .opt-rd { display: block; font-size: 13px; font-weight: 600; opacity: 0.85; }
   .opt .opt-en { display: block; font-size: 11px; opacity: 0.5; }
   /* Japanese as the answer (reversed drills, 2026-10-13): Andrew found the
      kana much harder to read than the romaji options - bigger, full colour. */
   .opt .opt-rd.opt-kana { font-family: 'BIZ UDPGothic', sans-serif; font-size: 20px; font-weight: 700; opacity: 1; line-height: 1.25; margin-bottom: 2px; }
-  .opt-num {
-    position: absolute; top: 4px; left: 6px;
-    font-size: 10px; font-weight: 600; color: var(--text-dim);
-    opacity: 0.6; pointer-events: none;
-  }
-  /* Typed-answer mode (kana -> romaji only, see toggleTypeAnswerMode) - an
-     alternative to picking from four options: type the reading yourself.
-     Row spans both .options grid columns since it's the only "option" on
-     screen. 16px input font is deliberate - anything smaller triggers an
-     unwanted auto-zoom on focus in iOS Safari. */
-  .type-answer-row { grid-column: 1 / -1; display: flex; gap: 8px; align-items: stretch; }
-  .type-answer-input {
-    flex: 1; min-width: 0; padding: 13px 14px; border-radius: var(--radius);
-    border: 1px solid var(--border); background: var(--surface2);
-    color: var(--text); font-size: 16px; font-weight: 600;
-    font-family: 'BIZ UDPGothic', -apple-system, sans-serif;
-    outline: none; transition: all 0.15s;
-  }
-  .type-answer-input:focus { border-color: var(--accent); }
-  .type-answer-input::placeholder { color: var(--text-dim); font-weight: 500; }
-  .type-answer-input.correct { background: var(--green-dim); border-color: var(--green); color: var(--green); }
-  .type-answer-input.wrong { background: var(--red-dim); border-color: var(--red); color: var(--red); }
-  .type-answer-input:disabled { cursor: default; opacity: 0.9; }
-  .type-answer-submit {
-    flex-shrink: 0; padding: 13px 18px; border-radius: var(--radius);
-    border: 1px solid var(--accent); background: var(--accent-dim);
-    color: var(--accent); font-size: 14px; font-weight: 700; cursor: pointer;
-    transition: all 0.15s;
-  }
-  .type-answer-submit:hover:not(:disabled) { background: var(--accent); color: #fff; }
-  .type-answer-submit:disabled { cursor: default; opacity: 0.6; }
-  .kbd-hint {
-    position: absolute; top: 4px; left: 6px;
-    font-size: 10px; font-weight: 500; color: var(--text-dim);
-    opacity: 0.55; pointer-events: none;
-  }
 
   .feedback {
     min-height: 22px; font-size: 14px; font-weight: 500;
     margin-top: 1rem; text-align: center;
   }
-  .feedback.good { color: var(--green); }
-  .feedback.bad { color: var(--red); }
   .kanji-search-row { display: flex; gap: 8px; margin-top: 8px; }
   .kanji-search-input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); }
   .kanji-search-go { flex: 0 0 auto; }
   .kanji-search-msg { font-size: 13px; color: var(--text-dim); margin-top: 6px; min-height: 0; }
-  /* Flashcards and Study (14 Nov 2026, from Kanji Cards) */
-  .say-reveal-btn { grid-column: 1 / -1; width: 100%; margin: 0; }
-  .say-answer-box { grid-column: 1 / -1; text-align: center; margin: 0.2rem 0 0.4rem; }
-  .say-answer { font-size: 30px; font-weight: 700; color: var(--accent); margin-bottom: 0.3rem; }
-  .card-back { text-align: left; }
-  .card-back .say-answer, .card-back .card-reading { text-align: center; }
-  .card-reading { font-size: 17px; color: var(--text-muted); margin-bottom: 0.4rem; }
-  .card-sec { margin-top: 0.7rem; }
-  .card-sec-t { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.3rem; }
-  .card-rds { display: flex; flex-wrap: wrap; gap: 6px; }
-  .card-rd { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 99px; background: var(--surface2); font-size: 18px; }
-  .card-rd small, .card-wj small { font-size: 12px; color: var(--text-dim); }
-  .card-word { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 17px; }
-  .card-wj { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-  .card-wk { font-weight: 700; }
-  .card-we { color: var(--text-muted); font-size: 14px; text-align: right; }
-  .card-rate-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .card-rate .opt-rd { font-size: 15px; }
-  .feedback-standard-note { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 0.35rem; font-family: 'BIZ UDPGothic', sans-serif; }
 
-  .next-btn {
-    position: relative;
-    padding: 12px; border-radius: var(--radius); width: 100%;
-    background: transparent; border: 1px solid var(--border);
-    color: var(--text); font-size: 14px; cursor: pointer;
-    transition: all 0.15s; margin-top: 0.5rem;
-    visibility: hidden;
-  }
-  .next-btn:hover { border-color: var(--border-hover); background: var(--surface2); }
-
-  /* Wraps speak-btn + romaji-btn side by side - both are hint triggers for
-     the same word, so they read as one control group rather than two
-     unrelated buttons. Individual buttons carry no margin of their own;
-     this row supplies the centring/spacing that .speak-btn used to. */
-  .hint-btn-row {
-    display: flex; align-items: center; justify-content: center;
-    gap: 0.5rem; margin: 0.4rem auto 0.6rem;
-  }
-  .speak-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px; border-radius: 50%;
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text); font-size: 20px; cursor: pointer;
-    transition: all 0.15s;
-  }
-  .speak-btn:hover { border-color: var(--accent); background: var(--accent-dim); }
-  .speak-btn:disabled { opacity: 0.35; cursor: default; }
-  .speak-btn:disabled:hover { border-color: var(--border); background: var(--surface2); }
   /* romaji-btn reuses .speak-btn's circle styling but carries text, not an
      SVG - "Aa" reads as "show me the roman letters" without needing a new
      icon language of its own. */
@@ -702,15 +253,6 @@
     margin: -0.3rem 0 0.6rem;
   }
 
-  /* Results screen */
-  .results-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 2.5rem 2rem;
-    text-align: center;
-  }
-  .score-big { font-size: 56px; font-weight: 700; color: var(--accent); }
-  .score-sub { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-top: 4px; margin-bottom: 1.5rem; }
-  .missed-label { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 0.75rem; }
   /* Results: missed words as small cards (18 Dec 2026). */
   .missed-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
   .missed-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--red); background: var(--surface2); color: var(--text); cursor: pointer; font-family: inherit; max-width: 100%; }
@@ -742,79 +284,25 @@
   .gp-w.tile-peeking { box-shadow: inset 0 0 0 2px var(--accent); }
   .grammar-page-card .gp-bar { margin-top: 6px; max-width: 220px; }
   .missed-chars { font-size: 32px; letter-spacing: 8px; line-height: 1.8; margin-bottom: 1.5rem; color: var(--red); font-family: 'BIZ UDPGothic', sans-serif; }
-  .no-missed { font-size: 14px; font-weight: 600; color: var(--green); margin-bottom: 1.5rem; }
-
-  .results-btns { display: flex; flex-direction: column; gap: 8px; }
-  .btn-primary {
-    padding: 13px; border-radius: var(--radius);
-    background: var(--accent); border: none;
-    color: #0f0f0f; font-size: 14px; font-weight: 700;
-    cursor: pointer; transition: opacity 0.15s;
-  }
-  .btn-primary:hover { opacity: 0.88; }
-  .btn-secondary {
-    padding: 13px; border-radius: var(--radius);
-    background: transparent; border: 1px solid var(--border);
-    color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: all 0.15s;
-  }
-  .btn-secondary:hover { border-color: var(--border-hover); background: var(--surface2); }
-
-  /* Stats bar */
-  .stats-row { display: flex; gap: 8px; }
-  .stat-pill {
-    flex: 1; background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 0.75rem;
-    text-align: center;
-  }
-  .stat-num { font-size: 20px; font-weight: 700; }
-  .stat-lbl { font-size: 11px; font-weight: 600; color: var(--text-dim); margin-top: 2px; }
-  .stat-num.green { color: var(--green); }
-  .stat-num.red { color: var(--red); }
-  .stat-num.gold { color: var(--accent); }
-  .stat-num.blue { color: var(--blue); }
 
   /* Match mode */
-  .match-card-select {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 0.875rem 1.25rem;
-    cursor: pointer; transition: border-color 0.15s; user-select: none;
-  }
-  #match-category-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
   #counter-quiz-selection-list { display: flex; flex-direction: column; gap: 0.6rem; }
-  .match-card-select:hover { border-color: var(--border-hover); }
-  .match-card-select.selected { border-color: var(--accent); background: var(--accent-dim); }
   .match-card-select .group-name { font-size: 15px; font-weight: 700; }
-  .section-divider { height: 1px; background: var(--accent); opacity: 0.45; margin: 0.25rem 0; }
-  .tile-group-heading { flex-basis: 100%; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); border-top: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); padding-top: 0.45rem; margin-top: 0.4rem; }
   .install-card { align-items: center; gap: 12px; }
-  .install-card .install-why { margin-top: 4px; }
-  .install-btn { flex-shrink: 0; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--accent); background: var(--accent-dim); color: var(--accent); font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
   /* DESK SHEETS */
-  #screen-desk-sheets { max-width: none; }
   .ds-toolbar { max-width: 640px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 0.6rem; }
-  .ds-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .ds-btn { text-decoration: none; display: inline-block; font-size: 13px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border); border-radius: 99px; padding: 8px 18px; background: transparent; cursor: pointer; font-family: inherit; }
   .ds-btn-main { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
-  .ds-scroll { width: 100%; overflow-x: auto; }
-  #desk-sheets { display: flex; flex-direction: column; gap: 24px; width: max-content; margin: 0 auto; }
-  .ds-page { width: 1080px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
   .ds-page-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
-  .ds-page-title span { color: var(--text-muted); font-weight: 600; font-size: 12px; margin-left: 8px; }
   .ds-page-title { margin-bottom: 8px; }
   .ds-page-title .ds-example { font-family: 'BIZ UDPGothic', sans-serif; font-size: 13px; color: var(--text-muted); margin-left: 14px; font-weight: 500; }
-  .ds-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: start; }
   .ds-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .ds-col.wide { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-content: start; }
-  .ds-col.wide .ds-head, .ds-col.wide .ds-note, .ds-col.wide .ds-group-head { grid-column: span 2; }
   .ds-group-head { border-radius: 6px; padding: 2px 6px; margin-top: 2px; background: color-mix(in srgb, var(--slot-7) 16%, transparent); border-left: 3px solid var(--slot-7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ds-group-head .ds-jp { font-size: 13px; }
-  .ds-head { border-radius: 8px; padding: 5px 6px; background: color-mix(in srgb, var(--slot) 22%, transparent); border-left: 4px solid var(--slot); }
   .ds-head-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-  .ds-num { font-weight: 800; color: var(--slot); font-size: 15px; }
   .ds-role { font-size: 11px; font-weight: 700; line-height: 1.2; flex: 1; }
   .ds-particle { font-family: 'BIZ UDPGothic', sans-serif; font-weight: 700; font-size: 16px; border: 1.5px solid var(--slot); border-radius: 6px; padding: 0 5px; min-width: 22px; text-align: center; }
-  .ds-note { font-size: 10px; color: var(--text-muted); line-height: 1.25; padding: 0 2px; }
   .ds-card { border: 1px solid var(--border); border-left: 3px solid var(--slot); border-radius: 7px; padding: 2px 4px; text-align: center; background: var(--bg); break-inside: avoid; }
   .ds-jp { font-family: 'BIZ UDPGothic', sans-serif; font-size: 14.5px; font-weight: 700; line-height: 1.15; }
   .ds-ro { font-size: 11px; color: var(--text-muted); line-height: 1.15; }   /* 11px, not 9.5 (23 Dec 2026, readability) */
@@ -828,13 +316,10 @@
   .ds-end-en { font-size: 9.5px; color: var(--text-muted); }
   /* SENTENCE BUILDER (2026-10-22) - the desk-sheet columns, tappable. */
   #screen-sentence-builder { max-width: none; }
-  .sb-head { max-width: 640px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 0.5rem; align-items: center; }
   .sb-rows { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .sb-strip { position: sticky; top: 0; z-index: 5; max-width: 760px; width: 100%; margin: 0 auto; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
   .sb-prompt { font-size: 15px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
   .sb-jp { font-family: 'BIZ UDPGothic', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.6; }
   .sb-ro { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-  .sb-empty { font-size: 13px; color: var(--text-dim); padding: 6px 0; }
   .sb-en { font-size: 14px; color: var(--text-muted); font-style: italic; margin-top: 4px; line-height: 1.5; }
   .sb-en .l3c-en { color: color-mix(in srgb, var(--slot) 70%, var(--text-muted)); font-style: italic; }
   .sb-en-built { font-size: 16px; font-style: normal; color: var(--text); }
@@ -844,7 +329,6 @@
   .sb-prompt-jp { font-family: 'BIZ UDPGothic', sans-serif; font-weight: 700; font-size: 21px; line-height: 1.5; cursor: pointer; }
   .sb-prompt-ro { margin-bottom: 2px; }
   /* Reading face: English first and bright, romaji second, kana only when asked for. */
-  .sb-rev .sb-card { display: flex; flex-direction: column; }
   .sb-rev .sb-card .ds-en { order: 1; font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.2; }
   .sb-rev .sb-card .ds-ro { order: 2; font-weight: 500; color: var(--text-muted); }
   .sb-rev .sb-card .ds-jp { order: 3; display: none; }
@@ -852,16 +336,8 @@
   .sb-end-jp { font-size: 10.5px; color: var(--text-dim); font-weight: 600; margin-left: 2px; }
   .sb-strip .l3c-chunk { display: inline-block; margin: 2px 0 4px; line-height: 1.3; }
   .sb-ro .l3c-chunk { border-bottom-width: 2px; color: var(--text); }
-  .sb-chunk.sb-wrong, .sb-chunk.sb-extra { text-decoration: line-through; opacity: 0.6; }
-  .sb-chunk.sb-right { box-shadow: inset 0 -3px 0 var(--green); }
-  .sb-chunk.sb-ending { text-decoration: underline wavy var(--slot-5); text-underline-offset: 4px; }
-  .sb-answer { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); cursor: pointer; }
   .sb-verdict { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-  .sb-verdict.good { color: var(--green); font-weight: 700; }
-  .sb-buttons { margin-top: 8px; }
   .sb-stats { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
-  .sb-scroll { width: 100%; overflow-x: auto; padding-bottom: 6px; }
-  .sb-cols { display: flex; gap: 6px; align-items: flex-start; width: max-content; margin: 0 auto; }
   /* Column width grows with wide screens (laptops), and the card text with it,
      so the builder fills the screen instead of sitting small in the middle.
      Each size also stops at a share of the window's HEIGHT (22 Dec 2026):
@@ -882,14 +358,9 @@
   }
   .sb-col { flex: 0 0 var(--sbw); }
   .sb-col.wide { flex-basis: calc(var(--sbw) * 2 + 4px); }
-  .sb-card { cursor: pointer; user-select: none; -webkit-user-select: none; }
   /* Romaji brighter than the English on builder cards (Andrew, 2026-10-23):
      find the word by its sound, not by scanning for "tomorrow". */
   .sb-card .ds-ro { color: var(--text); font-weight: 600; }
-  .sb-card .ds-en { color: var(--text-dim); font-weight: 400; }
-  .sb-card.sb-picked { background: color-mix(in srgb, var(--slot) 28%, var(--bg)); border-color: var(--slot); box-shadow: 0 0 0 1.5px var(--slot); }
-  .sb-card.sb-ok { box-shadow: 0 0 0 2px var(--green); }
-  .sb-card.sb-should { outline: 2px dashed var(--green); outline-offset: -2px; }
   .sb-ends { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
   .sb-end { font-family: 'BIZ UDPGothic', sans-serif; font-size: 13px; font-weight: 700; padding: 5px 4px; border-radius: 7px; border: 1px solid var(--border); border-left: 3px solid var(--slot-7); background: var(--bg); color: var(--text); cursor: pointer; }
   .sb-end.active { background: color-mix(in srgb, var(--slot-7) 28%, var(--bg)); border-color: var(--slot-7); }
@@ -899,25 +370,12 @@
      English on the word cards beside them; only the kana keeps BIZ UDPGothic. */
   .sb-rev .sb-end, .sb-rev .sb-end-q { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13.5px; line-height: 1.2; }
   .sb-rev .sb-end-jp { font-family: 'BIZ UDPGothic', sans-serif; display: block; margin: 1px 0 0; font-size: 11px; } /* own line, like the romaji under a card */
-  .sbp-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 0.9rem; display: flex; flex-direction: column; gap: 6px; }
-  .sbp-title { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
   .sbp-row { display: grid; grid-template-columns: 9.5rem 1fr 2.6rem; align-items: center; gap: 8px; font-size: 12.5px; }
-  .sbp-label { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sbp-bar { height: 8px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
-  .sbp-bar span { display: block; height: 100%; background: var(--slot); border-radius: 99px; }
-  .sbp-pct { text-align: right; font-weight: 700; color: var(--text-muted); }
-  .sbp-few .sbp-bar span { opacity: 0.35; }
-  .sbp-note { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
-  .sb-tip { font-size: 11px; color: var(--text-dim); text-align: center; max-width: 640px; margin: 0 auto; }
   /* Phone on its side: a slimmer strip, so more of the columns show under it. */
   @media (max-height: 500px) {
-    .sb-strip { padding: 6px 10px; }
     .sb-prompt { font-size: 14px; margin-bottom: 2px; }
     .sb-jp { font-size: 17px; line-height: 1.45; }
     .sb-empty, .sb-verdict { font-size: 12px; padding: 0; margin-top: 2px; }
-    .sb-buttons { margin-top: 4px; }
-    .sb-buttons .ds-btn { padding: 4px 14px; }
-    .sb-stats { display: none; }
     #screen-sentence-builder .sb-head .settings-title { display: none; }
   }
   /* The printed look (2026-11-10): on while printing (dsFitForPrint adds it
@@ -944,17 +402,10 @@
   #desk-sheets.ds-printlook .ds-particle { font-size: 17px; }
   @media print {
     @page { size: A4 landscape; margin: 7mm; }
-    html, body { background: #fff !important; color: #000 !important; }
     header, .ds-toolbar, .nav-back, .screen:not(#screen-desk-sheets) { display: none !important; }
-    main { padding: 0 !important; display: block !important; }
-    #screen-desk-sheets { display: block !important; max-width: none !important; }
-    .ds-scroll { overflow: visible !important; }
     #desk-sheets { display: block !important; min-width: 0 !important; margin: 0 !important; }
     /* Width, height and zoom: dsFitForPrint's, for each sheet. */
     .ds-page { height: 194mm; border: none !important; border-radius: 0; padding: 0 !important; background: #fff !important; color: #000 !important; break-after: page; page-break-after: always; overflow: hidden; }
-    .ds-page:last-child { break-after: auto; page-break-after: auto; }
-    .ds-page, .ds-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .ds-head { background: #e4e4e4 !important; border-left-color: #555 !important; }
     .ds-num, .ds-particle { color: #000 !important; border-color: #333 !important; }
     .ds-card { background: #fff !important; border-color: #aaa !important; border-left-color: #666 !important; }
     .ds-verb, .ds-group-head { background: #f0f0f0 !important; border-left-color: #666 !important; }
@@ -965,11 +416,6 @@
     .ds-end-en { color: #333 !important; }
   }
   #match-grammar-view { flex-direction: column; gap: 0.5rem; }
-  .grammar-page-head { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-top: 0.9rem; }
-  .grammar-page-head:first-child { margin-top: 0.2rem; }
-  /* Back (2026-10-16): top-left of every inner page, naming where it goes. */
-  .nav-back { align-self: flex-start; background: none; border: none; padding: 2px 0; margin: 0 0 -0.4rem; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; text-align: left; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nav-back:active { opacity: 0.6; }
   /* "You can turn this page off in Settings" line (2026-10-15) - top of the
      Tourist / Untaught lists and the Kanji page. */
   /* The 500 kanji's card on the Kanji page, and the headings in By JLPT. */
@@ -1012,23 +458,10 @@
   .grammar-page-card .gp-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .grammar-page-card .gp-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; }
   /* Reading passages (L4, 2026-11-04) */
-  .rp-passage { background: var(--surface, #1a1a1a); border: 1px solid var(--border, #2a2a2a); border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
   #screen-vocab-reference:has(.rp-wrap) .settings-sub { display: none; }   /* not "a quick look": the passage is scored (24 Dec 2026) */
-  .rp-line { padding: 6px 0; cursor: pointer; border-bottom: 1px dashed rgba(127,127,127,0.18); }
-  .rp-line:last-child { border-bottom: none; }
   .rp-jp { font-size: 20px; line-height: 1.5; }
   .rp-ro { font-size: 13px; color: var(--text-dim, #888); }
-  .rp-en { font-size: 13px; color: var(--text-muted, #aaa); font-style: italic; }
-  .rp-claims { margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
-  .rp-claim { border: 1px solid var(--border, #2a2a2a); border-radius: 10px; padding: 10px 12px; }
-  .rp-claim.rp-right { border-color: rgba(76,175,80,0.6); }
-  .rp-claim.rp-wrong { border-color: rgba(229,115,115,0.6); }
-  .rp-claim-en { font-size: 15px; margin-bottom: 8px; }
-  .rp-tf { display: flex; gap: 8px; }
   .rp-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border, #333); background: transparent; color: inherit; font-size: 14px; cursor: pointer; }
-  .rp-btn.active { border-color: var(--accent, #e8c468); color: var(--accent, #e8c468); }
-  .rp-btn:disabled { cursor: default; opacity: 0.8; }
-  .rp-verdict { font-size: 13px; margin-top: 6px; color: var(--text-muted, #aaa); }
   .gp-lvl-1 { color: #5b9bff; } .gp-lvl-2 { color: #ff9a52; } .gp-lvl-3 { color: #2ec4b6; } .gp-lvl-4 { color: #a888f0; }
   .cat-lvl-badges { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
   .cat-lvl-badges .gp-lvl { font-size: 10px; padding: 0 6px; }
@@ -1036,33 +469,6 @@
   .tile-group-heading.first { border-top: none; padding-top: 0; margin-top: 0; }
   .sk-reveal { font-size: 56px; line-height: 1.2; }
   .sk-reveal-sub { font-size: 15px; color: var(--text-muted); margin-top: 4px; }
-  .vocab-ref-card {
-    display: flex; justify-content: space-between; align-items: center;
-    background: transparent; border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 0.5rem 1rem;
-    cursor: pointer; transition: border-color 0.15s; user-select: none;
-    font-size: 13px; font-weight: 600; color: var(--accent);
-    margin-bottom: -0.25rem; text-decoration: none;
-    /* No line-height was ever set here, so a label short enough to stay on
-       one line (true for most of these cards) looked fine on the browser
-       default alone - but a longer one that wraps on a narrow phone (the
-       Grammar notes hub's "Object-taking verbs" label, flagged on a Pixel
-       10 Pro XL) had its two lines sitting right on top of each other,
-       crushed rather than just wrapped. 1.35 matches the value .opt (the
-       multiple-choice answer cards) already uses for the same reason -
-       gives wrapped text room to breathe without changing this card's
-       height at all when the label fits on one line, which is still most
-       of them. */
-    line-height: 1.35;
-    /* Some of these labels embed real kana/kanji directly (e.g. the tense
-       card's いきます/きます/かえります, or the new だれも/どこも/なにも card) -
-       missing font-family here is the exact same bug class as .level-pill
-       had, just not caught in that sweep since it required actually
-       rendering the category list rather than the reference screens
-       themselves. Same fix, same reasoning. */
-    font-family: 'BIZ UDPGothic', -apple-system, sans-serif;
-  }
-  .vocab-ref-card:hover { border-color: var(--accent); }
   /* Reference links folded into a tile-selection screen (2026-08-31, see
      CATEGORY_REFERENCE_LINKS) sit directly above the centre-justified "tap
      a word to select it for drilling" line - a left-justified card with a
@@ -1078,8 +484,6 @@
   #vocab-tile-selection-ref-links { display: flex; flex-direction: column; gap: 0.5rem; }
   #vocab-tile-selection-ref-links .vocab-ref-card { margin-bottom: 0; }
   #vocab-tile-selection-ref-links:not(:empty) { margin-bottom: 0.25rem; }
-  .vocab-ref-arrow { color: var(--text-muted); }
-  #vocab-ref-list { display: flex; flex-direction: column; gap: 0.6rem; }
   #vocab-ref-list.tight-list { gap: 0.4rem; }
   .counter-unit-pills { margin-bottom: 0.3rem; gap: 5px; }
   /* Tighter than the default .level-pill padding - these are short,
@@ -1093,9 +497,6 @@
   .counter-unit-pills .level-pill { padding: 4px 10px; font-size: 13px; min-width: 34px; text-align: center; }
   /* Five builder modes since Liking (1 Dec 2026): one row on a 375-412 px phone. */
   #sb-mode-row { gap: 4px; flex-wrap: nowrap; justify-content: center; }
-  #sb-mode-row .level-pill { padding: 6px 11px; }
-  /* Six since Because (25 Dec 2026): two rows of three on a phone held upright. */
-  @media (max-width: 440px) { #sb-mode-row { display: grid; grid-template-columns: repeat(3, 1fr); } }
   .counter-tool-pills { margin-top: 0.5rem; }
   .counter-tool-desc { text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 0.35rem; min-height: 15px; }
   .vocab-ref-row {
@@ -1327,7 +728,6 @@
   .kana-transform-char.accent { color: var(--accent); }
   .kana-transform-rom { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
   .kana-transform-arrow { color: var(--text-dim); font-size: 15px; }
-  .match-card-select .group-count { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-top: 3px; }
 
   /* Level filter pills on Match screen */
   .level-filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -1345,7 +745,6 @@
      wrapping is still the right behaviour there. */
   #vocab-level-filter-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
   #vocab-level-filter-row .level-pill { padding-left: 13px; padding-right: 13px; } /* fits Grammar + L1-L3 on a phone (2026-10-15) */
-  #vocab-level-filter-row::-webkit-scrollbar { display: none; }
   /* Slightly tighter than the shared .level-pill padding (18px sides) -
      four pills (Collections/Level 1/Level 2/Untaught) were just barely
      wider than the row on a narrow phone (Pixel 10 Pro XL), enough to
@@ -1357,9 +756,6 @@
      wrap onto multiple lines instead and don't have this problem. */
   #vocab-level-filter-row .level-pill { padding: 6px 14px; }
   #vocab-level-filter-row .level-pill.level-pill-icon { padding: 5px 10px; display: inline-flex; align-items: center; justify-content: center; }
-  /* Random page (2026-10-07) - single-choice cards, then toggles, then Start */
-  #match-random-view .group-card.cat-tile.selected { border-color: var(--accent); }
-  .random-choice-desc { font-size: 12px; font-weight: 600; color: var(--text-dim); }
   /* Each Numbers/Times/Counters section is a single flex child of
      .screen.visible (which only gives direct children a 1rem gap) - without
      their own flex+gap, the group-cards inside a section would sit flush
@@ -1384,12 +780,6 @@
      full-price line on the shopping-cost card) - same sizing standard as
      .number-tool-output's own jp/rd pair, just repeated with a gap above. */
   .money-output-secondary { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
-  /* Search + Andrew mode's shared row - set apart from the main level row
-     above so both read as distinct from the regular Collections/L1/L2/
-     Untaught lineup. The row itself is always visible now (Search is for
-     everyone); the Andrew pill inside it still hides/shows via inline
-     style, same as level-pill-untaught does in the row above. */
-  .level-filter-row.andrew-row { margin-top: 8px; }
   /* Second pill row (2026-10-15) - same pill style and spacing as the main row. */
   .level-filter-row.optional-row { margin-top: 8px; gap: 6px; }
   .level-filter-row.optional-row .level-pill { padding: 6px 14px; }
@@ -1405,31 +795,7 @@
     border: 1px solid var(--accent); border-radius: 99px;
     background: transparent; padding-left: 14px;
   }
-  .vocab-search-input {
-    flex: 1; min-width: 0; background: transparent; border: none; outline: none;
-    color: var(--text); font-size: 13px; font-weight: 600;
-    font-family: 'BIZ UDPGothic', -apple-system, sans-serif;
-    padding: 6px 4px;
-  }
-  .vocab-search-input::placeholder { color: var(--text-dim); font-weight: 500; }
   .vocab-search-pill { padding-right: 4px; }
-  .vocab-search-clear {
-    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-    width: 24px; height: 24px; border-radius: 50%; border: none;
-    background: var(--border); color: var(--text-muted); cursor: pointer; padding: 0;
-  }
-  .vocab-search-clear:hover { color: var(--text); }
-  .vocab-search-btn {
-    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent);
-    background: transparent; color: var(--accent); cursor: pointer;
-    transition: all 0.15s;
-  }
-  .vocab-search-btn:hover { color: var(--accent); background: var(--accent-dim); }
-  /* "Type at least 2 characters" / "No matches yet" - only ever shown when a
-     search doesn't make it to the results screen, so this never competes
-     with the tile-selection screen's own empty state. */
-  .vocab-search-message { font-size: 12.5px; color: var(--text-dim); text-align: center; }
   /* Font-family was missing here, same bug class as .nav-pill already guards
      against: without it, kana/kanji pill labels (verb-conj-pills' verb forms,
      the specific-counter/item-counter unit pills - つ/人/個/本/枚/匹/冊/台/回/歳)
@@ -1438,33 +804,15 @@
      characters. Applied to ALL level-pills (not just the Japanese-labelled
      ones) since BIZ UDPGothic renders Latin text fine too - same call as
      .nav-pill above. */
-  .level-pill {
-    padding: 6px 18px; border-radius: 99px; border: 1px solid var(--border);
-    background: transparent; color: var(--text-muted);
-    font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
-    font-family: 'BIZ UDPGothic', -apple-system, sans-serif;
-    white-space: nowrap;
-  }
   .level-pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
-  /* The new navigation (10 Dec 2026, ja/nav.js): cards two to a row,
-     quick-drill pills three to a row, all the same width. */
-  .nv-view { display: flex; flex-direction: column; gap: 0.6rem; }
-  .nv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .nv-grid .group-card { margin: 0; min-width: 0; }
-  .nv-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   /* Filled like the cards (Andrew, 10 Dec: outlined they read as words on
      the page, and Pictures looked stray under Random 20). */
   .nv-pills .level-pill { width: 100%; padding: 10px 4px; background: var(--surface); border-color: var(--border-hover); color: var(--text); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-  .nv-pills .level-pill.dimmed { opacity: 0.45; }
-  .nv-guides { display: flex; flex-direction: column; gap: 0.6rem; }
-  .nv-guides .group-card { margin: 0; }
-  .nv-switches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .nv-switch-label { font-size: 12px; color: var(--text-muted); margin-right: 2px; }
   /* English words, so the app's own font, not the Japanese one the pills use
      (Andrew, 10 Dec: the pills' text felt strange beside the cards). */
   .nv-switches .level-pill { padding: 6px 12px; font-size: 13px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   .nv-switch-label { font-weight: 600; }
-  .level-pill:disabled { opacity: 0.35; cursor: default; }
   /* Ties the Level 1/2/Untaught pill text to the same blue/orange/purple used
      for theme-tile borders (LEVEL_BORDER_COLORS in the script) - but only
      while Collections itself is the one being viewed (setMatchLevel toggles
@@ -1492,7 +840,6 @@
   #vocab-level-filter-row .level-pill { padding: 6px 10px; }
   #vocab-level-filter-row .level-pill.level-pill-icon { padding: 5px 7px; }
   .pill-letter { font-weight: 700; font-size: 14px; line-height: 17px; width: 17px; text-align: center; }
-  #vocab-level-filter-row.showing-theme-colours #level-pill-random:not(.active) { color: var(--green); border-color: rgba(111,207,151,0.4); }
   .latest-range-row { justify-content: center; gap: 6px; flex-wrap: nowrap; }
   .latest-range-row .level-pill { padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 
@@ -1551,18 +898,6 @@
   .number-tool-output .number-tool-rd { display: block; font-size: 14px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
   .number-tool-hint { font-size: 12px; color: var(--text-muted); margin-top: 0.35rem; text-align: center; }
 
-  /* "Back up my progress" - Settings screen (2026-09-12, replaces the old
-     hidden copy-to-clipboard debug tool). Download saves kanaScores as a
-     dated .json file; Restore reads one back in via a hidden file input
-     triggered by a visible button. See the comment above
-     downloadScoresBackup() for the full reasoning. */
-  .backup-status-msg {
-    display: none; text-align: center; font-size: 12px; font-weight: 600;
-    color: var(--accent); margin-top: 0.4rem;
-  }
-  .backup-status-msg.show { display: block; }
-  .backup-status-msg.error { color: var(--red); }
-
   /* Katakana reference grid */
   .kana-ref-grid {
     display: flex;
@@ -1583,38 +918,20 @@
     align-items: center; gap: 4px; min-width: 0;
   }
   .kana-ref-row.selected .kana-ref-card { background: transparent; border-color: transparent; }
-  .kana-ref-card.empty { background: transparent; border-color: transparent; }
-  .kana-ref-card.score-neg3 { background: var(--conf-neg3); }
-  .kana-ref-card.score-neg2 { background: var(--conf-neg2); }
-  .kana-ref-card.score-neg1 { background: var(--conf-neg1); }
-  .kana-ref-card.score-neutral { background: var(--conf-neutral); }
-  .kana-ref-card.score-pos1 { background: var(--conf-pos1); }
-  .kana-ref-card.score-pos2 { background: var(--conf-pos2); }
-  .kana-ref-card.score-pos3 { background: var(--conf-pos3); }
-  .kana-ref-card.score-pos4 { background: var(--conf-pos4); }
-  .kana-ref-card.selected { border-color: var(--accent); background: var(--accent-dim); cursor: pointer; }
   /* (2026-10-07) Thicker "selected" edge - the 1px gold line was easy to miss.
      1px border + 2px inset ring = 3px, the same weight Colours tiles use,
      without the tile changing size (a wider border would reflow the grid).
      Colours tiles already have a real 3px border, so they skip the ring. */
   .kana-ref-card.selected, .kana-ref-row.selected, .match-card-select.selected,
   #match-random-view .group-card.cat-tile.selected { box-shadow: inset 0 0 0 2px var(--accent); }
-  .kana-ref-card.colour-tile.selected { box-shadow: none; }
   .pill-grid-2row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .kanji-tile-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-  .kanji-tile-grid .kana-ref-card { flex: 1 1 30%; min-width: 0; cursor: pointer; }
   /* Rows of related words (30 Nov 2026, core ROWS): a pair of opposites
      side by side, half the width each; three when there are three. */
-  .kanji-tile-grid .tile-row { display: flex; gap: 6px; flex-basis: 100%; }
-  .kanji-tile-grid .tile-row .kana-ref-card { flex: 1 1 0; }
   .kana-ref-char {
     display: block; max-width: 100%; word-break: keep-all; overflow-wrap: normal;
     font-family: 'BIZ UDPGothic', sans-serif;
     font-size: 28px; font-weight: 600; color: var(--text);
     line-height: 1;
-  }
-  .kana-ref-rom {
-    font-size: 11px; font-weight: 600; color: var(--text-muted);
   }
   /* POPUP OVERLAY: the daily card (greeting, date, time, a sentence) and the
      verb forms window. Shown/hidden with .show, the same way
@@ -1694,8 +1011,6 @@
   .vf-en { font-size: 11px; color: var(--text-dim); font-style: italic; margin-top: 1px; }
   .vf-q-verb { font-family: 'BIZ UDPGothic', sans-serif; font-size: 20px; font-weight: 700; color: var(--text-muted); margin-top: 6px; }
   /* Listening (2026-10-07) */
-  .listen-play { width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-  .listen-play:active { transform: scale(0.96); }
   .type-answer-input.type-answer-jp { font-family: 'BIZ UDPGothic', sans-serif; }
   /* Particle drill (2026-10-07) */
   .options.pt-options { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -1771,10 +1086,7 @@
   .voice-row label { grid-column: 1 / -1; font-size: 13px; color: var(--text-muted); }
   .voice-row select { min-width: 0; width: 100%; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; font-size: 15px; font-family: inherit; }
   /* Settings rows that open a page (30 Nov 2026). */
-  .settings-link { cursor: pointer; }
-  .settings-link-arrow { color: var(--text-muted); font-size: 18px; font-weight: 700; padding-left: 8px; }
   .restore-choice-card { display: flex; flex-direction: column; gap: 0.5rem; }
-  .restore-choice-card .group-count { margin-bottom: 0.25rem; }
   /* Progress (2026-11-29, a trial) - core/progress.js. */
   .pg-wrap { overflow-x: auto; margin: 0.5rem 0 0.75rem; }
   .pg-table { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -1790,21 +1102,11 @@
   .pg-note.weak-kind { margin: 0.8rem 0 0.4rem; }
   .play-open { display: block; margin: 0.2rem 0 0.6rem; }
   .sg-reading-on .play-open, .play-on .play-open { visibility: hidden; }
-  #screen-vocab-tile-selection.play-on { padding-bottom: 7rem; }
-  #vocab-tile-grid .kana-ref-card.play-current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
   .sg-reading-on .sg-body [data-u] { cursor: pointer; }
   .sg-body .sg-reading { background: var(--accent-dim); border-radius: 6px; box-shadow: 0 0 0 5px var(--accent-dim); }
   .sg-table tr.sg-reading { box-shadow: none; }
   .sg-r.sg-speaking { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
   #screen-study-guide.sg-reading-on { padding-bottom: 7rem; }
-  .play-bar { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 900; width: min(560px, calc(100% - 24px)); background: var(--surface2); border: 1px solid var(--border-hover); border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.35); padding: 6px 8px; }
-  .play-bar.show { display: block; }
-  .play-msg { font-size: 13px; color: var(--text-muted); text-align: center; padding: 4px 6px 2px; }
-  .play-btns { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
-  .play-btns button { flex: 1 1 0; min-width: 0; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: 10px; color: var(--text-muted); cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700; padding: 0; }
-  .play-btns button:active { background: var(--accent-dim); }
-  .play-btns .play-play { color: var(--accent); flex-grow: 1.4; }
-  .play-btns .play-speed { font-size: 13px; }
   .vf-note { font-size: 12px; color: var(--text-dim); margin: 0.5rem 0 0.9rem; line-height: 1.4; }
   /* Kana stroke-order bubble (2026-10-16, styles from the Kanji Strokes app). */
   .tile-peek-bubble.peek-kana { display: flex; align-items: center; gap: 12px; text-align: left; }
@@ -1962,7 +1264,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v261231.003</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v270101.001</div>
   </div>
 
   <!-- How things look (16 Dec 2026): theme, layout, word-list tiles and the
@@ -3203,45 +2505,45 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=261231.003"></script>
-<script src="ja/groups.js?v=261231.003"></script>
-<script src="ja/grammar.js?v=261231.003"></script>
-<script src="ja/kana-strokes.js?v=261231.003"></script>
+<script src="ja/vocab.js?v=270101.001"></script>
+<script src="ja/groups.js?v=270101.001"></script>
+<script src="ja/grammar.js?v=270101.001"></script>
+<script src="ja/kana-strokes.js?v=270101.001"></script>
 <script type="module">
-import ja from './lang/ja.js?v=261231.003';
+import ja from './lang/ja.js?v=270101.001';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=261231.003"></script>
-<script defer src="ja/text-en.js?v=261231.003"></script>
-<script defer src="core/text.js?v=261231.003"></script>
-<script defer src="ja/app.js?v=261231.003"></script>
-<script defer src="core/core.js?v=261231.003"></script>
-<script defer src="core/layout.js?v=261231.003"></script>
-<script defer src="core/playthrough.js?v=261231.003"></script>
-<script defer src="core/sync.js?v=261231.003"></script>
-<script defer src="core/picker.js?v=261231.003"></script>
-<script defer src="core/questions.js?v=261231.003"></script>
-<script defer src="core/pictures.js?v=261231.003"></script>
-<script defer src="ja/numbers.js?v=261231.003"></script>
-<script defer src="ja/forms.js?v=261231.003"></script>
-<script defer src="ja/notes.js?v=261231.003"></script>
-<script defer src="ja/passages.js?v=261231.003"></script>
-<script defer src="ja/reading.js?v=261231.003"></script>
-<script defer src="ja/sentences.js?v=261231.003"></script>
-<script defer src="core/builder.js?v=261231.003"></script>
-<script defer src="ja/builder.js?v=261231.003"></script>
-<script defer src="ja/daily.js?v=261231.003"></script>
-<script defer src="ja/readit.js?v=261231.003"></script>
-<script defer src="ja/pictures.js?v=261231.003"></script>
-<script defer src="ja/guides.js?v=261231.003"></script>
-<script defer src="ja/kana.js?v=261231.003"></script>
-<script defer src="ja/kanji-500.js?v=261231.003"></script>
-<script defer src="ja/kanji-seen.js?v=261231.003"></script>
-<script defer src="ja/kanji.js?v=261231.003"></script>
-<script defer src="ja/legacy.js?v=261231.003"></script>
-<script defer src="ja/weak.js?v=261231.003"></script>
-<script defer src="ja/questions.js?v=261231.003"></script>
-<script defer src="core/nav.js?v=261231.003"></script>
-<script defer src="ja/nav.js?v=261231.003"></script>
+<script defer src="ui/en.js?v=270101.001"></script>
+<script defer src="ja/text-en.js?v=270101.001"></script>
+<script defer src="core/text.js?v=270101.001"></script>
+<script defer src="ja/app.js?v=270101.001"></script>
+<script defer src="core/core.js?v=270101.001"></script>
+<script defer src="core/layout.js?v=270101.001"></script>
+<script defer src="core/playthrough.js?v=270101.001"></script>
+<script defer src="core/sync.js?v=270101.001"></script>
+<script defer src="core/picker.js?v=270101.001"></script>
+<script defer src="core/questions.js?v=270101.001"></script>
+<script defer src="core/pictures.js?v=270101.001"></script>
+<script defer src="ja/numbers.js?v=270101.001"></script>
+<script defer src="ja/forms.js?v=270101.001"></script>
+<script defer src="ja/notes.js?v=270101.001"></script>
+<script defer src="ja/passages.js?v=270101.001"></script>
+<script defer src="ja/reading.js?v=270101.001"></script>
+<script defer src="ja/sentences.js?v=270101.001"></script>
+<script defer src="core/builder.js?v=270101.001"></script>
+<script defer src="ja/builder.js?v=270101.001"></script>
+<script defer src="ja/daily.js?v=270101.001"></script>
+<script defer src="ja/readit.js?v=270101.001"></script>
+<script defer src="ja/pictures.js?v=270101.001"></script>
+<script defer src="ja/guides.js?v=270101.001"></script>
+<script defer src="ja/kana.js?v=270101.001"></script>
+<script defer src="ja/kanji-500.js?v=270101.001"></script>
+<script defer src="ja/kanji-seen.js?v=270101.001"></script>
+<script defer src="ja/kanji.js?v=270101.001"></script>
+<script defer src="ja/legacy.js?v=270101.001"></script>
+<script defer src="ja/weak.js?v=270101.001"></script>
+<script defer src="ja/questions.js?v=270101.001"></script>
+<script defer src="core/nav.js?v=270101.001"></script>
+<script defer src="ja/nav.js?v=270101.001"></script>
 </body>
 </html>
