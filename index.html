@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JP Drill 4">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="core/core.css?v=270101.001">
+<link rel="stylesheet" href="core/core.css?v=270101.002">
 <style>
   /* Only Japanese's own styles are here. Everything it shares with Portuguese
      or Cyrillic is in core/core.css, loaded just above, so a rule here wins
@@ -1207,15 +1207,15 @@
        Untaught words are always on (their switches went). -->
   <div class="screen" id="screen-settings">
     <div class="settings-title" data-t="page.settings"></div>
-    <div class="settings-sub" data-t="page.everything-is-stored-on-this-device"></div>
+    <div class="settings-sub" data-t="page.all-data-and-settings-are-stored"></div>
 
     <div style="text-align:center; margin-top:0.9rem; margin-bottom:0.4rem; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
       <a href="./instructions.html" target="_blank" style="display:inline-block; font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); border-radius:99px; padding:8px 18px;" data-t="page.how-this-app-works"></a>
       <a href="./changelog.html" target="_blank" id="whats-new-link" style="display:inline-block; font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); border-radius:99px; padding:8px 18px; background:transparent;" data-t="page.whats-new"></a>
     </div>
 
-    <!-- Install card (2026-10-13): only shown when the app is open as a web
-         page rather than installed - see refreshInstallCard(). -->
+    <!-- Install card (2026-10-14): only shown when the
+         app is open as a web page rather than installed - see refreshInstallCard(). -->
     <div class="group-card install-card" id="install-card" style="display:none;">
       <div class="group-info">
         <div class="group-name" data-t="page.install-the-app"></div>
@@ -1239,10 +1239,11 @@
       </div>
       <div class="settings-link-arrow">→</div>
     </div>
+
     <div class="group-card settings-link" onclick="showScreen('settings-files')">
       <div class="group-info">
         <div class="group-name" data-t="page.settings-files"></div>
-        <div class="group-count" data-t="page.settings-files-desc-ja"></div>
+        <div class="group-count" data-t="page.settings-files-desc"></div>
       </div>
       <div class="settings-link-arrow">→</div>
     </div>
@@ -1256,7 +1257,7 @@
     <div class="group-card settings-link" onclick="showScreen('settings-more')">
       <div class="group-info">
         <div class="group-name" data-t="page.settings-more"></div>
-        <div class="group-count" data-t="page.settings-more-desc-ja"></div>
+        <div class="group-count" data-t="page.settings-more-desc"></div>
       </div>
       <div class="settings-link-arrow">→</div>
     </div>
@@ -1264,7 +1265,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v270101.001</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v270101.002</div>
   </div>
 
   <!-- How things look (16 Dec 2026): theme, layout, word-list tiles and the
@@ -1343,7 +1344,7 @@
     <div class="group-card" id="backup-scores-card" style="cursor:default;">
       <div class="group-info">
         <div class="group-name" data-t="page.back-up-my-progress"></div>
-        <div class="group-count" data-t="page.saves-your-japanese-scores-to-a-file"></div>
+        <div class="group-count" data-t="page.saves-your-scores-to-a-file"></div>
       </div>
       <button class="start-btn" onclick="downloadScoresBackup()" data-t="page.download-backup"></button>
       <button class="start-btn" onclick="shareScoresBackup()" data-t="page.share-backup"></button>
@@ -1363,12 +1364,10 @@
       <input type="file" id="study-guides-input" accept="application/json,.json" style="display:none;" onchange="handleStudyGuidesSelected(event)">
       <div class="backup-status-msg" id="study-guides-msg"></div>
     </div>
-
-    <!-- Private vocab (2026-10-02) - see PRIVATE VOCAB PACKS in the script. -->
     <div class="group-card" id="private-vocab-card" style="cursor:default;">
       <div class="group-info">
         <div class="group-name" data-t="page.private-vocab"></div>
-        <div class="group-count" id="private-vocab-status" data-t="page.add-extra-word-lists-from-a-ja"></div>
+        <div class="group-count" id="private-vocab-status" data-t="page.add-extra-word-lists-from-a"></div>
       </div>
       <button class="start-btn" onclick="triggerPrivateVocabPicker()" data-t="page.load-file"></button>
       <button class="start-btn" id="private-vocab-remove-btn" onclick="removePrivateVocab()" style="display:none;" data-t="page.remove"></button>
@@ -1403,6 +1402,7 @@
       <div class="toggle" id="hint-penalty-toggle"></div>
     </div>
 
+
     <div class="group-card" id="decay-colours-toggle-card" onclick="toggleDecayAffectsColours()" style="cursor:pointer;">
       <div class="group-info">
         <div class="group-name" data-t="page.fade-confidence-colours-over-time"></div>
@@ -1410,7 +1410,6 @@
       </div>
       <div class="toggle" id="decay-colours-toggle"></div>
     </div>
-
     <!-- Share card (2026-10-06): QR for this app + links to the sister apps.
          Kanji cards linked 2026-10-15 at Andrew's request (its cards stay
          behind that app's own password). -->
@@ -1665,13 +1664,12 @@
       </div>
       <div class="toggle"></div>
     </div>
-    <!-- Tap to hear (2026-10-02) - same categories as the romaji view: a
-         panic-button phrasebook where tapping a card speaks it instead of
-         selecting it. Hidden where speech isn't supported. -->
+    <!-- Tap to hear (2026-10-02) - a panic-button phrasebook: tapping a card
+         speaks it instead of selecting it. Hidden where speech isn't supported. -->
     <div class="group-card" id="vocab-tile-speak-card" onclick="toggleTileTapToSpeak()" style="cursor:pointer; display:none;">
       <div class="group-info">
         <div class="group-name" data-t="page.tap-a-card-to-hear-it"></div>
-        <div class="group-count" id="vocab-tile-speak-desc" data-t="page.reads-the-japanese-out-loud-when"></div>
+        <div class="group-count" id="vocab-tile-speak-desc" data-t="page.reads-it-out-loud-when"></div>
       </div>
       <div class="toggle"></div>
     </div>
@@ -1694,28 +1692,22 @@
 
     <div id="vocab-tile-grid"></div>
 
-
     <div class="group-card" id="vocab-tile-reversed-mode-card" onclick="toggleVocabTileReversedMode()" style="cursor:pointer;">
       <div class="group-info">
         <div class="group-name" data-t="page.reverse-the-drill-direction"></div>
-        <div class="group-count" data-t="page.see-the-english-meaning-first-and"></div>
+        <div class="group-count" data-t="page.see-the-english-first-and-pick"></div>
       </div>
       <div class="toggle"></div>
     </div>
 
-    <!-- Added here directly (2026-09-22, Andrew) - the equivalent global
-         toggle on the L1/L2/Collections index screens already covered every
-         category's drill in practice (renderQuestion reads typeAnswerMode
-         globally, regardless of entry point - see its own comment), but
-         Andrew had no way to find or flip it from inside a category he'd
-         already opened without backing out to the index and scrolling to
-         the bottom of a long list first. Same per-category persistence and
+    <!-- Here as well as on the list screens (2026-09-22), so typing can be
+         switched on from inside a category. Same per-category persistence and
          mutual-exclusion treatment as the two toggles above it - see
          syncVocabTileModeToggles. -->
     <div class="group-card" id="vocab-tile-type-answer-card" onclick="toggleVocabTileTypeAnswerMode()" style="cursor:pointer;">
       <div class="group-info">
         <div class="group-name" data-t="page.type-the-answer-instead-of-choosing"></div>
-        <div class="group-count" data-t="page.type-the-romaji-yourself-instead-of"></div>
+        <div class="group-count" data-t="page.type-it-yourself-instead-of"></div>
       </div>
       <div class="toggle"></div>
     </div>
@@ -1723,12 +1715,11 @@
     <div class="group-card" id="vocab-tile-listen-card" onclick="toggleVocabTileListenMode()" style="cursor:pointer;">
       <div class="group-info">
         <div class="group-name" data-t="page.listen-instead-of-reading"></div>
-        <div class="group-count" data-t="page.hear-the-word-instead-of-seeing-ja"></div>
+        <div class="group-count" data-t="page.hear-the-word-instead-of-seeing"></div>
       </div>
       <div class="toggle"></div>
     </div>
 
-    <!-- Flashcards and Study (14 Nov 2026, from Kanji Cards) -->
     <div class="group-card" id="vocab-tile-cards-card" onclick="toggleVocabTileCardMode('cards')" style="cursor:pointer;">
       <div class="group-info">
         <div class="group-name" data-t="page.flashcards"></div>
@@ -1736,6 +1727,7 @@
       </div>
       <div class="toggle"></div>
     </div>
+
     <button class="start-btn" id="vocab-tile-drill-btn" onclick="drillVocabTileSelection()" disabled style="margin-top:0.5rem;" data-t="page.drill-with-this-selection"></button>
     <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
@@ -1750,12 +1742,12 @@
       <div class="score-line"><span class="sl-right"><b id="stat-correct">0</b> <span data-t="sl.right"></span></span><span class="sl-sep">·</span><span class="sl-wrong"><b id="stat-wrong">0</b> <span data-t="sl.wrong"></span></span><span class="sl-sep">·</span><span class="sl-hints"><b id="stat-hints">0</b> <span data-t="sl.hints"></span></span><span class="sl-sep">·</span><span class="progress-label" id="prog-label">1 / 0</span><span id="stat-left" hidden>0</span></div>
     </div>
     <div class="card">
-      <div style="text-align:center;"><span class="type-badge" id="q-badge" data-t="page.type-badge-base"></span></div>
-      <div class="char-display" id="q-char">あ</div>
+      <div style="text-align:center;"><span class="type-badge" id="q-badge">base</span></div>
+      <div class="char-display" id="q-char"></div>
       <div class="alt-form" id="q-alt-form" style="display:none;"></div>
       <div class="counter-quiz-reminder" id="q-counter-quiz-reminder" style="display:none;"></div>
       <div class="hint-btn-row" id="hint-btn-row">
-        <button class="speak-btn" id="speak-btn" onclick="speakCurrent()" style="display:none;" data-t-attr="title:page.hear-it">
+        <button class="speak-btn" id="speak-btn" onclick="speakCurrent()" data-t-attr="title:page.hear-it" style="display:none;">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="3 9 8 9 12 5 12 19 8 15 3 15" fill="currentColor" stroke="currentColor"></polygon>
             <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
@@ -1772,10 +1764,9 @@
         <button class="speak-btn" id="romaji-btn" onclick="revealRomaji()" style="display:none;" data-t-attr="title:sb.showRomaji">Aa</button>
       </div>
       <div class="romaji-reveal" id="q-romaji-reveal" style="display:none;"></div>
-      <div class="prompt" id="q-prompt" data-t="page.what-is-this-character"></div>
+      <div class="prompt" id="q-prompt"></div>
       <div class="options" id="q-options"></div>
-      <!-- The verdict and the word's picture side by side (6 Dec 2026, Andrew):
-           one under the other pushed Next off a phone screen. -->
+      <!-- The verdict and the word's picture side by side (as Japanese, 9 Dec 2026). -->
       <div class="answer-row">
         <div class="feedback" id="q-feedback"></div>
         <div class="answer-pic" id="q-picture"></div>
@@ -2044,10 +2035,10 @@
        ことば tab's home, a section's groups, Pictures, and the ぶんぽう tab's
        home and Practice page. -->
   <div class="screen visible" id="screen-words-home">
-    <div class="settings-title" data-t="page.vocabulary"></div>
+    <div class="settings-title" data-t="page.vocab"></div>
     <div class="level-filter-row">
       <div class="vocab-search-pill">
-        <input type="text" id="nv-search-input" class="vocab-search-input" onkeydown="if (event.key === 'Enter') nvSearch()" oninput="nvSyncClear()" data-t-attr="placeholder:page.search-vocab">
+        <input type="text" id="nv-search-input" class="vocab-search-input" onkeydown="if (event.key === 'Enter') nvSearch()" oninput="nvSyncClear()" data-t-attr="placeholder:page.search-words">
         <button type="button" class="vocab-search-clear" id="nv-search-clear" onclick="nvClearSearch()" style="display:none;" data-t-attr="aria-label:page.clear-search">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
         </button>
@@ -2065,13 +2056,8 @@
   </div>
   <div class="screen" id="screen-pictures">
     <div class="settings-title" data-t="page.pictures"></div>
-    <!-- PICTURES PILL (5 Dec 2026, Andrew: "19 on the dice page is too many").
-         The picture drills, moved off the dice page: each tile starts its
-         drill straight away (none of them use the dice page's switches).
-         A stop-gap before the full reorganisation after L4 (see the drill
-         map). Shown by setMatchLevel through APP.matchViews. -->
     <div id="match-pictures-view" style="display:flex;">
-            <!-- Which words (5 Dec 2026, Andrew: "I can focus on my specific weaknesses"):
+      <!-- Which words (5 Dec 2026, Andrew: "I can focus on my specific weaknesses"):
            All, or one kind - applies to whichever drill is tapped. -->
       <div class="level-filter-row latest-range-row" id="pic-scope-row">
         <button class="level-pill" data-pic-scope="all" onclick="setPicPillScope('all')" data-t="page.pic-scope-all"></button>
@@ -2125,7 +2111,7 @@
         <div class="cat-bar" id="random-pichear-swatch"></div>
       </div>
     </div>
-    </div>
+  </div>
 
   </div>
   <!-- Course and Lists (10 Dec 2026, stage 2 - ja/nav.js): Course is the
@@ -2154,17 +2140,13 @@
   </div>
 
   <div class="screen" id="screen-match-settings">
-    <div class="settings-title" data-t="page.vocabulary"></div>
+    <div class="settings-title" data-t="page.vocab"></div>
     <div class="settings-sub" data-t="page.pick-a-word-set-or-tap"></div>
 
+    <!-- Groups (cross-topic collections, by tag), the random page, and the
+         topic sections (every category in vocab.js). -->
     <div class="level-filter-row" id="vocab-level-filter-row">
-      <!-- "Groups" (2026-10-07): was "Collections" - renamed back to its
-           original name to free room for the Random pill below. -->
       <button class="level-pill active" id="level-pill-theme" onclick="setMatchLevel('theme')" data-t="nav.groups"></button>
-      <!-- Random (2026-10-07): every random drill on one page - All vocabulary,
-           Weakest/Untested 20 and Random - Level 1/2/3 (/Untaught), with the
-           toggles and a Start button. Monochrome SVG die, currentColor, so it
-           matches the other pills rather than a colour emoji. -->
       <button class="level-pill level-pill-icon" id="level-pill-random" onclick="setMatchLevel('random')" data-t-attr="title:page.random-drills,aria-label:page.random-drills"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
       <!-- L1 and L2 merged into one pill (2026-11-05): its list is JP_DRILL_L12_LIST
            in vocab.js - the old lists plus a few merged Groups (show:'l12'). -->
@@ -2193,50 +2175,34 @@
            (see PRIVATE VOCAB PACKS and buildMatchCategoryList). -->
     </div>
 
-
-    <!-- Search + Andrew's personal staging tier, sharing one row. Search is
-         available to everyone regardless of which level tab is open (see
-         submitVocabSearch - it scans whatever's currently visible via
-         itemTierVisible, not just the active tab), so this row itself is
-         permanent now, unlike before Search existed when it only held the
-         Andrew pill and was hidden entirely off Andrew mode (removed 2026-11-08;
-         the row is Search's own now). -->
     <div class="level-filter-row andrew-row" id="vocab-andrew-filter-row">
-      <!-- Search (2026-10-13): × inside the box clears it; the search button
-           is its own round button at the end of the row. -->
       <div class="vocab-search-pill">
-        <input type="text" id="vocab-search-input" class="vocab-search-input" onkeydown="handleVocabSearchKeydown(event)" oninput="syncVocabSearchClear()" data-t-attr="placeholder:page.search-vocab">
-        <button type="button" class="vocab-search-clear" id="vocab-search-clear" onclick="clearVocabSearch()" style="display:none;" data-t-attr="title:sb.clear,aria-label:page.clear-search">
+        <input type="text" id="vocab-search-input" class="vocab-search-input" data-t-attr="placeholder:page.search-words" onkeydown="handleVocabSearchKeydown(event)" oninput="syncVocabSearchClear()">
+        <button type="button" class="vocab-search-clear" id="vocab-search-clear" onclick="clearVocabSearch()" data-t-attr="title:sb.clear,aria-label:page.clear-search" style="display:none;">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
         </button>
       </div>
-        <button class="vocab-search-btn" onclick="submitVocabSearch()" data-t-attr="title:page.search,aria-label:page.search">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </button>
+      <button class="vocab-search-btn" onclick="submitVocabSearch()" data-t-attr="title:page.search,aria-label:page.search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
     </div>
     <div class="vocab-search-message" id="vocab-search-message" style="display:none;"></div>
 
-
-    <!-- Groups pill: cards built from vocab.js's JP_DRILL_GROUPS (show:'groups')
-         by renderGroupCards() - see the GROUPS note in vocab.js. -->
+    <!-- Group cards are built from vocab.js's PT_DRILL_GROUPS (renderGroupCards). -->
     <div id="match-theme-view"></div>
 
     <div id="match-vocab-view" style="display:none;">
       <div id="match-category-list"></div>
     </div>
 
-    <!-- RANDOM PAGE (2026-10-07) - the die pill. Pick one, set the toggles,
-         Start: same shape as every Group/category selection screen. Levels
-         read by tag (scanVocabByTag), so tagged-forward words count. -->
-
     <div id="match-random-view" style="display:none;">
       <div class="group-card cat-tile" data-random-key="all" onclick="selectRandomChoice('all')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
           <div class="group-name" data-t="page.all-vocabulary"></div>
-          <div class="random-choice-desc" data-t="page.20-random-words-from-everything-taught"></div>
+          <div class="random-choice-desc" data-t="page.20-random-words-from-everything"></div>
         </div>
         <div class="cat-bar" id="theme-all-vocab-swatch"></div>
       </div>
@@ -2250,11 +2216,10 @@
       <div class="group-card cat-tile" data-random-key="untested" onclick="selectRandomChoice('untested')" style="cursor:pointer;">
         <div class="cat-tile-top cat-tile-top-stack">
           <div class="group-name" data-t="page.untested-20"></div>
-          <div class="random-choice-desc">20 words you haven't been tested on yet, course words first<span id="untested-count"></span></div>
+          <div class="random-choice-desc"><span data-t="page.20-words-you-havent-been-tested"></span><span id="untested-count"></span></div>
         </div>
         <div class="cat-bar" id="theme-untested-vocab-swatch"></div>
       </div>
-
       <div class="section-divider"></div>
 
       <!-- Verb forms (2026-10-07) - every taught verb, so it grows with the
@@ -2349,21 +2314,21 @@
       <div class="group-card" id="reversed-mode-toggle-card" onclick="toggleVocabReversed()" style="cursor:pointer;">
         <div class="group-info">
           <div class="group-name" data-t="page.reverse-the-drill-direction"></div>
-          <div class="group-count" data-t="page.see-the-english-meaning-first-and"></div>
+          <div class="group-count" data-t="page.see-the-english-first-and-pick"></div>
         </div>
         <div class="toggle" id="reversed-mode-toggle"></div>
       </div>
       <div class="group-card" id="type-answer-toggle-card" onclick="toggleTypeAnswerMode()" style="cursor:pointer;">
         <div class="group-info">
           <div class="group-name" data-t="page.type-the-answer-instead-of-choosing"></div>
-          <div class="group-count" data-t="page.type-the-romaji-yourself-instead-of"></div>
+          <div class="group-count" data-t="page.type-it-yourself-instead-of"></div>
         </div>
         <div class="toggle" id="type-answer-toggle"></div>
       </div>
       <div class="group-card" id="listen-toggle-card" onclick="toggleListenMode()" style="cursor:pointer;">
         <div class="group-info">
           <div class="group-name" data-t="page.listen-instead-of-reading"></div>
-          <div class="group-count" data-t="page.hear-the-word-instead-of-seeing-ja"></div>
+          <div class="group-count" data-t="page.hear-the-word-instead-of-seeing"></div>
         </div>
         <div class="toggle" id="listen-toggle"></div>
       </div>
@@ -2463,7 +2428,7 @@
   <div class="screen" id="screen-desk-sheets">
     <div class="ds-toolbar">
       <div class="settings-title" data-t="page.desk-sheets"></div>
-      <div class="settings-sub" data-t="page.four-pages-to-keep-in-front"></div>
+      <div class="settings-sub" data-t="page.desk-sheets-about"></div>
       <div class="ds-buttons">
         <button type="button" class="ds-btn" onclick="buildDeskSheets()" data-t="sb.shuffle"></button>
         <button type="button" class="ds-btn ds-btn-main" onclick="window.print()" data-t="page.print-save-pdf"></button>
@@ -2505,45 +2470,45 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=270101.001"></script>
-<script src="ja/groups.js?v=270101.001"></script>
-<script src="ja/grammar.js?v=270101.001"></script>
-<script src="ja/kana-strokes.js?v=270101.001"></script>
+<script src="ja/vocab.js?v=270101.002"></script>
+<script src="ja/groups.js?v=270101.002"></script>
+<script src="ja/grammar.js?v=270101.002"></script>
+<script src="ja/kana-strokes.js?v=270101.002"></script>
 <script type="module">
-import ja from './lang/ja.js?v=270101.001';
+import ja from './lang/ja.js?v=270101.002';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=270101.001"></script>
-<script defer src="ja/text-en.js?v=270101.001"></script>
-<script defer src="core/text.js?v=270101.001"></script>
-<script defer src="ja/app.js?v=270101.001"></script>
-<script defer src="core/core.js?v=270101.001"></script>
-<script defer src="core/layout.js?v=270101.001"></script>
-<script defer src="core/playthrough.js?v=270101.001"></script>
-<script defer src="core/sync.js?v=270101.001"></script>
-<script defer src="core/picker.js?v=270101.001"></script>
-<script defer src="core/questions.js?v=270101.001"></script>
-<script defer src="core/pictures.js?v=270101.001"></script>
-<script defer src="ja/numbers.js?v=270101.001"></script>
-<script defer src="ja/forms.js?v=270101.001"></script>
-<script defer src="ja/notes.js?v=270101.001"></script>
-<script defer src="ja/passages.js?v=270101.001"></script>
-<script defer src="ja/reading.js?v=270101.001"></script>
-<script defer src="ja/sentences.js?v=270101.001"></script>
-<script defer src="core/builder.js?v=270101.001"></script>
-<script defer src="ja/builder.js?v=270101.001"></script>
-<script defer src="ja/daily.js?v=270101.001"></script>
-<script defer src="ja/readit.js?v=270101.001"></script>
-<script defer src="ja/pictures.js?v=270101.001"></script>
-<script defer src="ja/guides.js?v=270101.001"></script>
-<script defer src="ja/kana.js?v=270101.001"></script>
-<script defer src="ja/kanji-500.js?v=270101.001"></script>
-<script defer src="ja/kanji-seen.js?v=270101.001"></script>
-<script defer src="ja/kanji.js?v=270101.001"></script>
-<script defer src="ja/legacy.js?v=270101.001"></script>
-<script defer src="ja/weak.js?v=270101.001"></script>
-<script defer src="ja/questions.js?v=270101.001"></script>
-<script defer src="core/nav.js?v=270101.001"></script>
-<script defer src="ja/nav.js?v=270101.001"></script>
+<script defer src="ui/en.js?v=270101.002"></script>
+<script defer src="ja/text-en.js?v=270101.002"></script>
+<script defer src="core/text.js?v=270101.002"></script>
+<script defer src="ja/app.js?v=270101.002"></script>
+<script defer src="core/core.js?v=270101.002"></script>
+<script defer src="core/layout.js?v=270101.002"></script>
+<script defer src="core/playthrough.js?v=270101.002"></script>
+<script defer src="core/sync.js?v=270101.002"></script>
+<script defer src="core/picker.js?v=270101.002"></script>
+<script defer src="core/questions.js?v=270101.002"></script>
+<script defer src="core/pictures.js?v=270101.002"></script>
+<script defer src="ja/numbers.js?v=270101.002"></script>
+<script defer src="ja/forms.js?v=270101.002"></script>
+<script defer src="ja/notes.js?v=270101.002"></script>
+<script defer src="ja/passages.js?v=270101.002"></script>
+<script defer src="ja/reading.js?v=270101.002"></script>
+<script defer src="ja/sentences.js?v=270101.002"></script>
+<script defer src="core/builder.js?v=270101.002"></script>
+<script defer src="ja/builder.js?v=270101.002"></script>
+<script defer src="ja/daily.js?v=270101.002"></script>
+<script defer src="ja/readit.js?v=270101.002"></script>
+<script defer src="ja/pictures.js?v=270101.002"></script>
+<script defer src="ja/guides.js?v=270101.002"></script>
+<script defer src="ja/kana.js?v=270101.002"></script>
+<script defer src="ja/kanji-500.js?v=270101.002"></script>
+<script defer src="ja/kanji-seen.js?v=270101.002"></script>
+<script defer src="ja/kanji.js?v=270101.002"></script>
+<script defer src="ja/legacy.js?v=270101.002"></script>
+<script defer src="ja/weak.js?v=270101.002"></script>
+<script defer src="ja/questions.js?v=270101.002"></script>
+<script defer src="core/nav.js?v=270101.002"></script>
+<script defer src="ja/nav.js?v=270101.002"></script>
 </body>
 </html>
