@@ -18,7 +18,6 @@ Object.assign(window.UI_TEXT, {
   "page.settings-look": "How things look",
   "page.settings-look-desc": "Theme, layout, word-list pictures and English, highlighting the meaning",
   "page.settings-look-sub": "Set once per device",
-  "page.settings-voices": "Voices",
   "page.settings-voices-desc": "The Japanese and English voices on this device",
   "page.settings-more-desc": "Scoring, installing and sharing the app, the kanji apps",
   "page.kana-stroke-order-from-kanjivg": "Kana stroke order from <a href=\"https://kanjivg.tagaini.net/\" target=\"_blank\" rel=\"noopener\" style=\"color:inherit;\">KanjiVG</a> © Ulrich Apel, CC BY-SA 3.0.",
@@ -40,12 +39,7 @@ Object.assign(window.UI_TEXT, {
   "guides.incomplete": "A guide in the file is incomplete.",
 
   // ---------- Settings > Voices ----------
-  "page.browsers-dont-use-the-computers-own": "Browsers don't use the computer's own voice settings, so choose here. Kept on this device only.",
-  "page.voice-japanese": "Japanese",
   "page.voice-english-guides": "English (reading guides)",
-  "page.try": "Try",
-  "voices.automatic": "Automatic",
-  "voices.soundOff": "Sound is off: tap the speaker at the top to turn it on.",
   "voices.sampleEn": "This is the voice that reads the guides.",
 
   // ---------- Settings > More ----------

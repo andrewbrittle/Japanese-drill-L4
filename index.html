@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JP Drill 4">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="core/core.css?v=270101.008">
+<link rel="stylesheet" href="core/core.css?v=270101.009">
 <style>
   /* Only Japanese's own styles are here. Everything it shares with Portuguese
      or Cyrillic is in core/core.css, loaded just above, so a rule here wins
@@ -1079,9 +1079,6 @@
   .sg-forms-btn { display: block; margin: 0 auto 0.9rem; }
   /* Read aloud (26 Nov 2026): the line being read, the piece being said,
      and the bar of buttons at the bottom. */
-  .voice-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; margin-top: 10px; }
-  .voice-row label { grid-column: 1 / -1; font-size: 13px; color: var(--text-muted); }
-  .voice-row select { min-width: 0; width: 100%; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; font-size: 15px; font-family: inherit; }
   /* Settings rows that open a page (30 Nov 2026). */
   .restore-choice-card { display: flex; flex-direction: column; gap: 0.5rem; }
   /* Progress (2026-11-29, a trial) - core/progress.js. */
@@ -1262,7 +1259,7 @@
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t-html="page.kana-stroke-order-from-kanjivg"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v270101.008</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">L4 · v270101.009</div>
   </div>
 
   <!-- How things look (16 Dec 2026): theme, layout, word-list tiles and the
@@ -1374,15 +1371,17 @@
     <button class="btn-secondary" onclick="navBack()" data-t="page.back"></button>
   </div>
 
+  <!-- Voices: which of the device's voices is used (core/voices.js). The gap
+       is for another row: a select #voice-<row>, as VOICE_ROWS names it. -->
   <div class="screen" id="screen-settings-voices">
     <div class="settings-title" data-t="page.settings-voices"></div>
-    <!-- Voices (2026-11-26) - see ja/guides.js. -->
     <div class="group-card" id="voices-card" style="cursor:default; flex-wrap:wrap;">
       <div class="group-info">
         <div class="group-name" data-t="page.settings-voices"></div>
         <div class="group-count" data-t="page.browsers-dont-use-the-computers-own"></div>
-        <div class="voice-row"><label for="voice-ja" data-t="page.voice-japanese"></label><select id="voice-ja" onchange="voiceSet('ja')"></select><button type="button" class="start-btn" onclick="voiceTry('ja')" data-t="page.try"></button></div>
+        <div class="voice-row"><label for="voice-main" data-t="page.voice-target"></label><select id="voice-main" onchange="voiceSet('main')"></select><button type="button" class="start-btn" onclick="voiceTry('main')" data-t="page.try"></button></div>
         <div class="voice-row"><label for="voice-en" data-t="page.voice-english-guides"></label><select id="voice-en" onchange="voiceSet('en')"></select><button type="button" class="start-btn" onclick="voiceTry('en')" data-t="page.try"></button></div>
+        <div class="group-count" id="voices-tip" style="display:none; margin-top:12px;" data-t="voices.tip"></div>
         <div class="backup-status-msg" id="voices-msg"></div>
       </div>
     </div>
@@ -2468,45 +2467,46 @@
 </main>
 
 <!-- The course vocabulary (2026-10-08) - must load before the app script below. -->
-<script src="ja/vocab.js?v=270101.008"></script>
-<script src="ja/groups.js?v=270101.008"></script>
-<script src="ja/grammar.js?v=270101.008"></script>
-<script src="ja/kana-strokes.js?v=270101.008"></script>
+<script src="ja/vocab.js?v=270101.009"></script>
+<script src="ja/groups.js?v=270101.009"></script>
+<script src="ja/grammar.js?v=270101.009"></script>
+<script src="ja/kana-strokes.js?v=270101.009"></script>
 <script type="module">
-import ja from './lang/ja.js?v=270101.008';
+import ja from './lang/ja.js?v=270101.009';
 window.LANG = ja;
 </script>
-<script defer src="ui/en.js?v=270101.008"></script>
-<script defer src="ja/text-en.js?v=270101.008"></script>
-<script defer src="core/text.js?v=270101.008"></script>
-<script defer src="ja/app.js?v=270101.008"></script>
-<script defer src="core/core.js?v=270101.008"></script>
-<script defer src="core/layout.js?v=270101.008"></script>
-<script defer src="core/playthrough.js?v=270101.008"></script>
-<script defer src="core/sync.js?v=270101.008"></script>
-<script defer src="core/picker.js?v=270101.008"></script>
-<script defer src="core/questions.js?v=270101.008"></script>
-<script defer src="core/pictures.js?v=270101.008"></script>
-<script defer src="ja/numbers.js?v=270101.008"></script>
-<script defer src="ja/forms.js?v=270101.008"></script>
-<script defer src="ja/notes.js?v=270101.008"></script>
-<script defer src="ja/passages.js?v=270101.008"></script>
-<script defer src="ja/reading.js?v=270101.008"></script>
-<script defer src="ja/sentences.js?v=270101.008"></script>
-<script defer src="core/builder.js?v=270101.008"></script>
-<script defer src="ja/builder.js?v=270101.008"></script>
-<script defer src="ja/daily.js?v=270101.008"></script>
-<script defer src="ja/readit.js?v=270101.008"></script>
-<script defer src="ja/pictures.js?v=270101.008"></script>
-<script defer src="ja/guides.js?v=270101.008"></script>
-<script defer src="ja/kana.js?v=270101.008"></script>
-<script defer src="ja/kanji-500.js?v=270101.008"></script>
-<script defer src="ja/kanji-seen.js?v=270101.008"></script>
-<script defer src="ja/kanji.js?v=270101.008"></script>
-<script defer src="ja/legacy.js?v=270101.008"></script>
-<script defer src="ja/weak.js?v=270101.008"></script>
-<script defer src="ja/questions.js?v=270101.008"></script>
-<script defer src="core/nav.js?v=270101.008"></script>
-<script defer src="ja/nav.js?v=270101.008"></script>
+<script defer src="ui/en.js?v=270101.009"></script>
+<script defer src="ja/text-en.js?v=270101.009"></script>
+<script defer src="core/text.js?v=270101.009"></script>
+<script defer src="ja/app.js?v=270101.009"></script>
+<script defer src="core/voices.js?v=270101.009"></script>
+<script defer src="core/core.js?v=270101.009"></script>
+<script defer src="core/layout.js?v=270101.009"></script>
+<script defer src="core/playthrough.js?v=270101.009"></script>
+<script defer src="core/sync.js?v=270101.009"></script>
+<script defer src="core/picker.js?v=270101.009"></script>
+<script defer src="core/questions.js?v=270101.009"></script>
+<script defer src="core/pictures.js?v=270101.009"></script>
+<script defer src="ja/numbers.js?v=270101.009"></script>
+<script defer src="ja/forms.js?v=270101.009"></script>
+<script defer src="ja/notes.js?v=270101.009"></script>
+<script defer src="ja/passages.js?v=270101.009"></script>
+<script defer src="ja/reading.js?v=270101.009"></script>
+<script defer src="ja/sentences.js?v=270101.009"></script>
+<script defer src="core/builder.js?v=270101.009"></script>
+<script defer src="ja/builder.js?v=270101.009"></script>
+<script defer src="ja/daily.js?v=270101.009"></script>
+<script defer src="ja/readit.js?v=270101.009"></script>
+<script defer src="ja/pictures.js?v=270101.009"></script>
+<script defer src="ja/guides.js?v=270101.009"></script>
+<script defer src="ja/kana.js?v=270101.009"></script>
+<script defer src="ja/kanji-500.js?v=270101.009"></script>
+<script defer src="ja/kanji-seen.js?v=270101.009"></script>
+<script defer src="ja/kanji.js?v=270101.009"></script>
+<script defer src="ja/legacy.js?v=270101.009"></script>
+<script defer src="ja/weak.js?v=270101.009"></script>
+<script defer src="ja/questions.js?v=270101.009"></script>
+<script defer src="core/nav.js?v=270101.009"></script>
+<script defer src="ja/nav.js?v=270101.009"></script>
 </body>
 </html>

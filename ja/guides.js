@@ -436,64 +436,18 @@ function sgReadSpeed() {
 }
 
 // English: a British voice on the device if there is one, the device's own
-// English voice otherwise. Japanese: the app's usual voice (LANG.pickVoice).
+// English voice otherwise. Japanese: the app's usual voice.
 function sgReadVoice(lang) {
-  const voices = SPEECH_SUPPORTED ? window.speechSynthesis.getVoices() : [];
-  if (lang === 'ja') return LANG.pickVoice(voices).voice;
-  const want = chosenVoiceName('en');
-  return (want && voices.find(v => v.name === want)) || sgEnVoices(voices)[0] || null;
+  return rowVoice(lang === 'ja' ? 'main' : 'en', SPEECH_SUPPORTED ? window.speechSynthesis.getVoices() : []);
 }
 // English voices, best first: British, then the rest (ranked as for
 // Japanese - downloaded Premium / Enhanced first, novelty voices last).
 function sgEnVoices(voices) {
-  return [...LANG.rankVoices(voices, /^en[-_]gb/i, /Google|Daniel|Serena|Kate|Stephanie|Arthur|Martha/), ...LANG.rankVoices(voices, /^en(?![-_]gb)/i, /Google|Samantha/)];
+  return [...rankVoices(voices, /^en[-_]gb/i, /Google|Daniel|Serena|Kate|Stephanie|Arthur|Martha/), ...rankVoices(voices, /^en(?![-_]gb)/i, /Google|Samantha/)];
 }
 
-// --- Settings > Voices (26 Nov 2026) ---
-// Browsers don't use the voices chosen in the computer's own settings (on a
-// Mac, Chrome picked a robotic Japanese voice and an old English one), so
-// each device can choose here: the Japanese voice (word tiles and guides)
-// and the English one (reading guides aloud). Kept on this device only;
-// Automatic is the best-sounding on offer.
-const VOICE_KEYS = { ja: APP.storagePrefix + 'VoiceJa', en: APP.storagePrefix + 'VoiceEn' };
-function chosenVoiceName(lang) {
-  try { return localStorage.getItem(VOICE_KEYS[lang]) || ''; } catch (e) { return ''; }
-}
-function voicesFill() {
-  if (!SPEECH_SUPPORTED) { const c = document.getElementById('voices-card'); if (c) c.style.display = 'none'; return; }
-  const voices = window.speechSynthesis.getVoices();
-  [['ja', LANG.rankVoices(voices, /^ja/i, /Kyoko|Google/)], ['en', sgEnVoices(voices)]].forEach(([lang, list]) => {
-    const sel = document.getElementById('voice-' + lang);
-    if (!sel) return;
-    const want = chosenVoiceName(lang);
-    const auto = list[0];
-    const seen = new Set();
-    sel.innerHTML = `<option value="">${tx('voices.automatic')}${auto ? ' (' + sgEsc(auto.name) + ')' : ''}</option>` + list.filter(v => !seen.has(v.name) && seen.add(v.name))
-      .map(v => `<option value="${sgEsc(v.name)}"${v.name === want ? ' selected' : ''}>${sgEsc(v.name)} · ${sgEsc(v.lang)}</option>`).join('');
-    if (want && !list.some(v => v.name === want)) sel.value = '';
-  });
-}
-function voiceSet(lang) {
-  const sel = document.getElementById('voice-' + lang);
-  try { if (sel.value) localStorage.setItem(VOICE_KEYS[lang], sel.value); else localStorage.removeItem(VOICE_KEYS[lang]); } catch (e) { /* private mode */ }
-  voiceTry(lang);
-}
-function voiceTry(lang) {
-  const msg = document.getElementById('voices-msg');
-  if (!soundAllowed()) { if (msg) msg.textContent = tx('voices.soundOff'); return; }
-  if (msg) msg.textContent = '';
-  cancelSpeechIfBusy();
-  const u = new SpeechSynthesisUtterance(lang === 'ja' ? 'これは にほんごの こえです。' : tx('voices.sampleEn'));
-  const v = sgReadVoice(lang);
-  u.lang = lang === 'ja' ? LANG.code : (v && v.lang) || 'en-GB';
-  if (v) u.voice = v;
-  u.rate = lang === 'ja' ? (LANG.rate || 0.9) : 1;
-  setTimeout(() => window.speechSynthesis.speak(u), 60);
-}
-if (SPEECH_SUPPORTED && window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', () => {
-  const sc = document.getElementById('screen-settings');
-  if (sc && sc.classList.contains('active')) voicesFill();
-});
+// The second row of Settings > Voices (core/voices.js; the first is Japanese).
+VOICE_ROWS.en = { key: APP.storagePrefix + 'VoiceEn', list: sgEnVoices, sample: () => tx('voices.sampleEn'), lang: '', rate: 1 };
 
 function sgReadUnitEl(u) {
   const body = document.getElementById('study-guide-body');
