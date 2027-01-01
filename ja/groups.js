@@ -279,18 +279,3 @@ window.JP_NAV_SECTIONS = [
     ] },
   ] },
 ];
-(function () {
-  const tagFor = {};
-  window.JP_NAV_SECTIONS.forEach(s => s.groups.forEach(g => {
-    g.words.forEach(w => { tagFor[w] = 'grp-' + g.key; });
-    window.JP_DRILL_GROUPS['grp-' + g.key] = { show: 'nav', label: g.label, chars: '', tagQuery: 'grp-' + g.key };
-  }));
-  // First copy of a word only, so a word listed in two word lists is drilled once.
-  const done = {};
-  Object.values(window.JP_DRILL_VOCAB).forEach(cat => (cat.items || []).forEach(item => {
-    const k = item.jp + '|' + item.en;
-    if (!tagFor[k] || done[k]) return;
-    done[k] = true;
-    item.tags = (item.tags || []).concat(tagFor[k]);
-  }));
-})();
